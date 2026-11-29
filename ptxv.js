@@ -3,8 +3,8 @@
    1) Chung Chương (N): giữ 1,5s → hiện thanh 2,5s → bấm N lần nữa (phuongtuoc.js + patch.js).
    2) Nhất Vương Tài Quyết Lục chỉ có 1,75s để ra chiêu:
       - Chúng Sinh Bình Giới Điệu (X): cutscene kết liễu (cine).
-      - Khúc Chung Trảm (Z): trời tối, chém mạnh, mở biến thể 2 của Đệ Ngũ Thức (zVar).
-   3) Biến thể 2 Đệ Ngũ Thức: giữ B 1,25s → bay cao, xoay x5, chém đều x20, chém cuối x100, nổ cutscene (s5v2). */
+      - Khúc Chung Trảm (Z): trời tối, chém mạnh, giết Xi Vưu Dạng 2 (zVar).
+   3) Biến thể 2 Đệ Ngũ Thức: giữ B 1,25s (không cần điều kiện) → bay cao, xoay dọc như biến thể 1, chém đều x20, chém cuối x100, nổ cutscene (s5v2). */
 (function(){
 const WHT=0xfff4d0,GLD=0xffd646,BLK=0x111111,RED=0xff2a2a,ORG=0xff8a1a,hyp=Math.hypot,PI=Math.PI,rnd=Math.random;
 const own=()=>P.sw==4;
@@ -13,14 +13,15 @@ const mkSword=(col,sc)=>{const g=new THREE.Group(),b=new THREE.Mesh(G('PTSB',()=
 function boom(x,z,r,col,d){FXK('boom',{x,z,r,col});FXK('ring',{r:r*1.4,life:40,col:WHT});flash(col);shake=Math.max(shake,Math.min(60,r/2));if(d)hit(x,z,r,d*3,3)}
 const nearFoe=()=>{const p=player.position;let b=null,bd=1e9;enemies.forEach(e=>{if(e.hp>0){const d=hyp(e.m.position.x-p.x,e.m.position.z-p.z);if(d<bd){bd=d;b=e}}});return b};
 
-let pose=null,hid=false,face=null,shot=null,t0=0,spinOn=false,spinAng=0;
+let pose=null,hid=false,face=null,shot=null,t0=0,flipOn=false,flipA=0,flipY=0;
+const unflip=()=>{if(flipOn){flipOn=false;try{player.rotation.order='XYZ';player.rotation.x=0;pb.position.set(0,0,0)}catch(err){}}};
 const cut=fn=>{shot=fn;t0=performance.now()};
 const st=()=>(performance.now()-t0)/1000;
 const setCam=(x,y,z,lx,ly,lz)=>{cam.up.set(0,1,0);cam.position.set(x,Math.max(.6,y),z);cam.lookAt(lx,ly,lz);skyM.position.copy(cam.position)};
 {const rd=ren.render.bind(ren);ren.render=function(s,c){
  try{
   if(face)player.rotation.y=Math.atan2(face.x-player.position.x,face.z-player.position.z);
-  if(spinOn)player.rotation.y=spinAng;
+  if(flipOn){player.rotation.order='YXZ';player.rotation.set(flipA,flipY,0);pb.position.set(0,1.1*(Math.cos(flipA)-1),-1.1*Math.sin(flipA))}
   if(hid){PA.sb.visible=false;PA.sg.visible=false}
   if(pose)pose();
   if(shot)shot()
@@ -116,15 +117,15 @@ async function cine(){
   try{camYaw=player.rotation.y+PI}catch(err){}
   if(ptXv.stage()===3)ptXv.end()}}
 
-/* ===== Z: Khúc Chung Trảm trong 1,75s — trời tối, chém mạnh, mở biến thể 2 ===== */
-let v2=false;
+/* ===== Z: Khúc Chung Trảm trong 1,75s — trời tối, chém mạnh, giết Xi Vưu Dạng 2 ===== */
 async function zVar(){
- const fe=nearFoe(),p=player.position,B=fe?fe.m.position:{x:p.x+Math.sin(yaw)*14,y:0,z:p.z+Math.cos(yaw)*14};
+ const be=window.ptXv?ptXv.begin():null,fe=be||nearFoe(),p=player.position,B=fe?fe.m.position:{x:p.x+Math.sin(yaw)*14,y:0,z:p.z+Math.cos(yaw)*14};
  const live=()=>[B.x,B.z],S=shots(B);
  const toward=(d,k)=>{const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1;p.x+=(ex-dx/l*d-p.x)*k;p.z+=(ez-dz/l*d-p.z)*k};
- let sw=null;
+ let sw=null,killed=false;
  try{
   bars(true);dark(true);face=B;
+  if(be)ptXv.fear(true);
   say('Khúc Chung Trảm!',1600);
   cut(S.wide(30,10,.15));
   FXK('sky',{col:0xffffff});FXK('sky',{col:BLK});FXK('ring',{r:24,life:40,col:WHT});shake=Math.max(shake,12);
@@ -139,15 +140,15 @@ async function zVar(){
   {const[ex,ez]=live();
    FXK('slash',{x:ex,z:ez,r:40,col:WHT});FXK('slash',{x:ex,z:ez,r:30,col:BLK});
    boom(ex,ez,110,WHT,5.5e14*2);FXK('boom',{x:ex,z:ez,r:70,col:BLK});shake=Math.max(shake,34)}
+  if(be){ptXv.kill();killed=true}
   cut(S.wide(34,8,.2));
-  await wait(50);
-  v2=true
+  await wait(60)
  }finally{
   dark(false);bars(false);pose=null;hid=false;face=null;shot=null;
   try{pb.rotation.x=0;PA.sb.visible=true;PA.sg.visible=true}catch(err){}
   if(sw)drop(sw);
   P.flyH=0;
-  if(window.ptXv&&ptXv.stage()===2)ptXv.back()}}
+  if(window.ptXv){if(killed){if(ptXv.stage()===3)ptXv.end()}else if(ptXv.stage()===2||ptXv.stage()===3)ptXv.back()}}}
 
 /* ===== Lửa ===== */
 function mkFire(){
@@ -162,12 +163,37 @@ function fireStep(F,T,cx,cy,cz){
 function dropFire(F){scene.remove(F.pts);F.geo.dispose();F.pts.material.dispose()}
 
 /* ===== B giữ 1,25s: Đệ Ngũ Thức biến thể 2 ===== */
+const crescent=(R,A,w)=>{
+ const sh=new THREE.Shape(),N=24;
+ for(let i=0;i<=N;i++){const t=-A/2+A*i/N,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ for(let i=N;i>=0;i--){const t=-A/2+A*i/N,r=R-w*Math.sin(PI*i/N);sh.lineTo(Math.cos(t)*r,Math.sin(t)*r)}
+ return new THREE.ShapeGeometry(sh)};
+const vslash=(sx,sz,fx,fz,l,col)=>{
+ const R=8.5,A=2.4,th=Math.atan2(fx,fz)-PI/2,reach=Math.max(6,l-4),
+  m=new THREE.Mesh(G('PTCR1',()=>crescent(R,A,3.2)),mat(col,.95)),
+  c=new THREE.Mesh(G('PTCR2',()=>crescent(R,A,1.4)),mat(WHT,.95)),
+  place=t=>{const d=1+(reach-1)*t;m.position.set(sx+fx*d,2,sz+fz*d);m.rotation.set(0,th,1.1-t);m.scale.setScalar(1+t*.3)};
+ c.renderOrder=1;m.add(c);place(0);
+ add(m,12,(f,t)=>{place(t);const o=.95*(1-t);m.material.opacity=o;c.material.opacity=o})};
+const goldSkin=()=>{try{const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return !!(d.up&&d.skin)}catch(e){return false}};
+function ringFire(r){
+ const pal=goldSkin()?[0xffb81a,0xffe14a,0xfff6b0]:[0xd01414,0xff3a22,0xff8c50],g=new THREE.Group(),arcs=[];
+ [[r,4.6,.1],[r*.72,3.6,.08],[r*1.25,2.8,.06]].forEach(([rr,arc,w],i)=>{
+  const q=new THREE.Group();
+  [[w*3.4,.35],[w*2,.6],[w,.95]].forEach(([tube,o],j)=>q.add(new THREE.Mesh(G('PTFR'+i+j+r,()=>new THREE.TorusGeometry(rr,tube,6,36,arc)),mat(pal[j],o))));
+  q.rotation.z=i*2.1;g.add(q);arcs.push(q)});
+ scene.add(g);return{g,arcs}}
+const orbit=(sw,cx,cy,cz,fx,fz,r,th)=>{
+ const rx=fz,rz=-fx,c=Math.cos(th),s=Math.sin(th),px=cx+rx*r*c,py=cy+r*s,pz=cz+rz*r*c;
+ sw.position.set(px,py,pz);sw.lookAt(px-rx*s,py+c,pz-rz*s)};
+
 async function s5v2(){
  const fe=nearFoe(),p=player.position,B=fe?fe.m.position:{x:p.x+Math.sin(yaw)*14,y:0,z:p.z+Math.cos(yaw)*14};
  const live=()=>[B.x,B.z],S=shots(B),F=mkFire();
- const wh=[6,9,12].map((r,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.45,6,40),mat([RED,ORG,GLD][i],.75));m.rotation.x=PI/2;scene.add(m);return m});
+ const wh=[3.6,8,12.5].map(r=>ringFire(r));
+ const dirTo=()=>{const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1;return[dx/l,dz/l,hyp(dx,dz)]};
  const toB=k=>{const[ex,ez]=live();p.x+=(ex-p.x)*k;p.z+=(ez-p.z)*k};
- const T0=performance.now(),upd=()=>{const T=(performance.now()-T0)/1000;fireStep(F,T,p.x,p.y,p.z);wh.forEach((m,i)=>{m.position.set(p.x,p.y+1+i*1.2,p.z);m.rotation.z+=(i&1?-1:1)*.35;m.scale.setScalar(1+Math.sin(T*9+i)*.08)})};
+ const T0=performance.now(),upd=()=>{const T=(performance.now()-T0)/1000,[fx,fz]=dirTo();fireStep(F,T,p.x,p.y,p.z);wh.forEach((w,i)=>{w.g.position.set(p.x,p.y+1.7,p.z);w.g.rotation.y=Math.atan2(fx,fz)+PI/2;w.arcs.forEach((m,j)=>{m.rotation.z+=(i&1?1:-1)*(j&1?-1:1)*.5;m.scale.setScalar(1+Math.sin(T*9+j*2.1+i)*.05)})})};
  const FC=[RED,ORG,GLD];
  let sw=null;
  try{
@@ -175,22 +201,25 @@ async function s5v2(){
   cut(S.wide(42,26,.2));
   P.flyH=30;
   for(let f=0;f<44;f++){toB(.1);upd();await wait(1)}
-  /* Xoay siêu mạnh: xoay x5, chém đều x20 */
-  sw=mkSword(RED,.7);hid=true;spinOn=true;
+  /* Xoay dọc như bánh xe, chém đều x20 */
+  sw=mkSword(RED,.7);hid=true;flipOn=true;
   pose=()=>{pb.rotation.x=0;PA.aR.rotation.set(-1.45,0,-.2);PA.aL.rotation.set(-1.45,0,.2)};
   cut(()=>{const a=st()*.7;setCam(p.x+Math.sin(a)*30,p.y+8,p.z+Math.cos(a)*30,p.x,p.y+1,p.z)});
+  flash(RED);
   for(let f=0;f<192;f++){
-   spinAng+=.9;toB(.05);upd();
-   const ax=Math.sin(spinAng),az=Math.cos(spinAng);
-   sw.position.set(p.x+ax*1.2,p.y+1.5,p.z+az*1.2);sw.lookAt(p.x+ax*20,p.y+1.5,p.z+az*20);
-   const[ex,ez]=live();
+   toB(.05);
+   const[fx,fz,l]=dirTo(),[ex,ez]=live();
+   flipY=Math.atan2(fx,fz);flipA=f*.5;
+   upd();
+   orbit(sw,p.x,p.y+1.7,p.z,-fz,fx,3.6,-f*.5);
    if(f%6==0)hit(ex,ez,10,1e12*3*5,.2);
-   if(f%24==12){FXK('slash',{x:ex,z:ez,r:30,col:f&1?RED:WHT});FXK('boom',{x:ex,z:ez,r:16,col:ORG});hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
+   if(f%24==0){vslash(p.x,p.z,fx,fz,l,RED);FXK('ring',{r:20+f/6,life:30,col:FC[(f/24|0)%3]});hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
+   if(f%24==12){vslash(p.x,p.z,fx,fz,l,ORG);FXK('slash',{x:ex,z:ez,r:30,col:f&1?RED:WHT});FXK('boom',{x:ex,z:ez,r:16,col:ORG});hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
    if(f%3==0){const a=rnd()*6.283,r=4+rnd()*16;FXK('boom',{x:p.x+Math.cos(a)*r,z:p.z+Math.sin(a)*r,r:4+rnd()*3,col:FC[f%3]})}
    if(f%5==0)FXK('slash',{x:p.x+rnd()*20-10,z:p.z+rnd()*20-10,r:8+rnd()*6,col:FC[(f/5|0)%3]});
    shake=Math.max(shake,6);await wait(1)}
   /* Gom lửa, dồn lực cho nhát cuối x100 */
-  spinOn=false;face=B;dark(true);
+  unflip();face=B;dark(true);
   pose=()=>{pb.rotation.x=.05;PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
   cut(S.pFront(11,1,0));
   for(let f=0;f<40;f++){
@@ -206,7 +235,7 @@ async function s5v2(){
   /* Nhát chém cuối x100 + vụ nổ cutscene */
   let be=null;
   if(window.ptXv&&ptXv.stage()>=0&&ptXv.stage()<=2){be=ptXv.take();if(be)ptXv.kill()}
-  P.flyH=0;dropFire(F);F.k=0;
+  P.flyH=0;dropFire(F);F.k=0;wh.forEach(w=>drop(w.g));wh.length=0;
   boom(ex,ez,170,WHT,1.9e14*100);FXK('boom',{x:ex,z:ez,r:120,col:RED});FXK('boom',{x:ex,z:ez,r:80,col:GLD});FXK('sky',{col:0xffffff});FXK('sky',{col:BLK});shake=Math.max(shake,60);
   cut(()=>{const a=st()*.3+PI/3;setCam(ex+Math.sin(a)*58,18,ez+Math.cos(a)*58,ex,6,ez)});
   for(let f=0;f<110;f++){
@@ -214,10 +243,10 @@ async function s5v2(){
    if(f==40)flash(WHT);
    await wait(1)}
  }finally{
-  spinOn=false;dark(false);bars(false);pose=null;hid=false;face=null;shot=null;
+  unflip();dark(false);bars(false);pose=null;hid=false;face=null;shot=null;
   try{pb.rotation.x=0;PA.sb.visible=true;PA.sg.visible=true}catch(err){}
   if(sw)drop(sw);
-  wh.forEach(drop);
+  wh.forEach(w=>drop(w.g));
   if(F.k)dropFire(F);
   P.flyH=0;
   try{camYaw=player.rotation.y+PI}catch(err){}
@@ -233,7 +262,7 @@ run=function(sp,k0){
   if(sp.sp=='pt7')return exec(zVar)}
  return baseRun(sp,k0)};
 
-/* Giữ B 1,25s (khi đã có biến thể 2) */
+/* Giữ B 1,25s */
 const HB=1.25;
 let hb=null,kbB=false,lastPid=null,lt=performance.now();
 const hbEl=document.createElement('div');hbEl.style.cssText='position:fixed;top:38%;left:50%;transform:translateX(-50%);width:min(40%,260px);height:12px;border:2px solid #ffd646;border-radius:7px;background:rgba(10,5,25,.85);z-index:145;display:none;pointer-events:none';
@@ -242,7 +271,7 @@ addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat)kbB=true},true);
 addEventListener('pointerdown',e=>{lastPid=e.pointerId},true);
 const baseCast=cast;
 cast=function(k){
- if(String(k).toLowerCase()=='b'&&v2&&!hb&&P.sty==6&&own()&&window.ptXv&&ptXv.stage()===0&&!paused&&P.hp>0&&!P.busy&&!P.lk&&!P.block&&!(P.cd['6b']>0)){
+ if(String(k).toLowerCase()=='b'&&!hb&&P.sty==6&&own()&&!paused&&P.hp>0&&!P.busy&&!P.lk&&!P.block&&!(P.cd['6b']>0)){
   hb={t:0,pid:kbB?null:lastPid};kbB=false;return}
  kbB=false;
  return baseCast(k)};
@@ -257,12 +286,11 @@ function launchV2(){
  const cm=costMul();
  if(!(P.nost>0)){const sc=sp.sta*cm.st;if(P.st<sc)return toast('Thiếu thể lực');P.st-=sc}
  P.cd['6b']=sp.cd/60*(P.fat>0?1.5:1)*cm.cd;
- v2=false;execFly(s5v2)}
+ execFly(s5v2)}
 (function tick(){requestAnimationFrame(tick);
  const n=performance.now(),dt=Math.min(.05,(n-lt)/1000);lt=n;
- if(v2&&window.ptXv&&ptXv.stage()<0)v2=false;
  if(!hb)return;
- if(paused||P.hp<=0||P.busy>0||P.lk>0||!window.ptXv||ptXv.stage()!==0)return hbEnd();
+ if(paused||P.hp<=0||P.busy>0||P.lk>0)return hbEnd();
  hb.t+=dt;hbEl.style.display='block';hbIn.style.width=Math.min(100,hb.t/HB*100).toFixed(1)+'%';
  if(hb.t>=HB){hbEnd();launchV2()}})();
 })();
