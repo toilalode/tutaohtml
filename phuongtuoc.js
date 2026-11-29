@@ -34,13 +34,17 @@ const css=document.createElement('style');
 css.textContent='#ptBoss{position:fixed;top:2px;left:50%;transform:translateX(-50%);width:min(34%,300px);z-index:140;display:none;text-align:center;font:bold 10px "Courier New",monospace;color:#ffd646;pointer-events:none;will-change:transform}'
 +'#ptBar{height:16px;border:1px solid #9945ff;background-color:rgba(10,0,15,.85);background-image:linear-gradient(90deg,#ffb000,#ff2a2a);background-repeat:no-repeat;background-size:var(--p,100%) 100%;line-height:16px}'
 +'#ptHud{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:140;display:none;font:bold 12px "Courier New",monospace;color:#ffd646;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;will-change:transform;white-space:nowrap}'
-+'#ptTalk{position:fixed;right:76px;bottom:62px;z-index:300;display:none;padding:10px 18px;font:bold 14px "Courier New",monospace;color:#ffd646;background:rgba(10,5,25,.92);border:2px solid #ffd646;border-radius:10px;box-shadow:0 0 10px rgba(255,214,70,.7);will-change:transform}';
++'#ptTalk{position:fixed;right:76px;bottom:62px;z-index:300;display:none;padding:10px 18px;font:bold 14px "Courier New",monospace;color:#ffd646;background:rgba(10,5,25,.92);border:2px solid #ffd646;border-radius:10px;box-shadow:0 0 10px rgba(255,214,70,.7);will-change:transform}'
++'#ptHold{position:fixed;top:34%;left:50%;transform:translateX(-50%);width:min(52%,360px);z-index:145;display:none;text-align:center;font:bold 13px "Courier New",monospace;color:#fff4d0;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;will-change:transform}'
++'#ptHoldBar{height:14px;margin-top:4px;border:2px solid #ffd646;border-radius:7px;background-color:rgba(10,5,25,.85);background-image:linear-gradient(90deg,#ffd646,#fff4d0);background-repeat:no-repeat;background-size:var(--p,0%) 100%}';
 document.head.appendChild(css);
 const ui=document.createElement('div');ui.id='ptBoss';ui.innerHTML='<div id="ptBossN"></div><div id="ptBar"><span id="ptBossT"></span></div>';document.body.appendChild(ui);
 const hud=document.createElement('div');hud.id='ptHud';document.body.appendChild(hud);
 const talkBtn=document.createElement('button');talkBtn.id='ptTalk';talkBtn.textContent='Nói chuyện (I)';document.body.appendChild(talkBtn);
+const holdUi=document.createElement('div');holdUi.id='ptHold';holdUi.innerHTML='<div id="ptHoldT"></div><div id="ptHoldBar"></div>';document.body.appendChild(holdUi);
 const show=(el,on)=>{if(el._v!==on){el._v=on;el.style.display=on?'block':'none'}};
 const fmtB=n=>(n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tỷ';
+const XVH=4;let xh=null,xvFly=false;
 
 function phoenix(c1,c2){
  const g=new THREE.Group(),m1=mat(c1,.95),m2=mat(c2,.9);
@@ -98,7 +102,7 @@ popup=function(title,opts,cur,fn){
 
 const baseDmg=dmgMul;dmgMul=function(){let m=baseDmg();if(P.sty>=6)m*=PW();return m};
 const baseCost=costMul;costMul=function(){const c=baseCost();if(P.sty<6)return c;const k=own()?(skinOn()?0:.2):1;return{cd:c.cd*k*(P.kh>0&&PT.kh?.5:1),st:c.st*k}};
-const baseCast=cast;cast=function(k){const sp=SK[P.sty]&&SK[P.sty][k.toLowerCase()];if(sp&&sp.pt&&!sp.pt())return toast('Chưa mở khóa — hạ boss trong phó bản Phượng Tước');return baseCast(k)};
+const baseCast=cast;cast=function(k){const sp=SK[P.sty]&&SK[P.sty][k.toLowerCase()];if(sp&&sp.pt&&!sp.pt())return toast('Chưa mở khóa — hạ boss trong phó bản Phượng Tước');if(k.toLowerCase()=='n'&&P.sty==6&&own()&&xv2()&&xv2().stage===0){xvBegin();return}return baseCast(k)};
 const baseBuff=buff;buff=function(k){if(P.sty>=6){if(k.toUpperCase()=='R')toggleKH();return}return baseBuff(k)};
 const baseSync=syncRT;syncRT=function(){const k=P.kh;baseSync();if(P.sty>=6&&PT.kh)P.kh=k};
 function toggleKH(){
@@ -121,6 +125,7 @@ buildBtns=function(){
  if(own()&&P.sty>=6&&PT.bone){
   const mk2=(l,n,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+l+'</b><i>'+n+'</i>';b.className='rt '+(i?'rU':'rT');b.style.borderColor='#ff8a1a';b.style.background='rgba(130,55,0,.88)';b.style.color='#ffd0a0';b.addEventListener('pointerdown',e=>{e.preventDefault();castBone(i)});bot.appendChild(b);return b};
   xb.v1=mk2('K','Cận Kiến',0);xb.v2=mk2('L','Quy Nhất',1)}
+ if(bt.N&&P.sty==6)bt.N.addEventListener('pointerdown',e=>{if(xh&&xh.pid===null)xh.pid=e.pointerId});
  placeCols()};
 addEventListener('keydown',e=>{
  if(e.repeat||P.sty<6)return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'))return;
@@ -291,6 +296,7 @@ const BD={
  xv2:{n:'Xi Vưu Dạng 2',hp:2e19*50,c:0x3a0a1a,sc:5.2,k:700},
  np:{n:'Nguyên Phượng',hp:1e17*5,c:0xffa030,sc:5.4,k:1000}};
 const ORDER=['dinh','thi','tinh','viem','hon','xv','xv2'];
+const bossHp=k=>k=='dinh'&&!PT.beat.dinh&&!PT.np?7.5e12:BD[k].hp;
 let PB=null;
 const bpos=()=>PB.e.m.position;
 const harm=d=>{if(PB&&P.hp>0)hurt(d*PB.d.k)};
@@ -311,8 +317,9 @@ function startBoss(key){
  if(key=='np'){g=phoenixBig();g.scale.setScalar(4.2);g.position.set(0,10,-34)}
  else{g=roblox({skin:0xe8c8a0,shirt:d.c,pants:0x16080c,sword:2.2});g.scale.setScalar(d.sc);g.position.set(0,0,-34);
   g.traverse(c=>{if(c.isMesh)(Array.isArray(c.material)?c.material:[c.material]).forEach(x=>{if(x.emissive&&!ms.includes(x))ms.push(x)})})}
- scene.add(g);const e={m:g,ms,hp:d.hp,max:d.hp,lh:d.hp,hit:0,cd:99,wind:0,ph:0,dummy:1};enemies.push(e);
- PB={e,d,key,cd:2.2,busy:0,q:[],ph:0,arm:0,armT:0,rush:null,fy:10,rage:0};say(d.n+' xuất hiện!',2200);flash(RED);shake=Math.max(shake,12)}
+ scene.add(g);const hp0=bossHp(key),e={m:g,ms,hp:hp0,max:hp0,lh:hp0,hit:0,cd:99,wind:0,ph:0,dummy:1,imm:key=='xv2'};enemies.push(e);
+ PB={e,d,key,cd:2.2,busy:0,q:[],ph:0,arm:0,armT:0,rush:null,fy:10,rage:0,stage:0};say(d.n+' xuất hiện!',2200);flash(RED);shake=Math.max(shake,12);
+ if(key=='xv2')setTimeout(()=>{if(PB&&PB.e===e&&PB.stage===0)say('Bất tử! Giữ nút Chung Chương (N) '+XVH+' giây để kết liễu',4200)},2600)}
 function reward(k){
  const f=!PT.beat[k];let m='';
  if(k=='np'){if(!PT.np){PT.np=1;m+='+x40 sức mạnh cho 2 bộ chiêu. '}if(rnd()<.4){PT.ngoc.np++;m+='Nhận Ngọc Nguyên Phượng! '}if(!m)m='Không rớt Ngọc Nguyên Phượng lần này.'}
@@ -326,9 +333,11 @@ function reward(k){
   else{PT.core++;PT.lkh++;PT.kh=1;PT.bone=1;PT.xuong+=1e6;m='1 Lõi Sức Mạnh, 1 Lõi Kiếm Hồn (Kiếm Hồn Nhất Vương, nút R), 1.000.000 xương cá, Vạn Quái cam x1.000 (K, L)'}}
  else m='Đã nhận thưởng lần đầu';
  save();buildBtns();say('Chiến thắng! '+m,5200);flash(GLD)}
-function bossWin(){const k=PB.key;scene.remove(PB.e.m);freeObj(PB.e.m);enemies=enemies.filter(x=>x!==PB.e);PB=null;reward(k)}
+function bossWin(){const k=PB.key,ps=PB.ps;scene.remove(PB.e.m);freeObj(PB.e.m);enemies=enemies.filter(x=>x!==PB.e);PB=null;xvFree();if(ps!==undefined&&P.sty!=ps)setStyle(ps);reward(k)}
 function bossStep(dt,T){
  const e=PB.e,g=e.m,p=g.position,q=pl(),u=g.userData,f2=PB.key=='np';
+ if(e.imm&&e.hp<e.max)e.hp=e.max;
+ if(PB.stage===3)return xvStep(dt,T);
  if(e.hp<=0||!enemies.includes(e))return bossWin();
  const tp=Math.atan2(q.x-p.x,q.z-p.z);g.rotation.y=tp;
  if(e.stun>0)e.stun-=dt;
@@ -345,9 +354,67 @@ function bossStep(dt,T){
   if(PB.busy<=0&&PB.cd<=0){const pool=f2?(rage?['cleave','rain','nova','swoop','swoop','fire','fire','gale']:['cleave','rain','nova','dash','swoop','fire']):['cleave','cleave','rain','nova','dash'];ATT[pool[rnd()*pool.length|0]]();PB.cd=f2?(rage?.45:.8):1.5}}
  if(u.aL){const a=PB.armT>now()?PB.arm:-.9+Math.sin(T*2)*.12;u.aL.rotation.x=a;u.aR.rotation.x=a;u.lL.rotation.x=Math.sin(PB.ph)*.6;u.lR.rotation.x=-Math.sin(PB.ph)*.6}
  if(f2)flapBig(g,T,rage?5:3);
- $('ptBossN').textContent=PB.d.n.toUpperCase()+(rage?' — HÓA CUỒNG':'');
+ $('ptBossN').textContent=PB.d.n.toUpperCase()+(rage?' — HÓA CUỒNG':'')+(e.imm?' — BẤT TỬ':'');
  $('ptBar').style.setProperty('--p',(Math.max(0,Math.min(1,e.hp/e.max))*100).toFixed(1)+'%');
  $('ptBossT').textContent=fmtB(Math.max(0,e.hp))+' / '+fmtB(e.max)}
+
+const xv2=()=>PB&&PB.key=='xv2'?PB:null;
+function xvFree(){
+ if(xh){xh=null;P.lk--}
+ if(xvFly){xvFly=false;P.flyN--;P.fly=Math.max(P.fly,25)}
+ show(holdUi,false)}
+function xvBegin(){
+ const b=xv2();
+ if(!b||b.stage!==0||xh||paused||P.hp<=0||P.busy>0||P.lk>0||P.cut>0||P.block)return false;
+ xh={t:0,pid:null};b.stage=1;P.lk++;
+ if(!xvFly){xvFly=true;P.flyN++}
+ P.flyH=34;say('Chung Chương — giữ nút '+XVH+' giây',1400);flash(GLD);FXK('ring',{r:20,life:40,col:GLD});
+ return true}
+function xvRelease(){
+ if(!xh)return;
+ const b=xv2();xvFree();
+ if(b&&b.stage===1){b.stage=0;say('Nhả nút sớm — hủy',1000)}}
+function xvReady(){
+ const b=xv2();xh=null;P.lk--;
+ b.stage=2;b.ps=P.sty;setStyle(7);P.flyH=34;
+ say('Nhất Vương Tài Quyết Lục — dùng Chúng Sinh Bình Giới Điệu (nút X)',3600);flash(WHT);shake=Math.max(shake,10);FXK('ring',{r:26,life:40,col:WHT})}
+function xvTick(dt){
+ const b=xv2();
+ if(xh){
+  if(!b||b.stage!==1||P.hp<=0)return xvFree();
+  xh.t+=dt;
+  show(holdUi,true);
+  $('ptHoldT').textContent='CHUNG CHƯƠNG — GIỮ NÚT '+Math.max(0,XVH-xh.t).toFixed(1)+'s';
+  $('ptHoldBar').style.setProperty('--p',Math.min(100,xh.t/XVH*100).toFixed(1)+'%');
+  if(xh.t>=XVH)xvReady();
+  return}
+ show(holdUi,false);
+ if(b&&b.stage===2){
+  if(P.sty!=7||!own()){b.stage=0;xvFree();return}
+  if(!P.busy&&!P.lk)P.flyH=34}}
+function xvStep(dt,T){
+ const e=PB.e,g=e.m,p=g.position,q=pl(),u=g.userData,tp=Math.atan2(q.x-p.x,q.z-p.z);
+ if(PB.dead){
+  const k=PB.dk=Math.min(1,(PB.dk||0)+dt*1.4);
+  g.rotation.set(-k*1.45,tp,0);p.y=-k*k*5;g.scale.setScalar(Math.max(.001,PB.d.sc*(1-Math.max(0,k-.7)/.3)));
+  u.aL.rotation.x=u.aR.rotation.x=-.4;u.lL.rotation.x=u.lR.rotation.x=0;return}
+ if(PB.fear){
+  const k=PB.fk=Math.min(1,(PB.fk||0)+dt*2.5),s=Math.sin(T*34);
+  g.rotation.set(0,tp,Math.sin(T*46)*.07*k);
+  p.x-=Math.sin(tp)*2.5*dt;p.z-=Math.cos(tp)*2.5*dt;p.y=Math.abs(Math.sin(T*28))*.2*k;
+  u.aL.rotation.x=u.aR.rotation.x=-2.5+s*.2;u.lL.rotation.x=s*.4;u.lR.rotation.x=-s*.4;return}
+ g.rotation.set(0,tp,0);u.aL.rotation.x=u.aR.rotation.x=-.9+Math.sin(T*2)*.12}
+window.ptXv={
+ stage:()=>{const b=xv2();return b?b.stage:-1},
+ hold:on=>on?xvBegin():xvRelease(),
+ begin:()=>{const b=xv2();if(!b||b.stage!==2)return null;b.stage=3;b.e.m.rotation.order='YXZ';return b.e},
+ fear:on=>{const b=xv2();if(b)b.fear=on},
+ kill:()=>{const b=xv2();if(b)b.dead=true},
+ end:()=>{const b=xv2();if(b){b.stage=4;b.e.imm=0;b.e.hp=-1}}};
+addEventListener('keyup',e=>{if(e.code=='KeyN'&&xh&&xh.pid===null)xvRelease()});
+addEventListener('pointerup',e=>{if(xh&&xh.pid!==null&&e.pointerId===xh.pid)xvRelease()});
+addEventListener('pointercancel',e=>{if(xh&&xh.pid!==null&&e.pointerId===xh.pid)xvRelease()});
+addEventListener('blur',()=>{if(xh&&xh.pid===null)xvRelease()});
 
 const Q1N=1000,Q1HP=1e4,Q1T=600;
 let Q=null;
@@ -381,7 +448,7 @@ function buildNpcs(){
  if(ptMap==2){npcs.push(npc('Nguyên Phượng',0xd07010,10,-8,()=>startBoss('np')));npcs.push(npc('Người Đổi Đồ',0xc0a030,0,-14,swapMenu))}
  if(ptMap==3)npcs.push(npc('Khiêu Chiến Vương',0x7a0a14,10,-8,bossMenu))}
 const dialog=(title,opts,fn)=>{popup(title,opts,-1,fn);const o=$('popts');o.lastChild.textContent='Hủy Popup';o.style.pointerEvents='none';setTimeout(()=>{o.style.pointerEvents=''},450)};
-function endAll(){if(PB){scene.remove(PB.e.m);freeObj(PB.e.m);enemies=enemies.filter(x=>x!==PB.e);PB=null}q1End()}
+function endAll(){xvFree();if(PB){scene.remove(PB.e.m);freeObj(PB.e.m);enemies=enemies.filter(x=>x!==PB.e);PB=null}q1End()}
 function enforcePT(){
  if(P.sw!=4)P.sw=4;
  if(P.sty<6)setStyle(6);
@@ -413,7 +480,7 @@ function skinPT(){
   if(i==1&&!PT.up)return toast('Chưa mở skin Vàng Trắng — đổi Ngọc Nguyên Phượng ở Map 2');
   PT.skin=i;save();say(i?'Skin Vàng Trắng':'Skin Đỏ',1500);flash(i?WHT:RED)})}
 function bossMenu(){
- dialog('Khiêu Chiến Vua',ORDER.map((k,i)=>BD[k].n+' ('+fmtB(BD[k].hp)+')'+(PT.beat[k]?' [ĐÃ HẠ]':i&&!PT.beat[ORDER[i-1]]?' [KHÓA]':'')),i=>{
+ dialog('Khiêu Chiến Vua',ORDER.map((k,i)=>BD[k].n+' ('+fmtB(bossHp(k))+')'+(PT.beat[k]?' [ĐÃ HẠ]':i&&!PT.beat[ORDER[i-1]]?' [KHÓA]':'')),i=>{
   if(i&&!PT.beat[ORDER[i-1]])return toast('Hạ '+BD[ORDER[i-1]].n+' trước');startBoss(ORDER[i])})}
 function talk(){if(paused||MAP!='pt'||!near)return;near.fn()}
 talkBtn.addEventListener('click',e=>{e.preventDefault();talk()});
@@ -440,6 +507,7 @@ const baseSayTxt=say;
 say=function(t,ms){return baseSayTxt(typeof t=='string'?t.replace('mở menu Kiếm (phím 2) để chọn','mở nút 3 Đổi skin để chọn'):t,ms)};
 
 GUIDE['Phượng Tước']='<h3>Phó bản Phượng Tước Kiếm</h3>Nút Map → Phó bản Phượng Tước Kiếm. Nói chuyện với Người Chuyển Đổi (phím I) để chọn map.<h3>Map 1</h3>Diệt 1 con quái có 1.000 dạng (mỗi dạng 10.000 máu, diệt dạng này thì hiện dạng kế tiếp ngay tại chỗ) trong 10 phút → Kiếm Phượng Tước (đỏ, phượng hoàng 3D): x100 sức mạnh, -80% hồi chiêu và thể lực cho Phượng Tước Kiếm Pháp và Nhất Vương Tài Quyết Lục (chọn kiếm ở nút 2). Phượng Tước Kiếm Pháp, Nhất Vương Tài Quyết Lục, Thiên Tướng, Vạn Quái Cận Kiến (K) và Quy Nhất (L) chỉ dùng được khi đang cầm Kiếm Phượng Tước.<h3>Map 2</h3>Chỉ dùng được Kiếm Phượng Tước và kiếm pháp của nó. Đánh Nguyên Phượng (500 triệu tỷ máu, biết bay: lượn trên không, lao từ trời xuống, mưa lửa, bão cánh; dưới 50% máu thì hóa cuồng, đánh nhanh và dày hơn): lần đầu nhận x40 sức mạnh, mỗi lần 40% rớt Ngọc Nguyên Phượng. Người Đổi Đồ đổi ngọc để mở skin Vàng Trắng. Nút 3 Đổi skin (có ở mọi map): chọn Kiếm Phượng Tước rồi chuyển qua lại giữa skin Đỏ và Vàng Trắng (x1.500, không hồi chiêu, không tốn thể lực).<h3>Map 3</h3>Chỉ dùng được Kiếm Phượng Tước và kiếm pháp của nó. Khiêu chiến lần lượt: Định Vương, Thí Vương, Tĩnh Vương, Viêm Đế, Hỗn Độn, Xi Vưu Dạng 1, Xi Vưu Dạng 2. Mỗi boss mở chiêu, ngọc và Thiên Tướng. Xi Vưu Dạng 1 mở Chung Chương (Nguyên Phượng Thiên Giáng) và Xi Vưu Thiên Tướng. Xi Vưu Dạng 2 rớt Lõi Sức Mạnh, Lõi Kiếm Hồn (Kiếm Hồn Nhất Vương, nút R, x1.000.000, -50% hồi chiêu) và 1.000.000 xương cá (mở Vạn Quái Cận Kiến K và Vạn Quái Quy Nhất L màu cam, y hệt bản Chung Yên, x1.000 sát thương).';
+GUIDE['Phượng Tước']+='<h3>Định Vương</h3>Khi chưa mở Đệ Nhất Thức và chưa đánh Nguyên Phượng, Định Vương chỉ có 7.500 tỷ máu.<h3>Xi Vưu Dạng 2</h3>Bất tử: Nhất Vương Trấn Áp và mọi chiêu đều không diệt được. Giữ nút Chung Chương (N) '+XVH+' giây: nhân vật bay lên trời, hiện thanh đếm giờ, nhả nút sớm thì hủy. Hết giờ game tự chuyển sang Nhất Vương Tài Quyết Lục, bấm Chúng Sinh Bình Giới Điệu (X) để mở cắt cảnh: rút kiếm, Xi Vưu hoảng sợ, bị chém diệt, rồi nhân vật ôm kiếm đâm xuống gây nổ và nhận thưởng.';
 GUIDE['Phó bản']=GUIDE['Phó bản'].replace('thêm vào menu Kiếm (phím 2)','là skin của Thiên Mệnh Kiếm, chọn ở nút 3 Đổi skin');
 GUIDE['Điều khiển']=GUIDE['Điều khiển'].replace('<b>2</b> chọn kiếm.','<b>2</b> chọn kiếm, <b>3</b> đổi skin (chọn kiếm rồi chọn skin).');
 
@@ -463,6 +531,7 @@ function step(dt,T){
  show(talkBtn,!!near&&!paused);
  show(ui,!!PB);
  if(PB)bossStep(dt,T);
+ xvTick(dt);
  if(Q){q1Step(dt);if(Q){const s=Math.max(0,Math.ceil(Q.t));hud.textContent='Dạng: '+Math.min(Q.n+1,Q1N)+'/'+Q1N+' — '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');show(hud,true)}else show(hud,false)}
  else{const n=chain();if(n&&useTT()){hud.textContent=TIERS[n-1][2]+' x'+TIERS[n-1][1];show(hud,true)}else show(hud,false)}}
 })();
