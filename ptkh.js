@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const WHT=0xfff4d0,GLD=0xffd646,BLK=0x111111,RED=0xff2a2a,hyp=Math.hypot,PI=Math.PI,rnd=Math.random,now=()=>performance.now();
-const RAGE_MS=2000,WIN_SEC=50,PASS=.15;
+const RAGE_MS=2000,WIN_SEC=50,PASS=.01;
 const ABORT=new Error('ptkh-abort');
 const FC=[RED,WHT,GLD];
 const I=()=>window.ptXvI;
@@ -77,13 +77,14 @@ function hudUpdate(b,e){
  $('ptBar').style.setProperty('--p',(Math.max(0,Math.min(1,e.hp/e.max))*100).toFixed(1)+'%');
  $('ptBossT').textContent=fmtB(Math.max(0,e.hp))+' / '+fmtB(e.max);
  hudOn=true;hudEl.style.display='block';
- hudEl.textContent='TRẤN ÁP THẤT BẠI — còn '+Math.max(0,K.t).toFixed(1)+'s — sát thương -'+Math.round((1-PASS)*100)+'%'}
+ hudEl.textContent='TRẤN ÁP THẤT BẠI — còn '+Math.max(0,K.t).toFixed(1)+'s — sát thương -'+Math.round((1-PASS)*100)+'% — cấm Kiếm Hồn, Thiên Tướng'}
 
 function endWin(b){
  const e=b.e,g=e.m;
  unguard(e);K.mode='none';hudHide();
  g.position.y=0;g.rotation.set(0,g.rotation.y,0);
  window.ptXv.back();
+ P.cd['6n']=1000;
  say('Xi Vưu Dạng 2 đã đứng dậy',1800)}
 
 function finish(b){
@@ -175,8 +176,9 @@ async function cine(b){
     if(f==40)flash(WHT);
     await frames(1)}
   }else{
-   say('Không kịp Trấn Áp — '+WIN_SEC+' giây phản công, sát thương -'+Math.round((1-PASS)*100)+'%',3400);
+   say('Không kịp Trấn Áp — '+WIN_SEC+' giây phản công, sát thương -'+Math.round((1-PASS)*100)+'%, cấm Kiếm Hồn và Thiên Tướng',3400);
    guard(e);K.t=WIN_SEC;K.mode='win';
+   P.kh=0;P.ap=0;I().seal(true);
    I().free()}
  }finally{
   rage=null;rgEl.style.display='none';
@@ -234,7 +236,7 @@ buff=function(k){
  if(!P.kh)baseBuff(k);
  if(P.kh)start()};
 
-GUIDE['Phượng Tước']+='<h3>Xi Vưu Dạng 2 — Kiếm Hồn Trấn Áp</h3>Cần đã mở Kiếm Hồn Nhất Vương (hạ Xi Vưu Dạng 2 một lần). Đang bật Kiếm Hồn (R) mà giữ Chung Chương rồi bấm lại để sang Nhất Vương Tài Quyết Lục thì cắt cảnh mở ngay: Xi Vưu quỳ gối, không cử động được và hiện thanh nộ kéo dài đúng 2 giây. Nếu chưa bật Kiếm Hồn, bấm R (bật Kiếm Hồn) trước khi hết 1,75 giây cũng mở được cắt cảnh. Bấm Trấn Áp (nút M2 / chuột phải) trong lúc thanh nộ chạy: Kiếm Hồn phi kiếm nghiêng rồi gây vụ nổ cực mạnh kết liễu. Không bấm kịp: bạn có 50 giây tấn công Xi Vưu đang quỳ, sát thương chỉ còn 15% (giảm 85%) nhưng vẫn có thể kết liễu; hết 50 giây Xi Vưu đứng dậy và lại bất tử.';
+GUIDE['Phượng Tước']+='<h3>Xi Vưu Dạng 2 — Kiếm Hồn Trấn Áp</h3>Cần đã mở Kiếm Hồn Nhất Vương (hạ Xi Vưu Dạng 2 một lần). Đang bật Kiếm Hồn (R) mà giữ Chung Chương rồi bấm lại để sang Nhất Vương Tài Quyết Lục thì cắt cảnh mở ngay: Xi Vưu quỳ gối, không cử động được và hiện thanh nộ kéo dài đúng 2 giây. Nếu chưa bật Kiếm Hồn, bấm R (bật Kiếm Hồn) trước khi hết 1,75 giây cũng mở được cắt cảnh. Bấm Trấn Áp (nút M2 / chuột phải) trong lúc thanh nộ chạy: Kiếm Hồn phi kiếm nghiêng rồi gây vụ nổ cực mạnh kết liễu. Không bấm kịp: bạn có 50 giây tấn công Xi Vưu đang quỳ, Kiếm Hồn bị tắt và cấm dùng cả Kiếm Hồn lẫn Thiên Tướng, sát thương chỉ còn 1% (giảm 99%) nhưng vẫn có thể kết liễu; hết 50 giây Xi Vưu đứng dậy và lại bất tử.<h3>Chung Chương thất bại</h3>Nhả nút sớm, hết thanh 2,5 giây, hết 1,75 giây của Nhất Vương Tài Quyết Lục hoặc hết 50 giây phản công mà chưa hạ được Xi Vưu Dạng 2: Chung Chương hồi chiêu 1000 giây.';
 
 buildBtns();
 })();
