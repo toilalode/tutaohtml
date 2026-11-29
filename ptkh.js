@@ -214,7 +214,8 @@ window.ptKh={step(dt){
  hudUpdate(b,e);
  if(!(e.hp>0)){finish(b);return}
  K.t-=dt;
- if(K.t<=0)endWin(b)}};
+ if(K.t<=0)endWin(b)},
+ auto(){if(P.kh>0&&gate())start()}};
 
 (function tick(){
  requestAnimationFrame(tick);
@@ -233,7 +234,7 @@ buff=function(k){
  if(!P.kh)baseBuff(k);
  if(P.kh)start()};
 
-GUIDE['Phượng Tước']+='<h3>Xi Vưu Dạng 2 — Kiếm Hồn Trấn Áp</h3>Cần đã mở Kiếm Hồn Nhất Vương (hạ Xi Vưu Dạng 2 một lần). Sau khi giữ Chung Chương ra Nhất Vương Tài Quyết Lục, bấm R (bật Kiếm Hồn) trước khi hết 1,75 giây để mở cắt cảnh: Xi Vưu quỳ gối, không cử động được và hiện thanh nộ kéo dài đúng 2 giây. Bấm Trấn Áp (nút M2 / chuột phải) trong lúc thanh nộ chạy: Kiếm Hồn phi kiếm nghiêng rồi gây vụ nổ cực mạnh kết liễu. Không bấm kịp: bạn có 50 giây tấn công Xi Vưu đang quỳ, sát thương chỉ còn 15% (giảm 85%) nhưng vẫn có thể kết liễu; hết 50 giây Xi Vưu đứng dậy và lại bất tử.';
+GUIDE['Phượng Tước']+='<h3>Xi Vưu Dạng 2 — Kiếm Hồn Trấn Áp</h3>Cần đã mở Kiếm Hồn Nhất Vương (hạ Xi Vưu Dạng 2 một lần). Đang bật Kiếm Hồn (R) mà giữ Chung Chương rồi bấm lại để sang Nhất Vương Tài Quyết Lục thì cắt cảnh mở ngay: Xi Vưu quỳ gối, không cử động được và hiện thanh nộ kéo dài đúng 2 giây. Nếu chưa bật Kiếm Hồn, bấm R (bật Kiếm Hồn) trước khi hết 1,75 giây cũng mở được cắt cảnh. Bấm Trấn Áp (nút M2 / chuột phải) trong lúc thanh nộ chạy: Kiếm Hồn phi kiếm nghiêng rồi gây vụ nổ cực mạnh kết liễu. Không bấm kịp: bạn có 50 giây tấn công Xi Vưu đang quỳ, sát thương chỉ còn 15% (giảm 85%) nhưng vẫn có thể kết liễu; hết 50 giây Xi Vưu đứng dậy và lại bất tử.';
 
 buildBtns();
 })();
