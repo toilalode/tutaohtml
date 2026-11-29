@@ -148,7 +148,7 @@ async function zVar(){
   try{pb.rotation.x=0;PA.sb.visible=true;PA.sg.visible=true}catch(err){}
   if(sw)drop(sw);
   P.flyH=0;
-  if(window.ptXv){if(killed){if(ptXv.stage()===3)ptXv.end()}else if(ptXv.stage()===2||ptXv.stage()===3)ptXv.back()}}}
+  if(window.ptXv){if(killed){if(window.ptXvI&&ptXvI.unlockV2())setTimeout(()=>say('Mở khóa Đệ Ngũ Thức biến thể 2 — giữ nút B 1,25 giây',4200),5600);if(ptXv.stage()===3)ptXv.end()}else if(ptXv.stage()===2||ptXv.stage()===3)ptXv.back()}}}
 
 /* ===== Lửa ===== */
 function mkFire(){
@@ -271,7 +271,7 @@ addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat)kbB=true},true);
 addEventListener('pointerdown',e=>{lastPid=e.pointerId},true);
 const baseCast=cast;
 cast=function(k){
- if(String(k).toLowerCase()=='b'&&!hb&&P.sty==6&&own()&&!paused&&P.hp>0&&!P.busy&&!P.lk&&!P.block&&!(P.cd['6b']>0)){
+ if(String(k).toLowerCase()=='b'&&!hb&&P.sty==6&&own()&&window.ptXvI&&ptXvI.v2()&&!paused&&P.hp>0&&!P.busy&&!P.lk&&!P.block&&!(P.cd['6b']>0)){
   hb={t:0,pid:kbB?null:lastPid};kbB=false;return}
  kbB=false;
  return baseCast(k)};
@@ -293,4 +293,6 @@ function launchV2(){
  if(paused||P.hp<=0||P.busy>0||P.lk>0)return hbEnd();
  hb.t+=dt;hbEl.style.display='block';hbIn.style.width=Math.min(100,hb.t/HB*100).toFixed(1)+'%';
  if(hb.t>=HB){hbEnd();launchV2()}})();
+
+GUIDE['Phượng Tước']+='<h3>Đệ Ngũ Thức biến thể 2</h3>Phải hạ Xi Vưu Dạng 2 bằng Khúc Chung Trảm (Z của Nhất Vương Tài Quyết Lục, dùng khi chưa bật Kiếm Hồn) mới mở khóa. Sau đó giữ nút B 1,25 giây để dùng.';
 })();
