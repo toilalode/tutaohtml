@@ -37,6 +37,9 @@ const PATCHES={
  ['if(!P.busy&&!P.lk)P.flyH=34}}','if(!P.busy&&!P.lk){P.flyH=34;b.w2-=dt;if(b.w2<=0){b.stage=0;xvFree();if(b.ps!==undefined&&P.sty!=b.ps)setStyle(b.ps)}}}}'],
  ["+(e.imm?' — BẤT TỬ':'')",""],
  ['stage:()=>{const b=xv2();return b?b.stage:-1},',"stage:()=>{const b=xv2();return b?b.stage:-1},take:()=>{const b=xv2();if(!b||b.stage>2)return null;if(xh)xvFree();b.stage=3;b.e.m.rotation.order='YXZ';return b.e},back:()=>{const b=xv2();if(!b)return;b.stage=0;if(b.ps!==undefined&&P.sty!=b.ps)setStyle(b.ps);xvFree()},"],
+ ['window.ptXv={',"window.ptXvI={pb:()=>xv2(),kh:()=>!!PT.kh,free:()=>xvFree()};window.ptXv={"],
+ ['if(e.imm&&e.hp<e.max)e.hp=e.max;','if(e.imm&&PB.stage!==5&&e.hp<e.max)e.hp=e.max;'],
+ ['if(PB.stage===3)return xvStep(dt,T);','if(PB.stage===3)return xvStep(dt,T);if(PB.stage===5)return window.ptKh&&window.ptKh.step(dt,T);'],
  ["<h3>Xi Vưu Dạng 2</h3>Bất tử: Nhất Vương Trấn Áp và mọi chiêu đều không diệt được. Giữ nút Chung Chương (N) '+XVH+' giây: nhân vật bay lên trời, hiện thanh đếm giờ, nhả nút sớm thì hủy. Hết giờ game tự chuyển sang Nhất Vương Tài Quyết Lục, bấm Chúng Sinh Bình Giới Điệu (X) để mở cắt cảnh: rút kiếm, Xi Vưu hoảng sợ, bị chém diệt, rồi nhân vật ôm kiếm đâm xuống gây nổ và nhận thưởng.",""]],
 'ptskill.js':[
  ['NPHP=1e14;','NPHP=2.5e15*5;'],
