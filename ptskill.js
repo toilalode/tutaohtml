@@ -11,11 +11,11 @@ const crescent=(R,A,w)=>{
  for(let i=0;i<=N;i++){const t=-A/2+A*i/N,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
  for(let i=N;i>=0;i--){const t=-A/2+A*i/N,r=R-w*Math.sin(Math.PI*i/N);sh.lineTo(Math.cos(t)*r,Math.sin(t)*r)}
  return new THREE.ShapeGeometry(sh)};
-const vslash=(sx,sz,fx,fz,l)=>{
+const vslash=(sx,sz,fx,fz,l,sc=1)=>{
  const R=8.5,A=2.4,th=Math.atan2(fx,fz)-Math.PI/2,reach=Math.max(6,l-4),
   m=new THREE.Mesh(G('PTCR1',()=>crescent(R,A,3.2)),mat(RED,.95)),
   c=new THREE.Mesh(G('PTCR2',()=>crescent(R,A,1.4)),mat(WHT,.95)),
-  place=t=>{const d=1+(reach-1)*t;m.position.set(sx+fx*d,2,sz+fz*d);m.rotation.set(0,th,1.1-t);m.scale.setScalar(1+t*.3)};
+  place=t=>{const d=1+(reach-1)*t;m.position.set(sx+fx*d,2*sc,sz+fz*d);m.rotation.set(0,th,1.1-t);m.scale.setScalar((1+t*.3)*sc)};
  c.renderOrder=1;m.add(c);place(0);
  add(m,12,(f,t)=>{place(t);const o=.95*(1-t);m.material.opacity=o;c.material.opacity=o})};
 function boom(x,z,r,col,d,kb){FXK('boom',{x,z,r,col});FXK('ring',{r:r*1.4,life:40,col:WHT});flash(col);shake=Math.max(shake,Math.min(60,r/2));if(d)hit(x,z,r,d*3,kb||3)}
@@ -124,7 +124,7 @@ async function s3(){
 async function s5(){
  const fe=lock(),[tx,tz]=target(),p=player.position,live=posOf(fe,tx,tz);
  say('Đệ Ngũ Thức: Dung Vạn Hắc — Truyền Tân Hỏa!',1800);
- const A=ringFire(3.6),sw=mkSword(RED,.5);hid=true;
+ const A=ringFire(3.6),sw=mkSword(RED,.5);hid=true;let fl=0;
  const wheel=(R,cx,cy,cz,fx,fz,dir)=>{R.g.position.set(cx,cy,cz);R.g.rotation.y=Math.atan2(fx,fz)+Math.PI/2;const t=performance.now()/80;R.arcs.forEach((m,i)=>{m.rotation.z+=dir*(i&1?-1:1)*.5;m.scale.setScalar(1+Math.sin(t+i*2.1)*.05)})};
  try{
   let n=0,nx=performance.now()+400;
@@ -136,12 +136,34 @@ async function s5(){
    if(f%6==0)hit(ex,ez,10,1e12*3,.2);
    const t=performance.now();
    if(t>=nx){
-    nx=t+400;n++;
+    nx=t+400;
+    n++;
     if(n==1)flash(RED);
     vslash(p.x,p.z,fx,fz,l);
     hit(ex,ez,16,1.9e14,.6);shake=Math.max(shake,10)}
    await wait(1)}
- }finally{reset();drop(A.g);drop(sw)}}
+  reset();hid=true;A.g.visible=false;
+  P.flyN++;fl=1;P.flyH=24;spinOn=true;
+  pose=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
+  for(let f=0;f<20;f++){
+   const[ex,ez]=live();
+   spinA=Math.atan2(ex-p.x,ez-p.z);
+   sw.scale.setScalar(.5+Math.min(1,f/16)*1.3);sw.position.set(p.x,p.y+2.2,p.z);sw.lookAt(p.x,p.y+40,p.z);
+   await wait(1)}
+  P.flyH=-6;
+  for(let f=0;f<45&&p.y>.9;f++){
+   const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1,fx=dx/l,fz=dz/l,s=Math.max(0,l-3)*.3;
+   spinA=Math.atan2(dx,dz);p.x+=fx*s;p.z+=fz*s;
+   sw.position.set(p.x+fx*.8,p.y+2,p.z+fz*.8);sw.lookAt(p.x+fx*10,p.y-8,p.z+fz*10);
+   await wait(1)}
+  P.flyH=.01;p.y=0;
+  const[ix,iz]=live(),dx=ix-p.x,dz=iz-p.z,l=hyp(dx,dz)||1;
+  vslash(p.x,p.z,dx/l,dz/l,l,3);
+  FXK('slash',{x:ix,z:iz,r:46,col:WHT});FXK('slash',{x:ix,z:iz,r:34,col:RED});
+  hit(ix,iz,40,1.9e14*20,3);flash(WHT);shake=Math.max(shake,30);
+  window.vfx.pillar(ix,iz,18,120,RED,GLD);
+  await wait(50)
+ }finally{reset();drop(A.g);drop(sw);if(fl){P.flyN--;P.flyH=.01}}}
 
 async function s6(){
  const[tx,tz]=target(),p=player.position;say('Phượng Tước Kiếm Pháp Chung Chương',1200);
