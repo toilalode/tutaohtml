@@ -124,7 +124,7 @@ async function s3(){
 async function s5(){
  const fe=lock(),[tx,tz]=target(),p=player.position,live=posOf(fe,tx,tz);
  say('Đệ Ngũ Thức: Dung Vạn Hắc — Truyền Tân Hỏa!',1800);
- const A=ringFire(3.6),sw=mkSword(RED,.5);hid=true;let fl=0;
+ const A=ringFire(3.6),sw=mkSword(RED,.5);hid=true;
  const wheel=(R,cx,cy,cz,fx,fz,dir)=>{R.g.position.set(cx,cy,cz);R.g.rotation.y=Math.atan2(fx,fz)+Math.PI/2;const t=performance.now()/80;R.arcs.forEach((m,i)=>{m.rotation.z+=dir*(i&1?-1:1)*.5;m.scale.setScalar(1+Math.sin(t+i*2.1)*.05)})};
  try{
   let n=0,nx=performance.now()+400;
@@ -142,28 +142,7 @@ async function s5(){
     vslash(p.x,p.z,fx,fz,l);
     hit(ex,ez,16,1.9e14,.6);shake=Math.max(shake,10)}
    await wait(1)}
-  reset();hid=true;A.g.visible=false;
-  P.flyN++;fl=1;P.flyH=24;spinOn=true;
-  pose=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
-  for(let f=0;f<20;f++){
-   const[ex,ez]=live();
-   spinA=Math.atan2(ex-p.x,ez-p.z);
-   sw.scale.setScalar(.5+Math.min(1,f/16)*1.3);sw.position.set(p.x,p.y+2.2,p.z);sw.lookAt(p.x,p.y+40,p.z);
-   await wait(1)}
-  P.flyH=-6;
-  for(let f=0;f<45&&p.y>.9;f++){
-   const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1,fx=dx/l,fz=dz/l,s=Math.max(0,l-3)*.3;
-   spinA=Math.atan2(dx,dz);p.x+=fx*s;p.z+=fz*s;
-   sw.position.set(p.x+fx*.8,p.y+2,p.z+fz*.8);sw.lookAt(p.x+fx*10,p.y-8,p.z+fz*10);
-   await wait(1)}
-  P.flyH=.01;p.y=0;
-  const[ix,iz]=live(),dx=ix-p.x,dz=iz-p.z,l=hyp(dx,dz)||1;
-  vslash(p.x,p.z,dx/l,dz/l,l,3);
-  FXK('slash',{x:ix,z:iz,r:46,col:WHT});FXK('slash',{x:ix,z:iz,r:34,col:RED});
-  hit(ix,iz,40,1.9e14*20,3);flash(WHT);shake=Math.max(shake,30);
-  window.vfx.pillar(ix,iz,18,120,RED,GLD);
-  await wait(50)
- }finally{reset();drop(A.g);drop(sw);if(fl){P.flyN--;P.flyH=.01}}}
+ }finally{reset();drop(A.g);drop(sw)}}
 
 async function s6(){
  const[tx,tz]=target(),p=player.position;say('Phượng Tước Kiếm Pháp Chung Chương',1200);
