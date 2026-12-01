@@ -56,7 +56,7 @@ const hslash=(x,z,a,col)=>{
 async function s1(){
  const fe=lock(),[tx,tz]=target(),p=player.position,live=posOf(fe,tx,tz);
  say('Chung Yên Kiếm Pháp — Nhất Thức: Vô Thủ',1200);
- const A=ringFire(3.6),sw=mkBlade(.5);hid=true;let fl=0;
+ const A=ringFire(3.6),sw=mkBlade(.5);hid=true;
  const wheel=(R,cx,cy,cz,fx,fz,dir)=>{R.g.position.set(cx,cy,cz);R.g.rotation.y=Math.atan2(fx,fz)+PI/2;const t=performance.now()/80;R.arcs.forEach((m,i)=>{m.rotation.z+=dir*(i&1?-1:1)*.5;m.scale.setScalar(1+Math.sin(t+i*2.1)*.05)})};
  try{
   let n=0,nx=performance.now()+400;
@@ -73,27 +73,7 @@ async function s1(){
     vslash(p.x,p.z,fx,fz,l,RED);
     hit(ex,ez,16,4000,.6);shake=Math.max(shake,10)}
    await wait(1)}
-  reset();hid=true;A.g.visible=false;
-  P.flyN++;fl=1;P.flyH=24;spinOn=true;pose=raised;
-  for(let f=0;f<20;f++){
-   const[ex,ez]=live();
-   spinA=Math.atan2(ex-p.x,ez-p.z);
-   sw.scale.setScalar(.5+Math.min(1,f/16)*1.3);sw.position.set(p.x,p.y+2.2,p.z);sw.lookAt(p.x,p.y+40,p.z);
-   await wait(1)}
-  P.flyH=-6;
-  for(let f=0;f<45&&p.y>.9;f++){
-   const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1,fx=dx/l,fz=dz/l,s=Math.max(0,l-3)*.3;
-   spinA=Math.atan2(dx,dz);p.x+=fx*s;p.z+=fz*s;
-   sw.position.set(p.x+fx*.8,p.y+2,p.z+fz*.8);sw.lookAt(p.x+fx*10,p.y-8,p.z+fz*10);
-   await wait(1)}
-  P.flyH=.01;p.y=0;
-  const[ix,iz]=live(),dx=ix-p.x,dz=iz-p.z,l=hyp(dx,dz)||1;
-  vslash(p.x,p.z,dx/l,dz/l,l,RED,3);
-  vslash(p.x,p.z,dx/l,dz/l,l,BLK,2.2,.15);
-  hit(ix,iz,40,15000,3);flash(RED);shake=Math.max(shake,30);
-  window.vfx.pillar(ix,iz,18,120,RED,BLK);
-  await wait(50)
- }finally{reset();drop(A.g);drop(sw);if(fl){P.flyN--;P.flyH=.01}}}
+ }finally{reset();drop(A.g);drop(sw)}}
 
 async function s3(){
  const fe=lock(),[tx,tz]=target(),p=player.position,live=posOf(fe,tx,tz);
@@ -164,9 +144,18 @@ async function s4(){
   await wait(30)
  }finally{reset();drop(R.g);drop(sw)}}
 
+async function s5(sp){
+ for(const t of sp.lines){say(t,600);await wait(sp.ld)}
+ FXK('giant',{col:RED});FXK('aura',{life:sp.ch+5,col:RED});FXK('aura',{life:sp.ch+5,col:BLK});
+ await wait(sp.ch);
+ const[tx,tz]=target();
+ FXK('slash',{x:tx,z:tz,r:16,col:RED});FXK('slash',{x:tx,z:tz,r:12,col:BLK});FXK('boom',{x:tx,z:tz,r:18,col:RED});
+ hit(tx,tz,18,sp.seq[0][1],2);flash(RED);shake=Math.max(shake,18);
+ await wait(30)}
+
 async function exec(f){P.busy++;P.lk++;try{await f()}catch(e){console.error(e)}finally{reset();P.busy--;P.lk--}}
 const baseRun=run;
-run=function(sp,k0){const k=sp&&sp.sp;if(k=='cy1')return exec(s1);if(k=='cy3')return exec(s3);if(k=='cy4')return exec(s4);return baseRun(sp,k0)};
+run=function(sp,k0){const k=sp&&sp.sp;if(k=='cy1')return exec(s1);if(k=='cy3')return exec(s3);if(k=='cy4')return exec(s4);if(k=='cy5')return exec(()=>s5(sp));return baseRun(sp,k0)};
 
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — chiêu đã rework</h3><b>Z</b> Nhất Thức: xoay dọc rồi chém liên hoàn như Đệ Ngũ Thức Phượng Tước (đỏ, tí đen), kết thúc bay xuống chém mạnh kèm một vụ nổ thẳng dọc. <b>X</b> Tam Thức: bay thấp rồi rơi xuống chém một nhát, tạo lốc xoáy đỏ, vụ nổ tròn rồi vụ nổ thẳng dọc. <b>C</b> Tứ Thức: xoay kiếm và người theo chiều ngang gây 45% sát thương tổng, nghỉ 0,75 giây, hô Trích Tiên rồi chém một nhát tạo nhiều vệt chém lửa.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — chiêu đã rework</h3><b>Z</b> Nhất Thức: xoay dọc rồi chém liên hoàn như Đệ Ngũ Thức Phượng Tước (đỏ, tí đen), không có nhát chém cuối. <b>X</b> Tam Thức: bay thấp rồi rơi xuống chém một nhát, tạo lốc xoáy đỏ, vụ nổ tròn rồi vụ nổ thẳng dọc. <b>C</b> Tứ Thức: xoay kiếm và người theo chiều ngang gây 45% sát thương tổng, nghỉ 0,75 giây, hô Trích Tiên rồi chém một nhát tạo nhiều vệt chém lửa. <b>V</b> Chung Chương: niệm chú rồi chém một nhát duy nhất, chỉ gây sát thương một lần (đỏ, tí đen).';
 })();
