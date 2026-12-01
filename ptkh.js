@@ -42,7 +42,7 @@ const mkBlade=sc=>{
  const g=new THREE.Group(),
   b=new THREE.Mesh(G('KHB',()=>new THREE.BoxGeometry(.6,.2,8)),mat(0x0a0a0c,.97)),
   r=new THREE.Mesh(G('KHE',()=>new THREE.BoxGeometry(.2,.26,8.2)),mat(RED,.95)),
-  gd=new THREE.Mesh(G('KHG',()=>new THREE.BoxGeometry(2.4,.26,.36)),mat(GLD,.95));
+  gd=new THREE.Mesh(G('KHG',()=>new THREE.BoxGeometry(2.4,.26,.36)),mat(0x0a0a0c,.97));
  b.position.z=4.1;r.position.z=4.1;gd.position.z=.2;g.add(b,r,gd);g.scale.setScalar(sc);scene.add(g);return g};
 
 function boom(x,z,r,col){FXK('boom',{x,z,r,col});FXK('ring',{r:r*1.4,life:40,col:WHT});flash(col);shake=Math.max(shake,Math.min(60,r/2))}
@@ -156,7 +156,7 @@ async function cine(b){
     const k=(f+1)/36,s=k*k*(3-2*k),px=sx+(ax-sx)*s,py=hy+(ay-hy)*s,pz=sz+(az-sz)*s;
     let vx=aim[0]*s,vy=1+(aim[1]-1)*s,vz=aim[2]*s;const vl=hyp(vx,vy,vz)||1;vx/=vl;vy/=vl;vz/=vl;
     sw.scale.setScalar(2.8+k*.6);sw.position.set(px,py,pz);sw.lookAt(px+vx*20,py+vy*20,pz+vz*20);
-    if(f%12==0)FXK('ring',{r:16+f/2,life:26,col:f%24?GLD:RED});
+    if(f%12==0)FXK('ring',{r:16+f/2,life:26,col:f%24?BLK:RED});
     await frames(1)}
    cut(sh.bFront(34,12,3));
    for(let f=0;f<26;f++){
