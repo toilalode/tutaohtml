@@ -168,11 +168,11 @@ const crescent=(R,A,w)=>{
  for(let i=0;i<=N;i++){const t=-A/2+A*i/N,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
  for(let i=N;i>=0;i--){const t=-A/2+A*i/N,r=R-w*Math.sin(PI*i/N);sh.lineTo(Math.cos(t)*r,Math.sin(t)*r)}
  return new THREE.ShapeGeometry(sh)};
-const vslash=(sx,sz,fx,fz,l,col)=>{
+const vslash=(sx,sz,fx,fz,l,col,sc=1)=>{
  const R=8.5,A=2.4,th=Math.atan2(fx,fz)-PI/2,reach=Math.max(6,l-4),
   m=new THREE.Mesh(G('PTCR1',()=>crescent(R,A,3.2)),mat(col,.95)),
   c=new THREE.Mesh(G('PTCR2',()=>crescent(R,A,1.4)),mat(WHT,.95)),
-  place=t=>{const d=1+(reach-1)*t;m.position.set(sx+fx*d,2,sz+fz*d);m.rotation.set(0,th,1.1-t);m.scale.setScalar(1+t*.3)};
+  place=t=>{const d=1+(reach-1)*t;m.position.set(sx+fx*d,2*sc,sz+fz*d);m.rotation.set(0,th,1.1-t);m.scale.setScalar((1+t*.3)*sc)};
  c.renderOrder=1;m.add(c);place(0);
  add(m,12,(f,t)=>{place(t);const o=.95*(1-t);m.material.opacity=o;c.material.opacity=o})};
 const goldSkin=()=>{try{const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return !!(d.up&&d.skin)}catch(e){return false}};
@@ -213,9 +213,8 @@ async function s5v2(){
    upd();
    orbit(sw,p.x,p.y+1.7,p.z,-fz,fx,3.6,-f*.5);
    if(f%6==0)hit(ex,ez,10,1e12*3*5,.2);
-   if(f%24==0){vslash(p.x,p.z,fx,fz,l,RED);FXK('ring',{r:20+f/6,life:30,col:FC[(f/24|0)%3]});hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
-   if(f%24==12){vslash(p.x,p.z,fx,fz,l,ORG);FXK('slash',{x:ex,z:ez,r:30,col:f&1?RED:WHT});FXK('boom',{x:ex,z:ez,r:16,col:ORG});hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
-   if(f%3==0){const a=rnd()*6.283,r=4+rnd()*16;FXK('boom',{x:p.x+Math.cos(a)*r,z:p.z+Math.sin(a)*r,r:4+rnd()*3,col:FC[f%3]})}
+   if(f%24==0){vslash(p.x,p.z,fx,fz,l,RED);hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
+   if(f%24==12){vslash(p.x,p.z,fx,fz,l,ORG);FXK('slash',{x:ex,z:ez,r:30,col:f&1?RED:WHT});hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
    if(f%5==0)FXK('slash',{x:p.x+rnd()*20-10,z:p.z+rnd()*20-10,r:8+rnd()*6,col:FC[(f/5|0)%3]});
    shake=Math.max(shake,6);await wait(1)}
   /* Gom lửa, dồn lực cho nhát cuối x100 */
@@ -228,20 +227,24 @@ async function s5v2(){
    if(f%10==0)FXK('ring',{r:10+f/2,life:24,col:FC[(f/10|0)%3]});
    shake=Math.max(shake,3);await wait(1)}
   flash(WHT);
+  P.flyH=-6;
+  for(let f=0;f<45&&p.y>.9;f++){
+   const[fx,fz,l]=dirTo(),s=Math.max(0,l-3)*.3;
+   p.x+=fx*s;p.z+=fz*s;upd();
+   sw.position.set(p.x+fx*.8,p.y+2,p.z+fz*.8);sw.lookAt(p.x+fx*10,p.y-8,p.z+fz*10);await wait(1)}
+  P.flyH=0;p.y=0;
   const[ex,ez]=live();
-  for(let f=0;f<10;f++){
-   const k=(f+1)/10;upd();
-   sw.position.set(p.x,p.y+2.2,p.z);sw.lookAt(p.x+(ex-p.x)*k,p.y+40-(40+p.y)*k,p.z+(ez-p.z)*k);await wait(1)}
   /* Nhát chém cuối x100 + vụ nổ cutscene */
   let be=null;
   if(window.ptXv&&ptXv.stage()>=0&&ptXv.stage()<=2){be=ptXv.take();if(be)ptXv.kill()}
-  P.flyH=0;dropFire(F);F.k=0;wh.forEach(w=>drop(w.g));wh.length=0;
-  boom(ex,ez,170,WHT,1.9e14*100);FXK('boom',{x:ex,z:ez,r:120,col:RED});FXK('boom',{x:ex,z:ez,r:80,col:GLD});FXK('sky',{col:0xffffff});FXK('sky',{col:BLK});shake=Math.max(shake,60);
+  dropFire(F);F.k=0;wh.forEach(w=>drop(w.g));wh.length=0;
+  const[hx,hz,hl]=dirTo();
+  vslash(p.x,p.z,hx,hz,hl,RED,3);
+  FXK('slash',{x:ex,z:ez,r:46,col:WHT});FXK('slash',{x:ex,z:ez,r:34,col:RED});
+  hit(ex,ez,170,1.9e14*100*3,3);flash(WHT);shake=Math.max(shake,60);
+  window.vfx.pillar(ex,ez,18,120,RED,GLD);
   cut(()=>{const a=st()*.3+PI/3;setCam(ex+Math.sin(a)*58,18,ez+Math.cos(a)*58,ex,6,ez)});
-  for(let f=0;f<110;f++){
-   if(f%14==0){FXK('ring',{r:30+f/2,life:40,col:FC[(f/14|0)%3]});FXK('boom',{x:ex+rnd()*30-15,z:ez+rnd()*30-15,r:20+rnd()*20,col:FC[f%3]});shake=Math.max(shake,24)}
-   if(f==40)flash(WHT);
-   await wait(1)}
+  await wait(60)
  }finally{
   unflip();dark(false);bars(false);pose=null;hid=false;face=null;shot=null;
   try{pb.rotation.x=0;PA.sb.visible=true;PA.sg.visible=true}catch(err){}
