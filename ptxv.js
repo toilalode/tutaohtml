@@ -208,14 +208,13 @@ async function s5v2(){
   flash(RED);
   for(let f=0;f<192;f++){
    toB(.05);
-   const[fx,fz,l]=dirTo(),[ex,ez]=live();
+   const[fx,fz]=dirTo(),[ex,ez]=live();
    flipY=Math.atan2(fx,fz);flipA=f*.5;
    upd();
    orbit(sw,p.x,p.y+1.7,p.z,-fz,fx,3.6,-f*.5);
    if(f%6==0)hit(ex,ez,10,1e12*3*5,.2);
-   if(f%24==0){vslash(p.x,p.z,fx,fz,l,RED);hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
-   if(f%24==12){vslash(p.x,p.z,fx,fz,l,ORG);FXK('slash',{x:ex,z:ez,r:30,col:f&1?RED:WHT});hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
-   if(f%5==0)FXK('slash',{x:p.x+rnd()*20-10,z:p.z+rnd()*20-10,r:8+rnd()*6,col:FC[(f/5|0)%3]});
+   if(f%24==0){hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
+   if(f%24==12){hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
    shake=Math.max(shake,6);await wait(1)}
   /* Gom lửa, dồn lực cho nhát cuối x100 */
   unflip();face=B;dark(true);
