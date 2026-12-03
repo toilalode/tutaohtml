@@ -10,9 +10,9 @@ SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
 NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Điếu chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
-NOTE[ST].c='Chém loạn xạ siêu nhanh kèm ảo ảnh, nhát cuối rất mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
+NOTE[ST].c='Chém loạn xạ siêu nhanh kèm ảo ảnh, dừng 0,3 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
-NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân âm dương to hiện sau lưng, xoay kiếm liên tục (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
+NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân trắng đen âm dương khổng lồ hiện sau lưng, xoay kiếm liên tục (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
 let pose=null,hide=false,nTouch=false,nPid=-1;
 {const rd=ren.render.bind(ren);ren.render=function(s,c){try{if(hide){PA.sb.visible=false;PA.sg.visible=false;SWH.visible=false}if(pose)pose()}catch(e){}return rd(s,c)}}
 const drop=g=>{scene.remove(g);freeObj(g)};
@@ -72,6 +72,7 @@ async function runC(sp){
    if(f%6==0)shake=Math.max(shake,3);
    await wait(1)}
  }finally{pose=null}
+ await wait(18);
  const[tx,tz]=target();
  finalSlash(tx,tz,C_FIN,16,20);FXK('ring',{r:20,life:30,col:INK});
  await wait(14)}
@@ -88,7 +89,7 @@ async function runV(sp){
    for(let f=0;f<8;f++){const k=(f+1)/8;g.position.set(sx+(p.x-sx)*k,p.y,sz+(p.z-sz)*k);await wait(1)}
    drop(g);cs[i]=null;
    FXK('ring',{r:5+i,life:14,col:i&1?INK:PAPER});hit(ex,ez,12,V_MERGE/10*3,.2);shake=Math.max(shake,3+i*.6)}
-  say('Âm Dương Nhất Trảm',1000);flash(PAPER);
+  flash(PAPER);
   const[tx,tz]=target();
   finalSlash(tx,tz,V_SLASH,16,20);
   await wait(10);
@@ -118,22 +119,26 @@ async function runN(sp){
    const[ax,az]=target();strike('slash',ax,az,N_TAP*3,9,PURP);
    return}
   say('Tích Luỹ Tinh Tuý Thái Cực Kiếm Pháp',1100);
-  const cm=mat(PAPER,.6),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n;
-  clone=roblox({mat:cm,sword:1.5});clone.scale.setScalar(2.4);scene.add(clone);
-  disc=plane(texTaiji,14,.8);disc.rotation.x=-Math.PI/2;scene.add(disc);
+  const cw=mat(PAPER,.6),cb=mat(INK,.75),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n,parts=[];
+  clone=roblox({mat:cw,sword:1.5});
+  clone.traverse(o=>{if(o.isMesh){o.material=parts.length&1?cb:cw;parts.push(o)}});
+  cw.dispose();
+  const mw=cw,mb=cb;
+  clone.scale.setScalar(4.8);scene.add(clone);
+  disc=plane(texTaiji,28,.8);disc.rotation.x=-Math.PI/2;scene.add(disc);
   const u=clone.userData;
   let c=0;
   while(c<CHARGE&&nHeld()){
    c++;
-   const[cx,cz]=target(),bx=pp.x-Math.sin(yaw)*5,bz=pp.z-Math.cos(yaw)*5;
+   const[cx,cz]=target(),bx=pp.x-Math.sin(yaw)*9,bz=pp.z-Math.cos(yaw)*9;
    clone.position.set(bx,pp.y,bz);clone.rotation.y=yaw;
    disc.position.set(bx,pp.y+.15,bz);disc.rotation.z+=.08;
-   cm.color.setHex(((c>>2)&1)?INK:PAPER);
+   if(c%12==1){const w=(c/12|0)&1;mw.color.setHex(w?INK:PAPER);mb.color.setHex(w?PAPER:INK)}
    u.aR.rotation.x=-c*.6;u.aL.rotation.x=-c*.6+3.14;
    if(c%CLONE_GAP==0){FXK('slash',{x:cx,z:cz,r:7,col:(c/CLONE_GAP)&1?PAPER:INK});hit(cx,cz,12,per*3,.2)}
    barShow(c/CHARGE);
    await wait(1)}
-  barHide();drop(clone);clone=null;drop(disc);disc=null;
+  barHide();drop(clone);clone=null;drop(disc);disc=null;mw.dispose();mb.dispose();
   const[tx,tz]=target();
   say('Âm Dương Bát Quái Trảm!',1200);
   finalSlash(tx,tz,N_FIN,24,32);FXK('boom',{x:tx,z:tz,r:30,col:INK});FXK('ring',{r:30,life:30,col:PAPER});
