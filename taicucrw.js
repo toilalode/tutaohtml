@@ -2,7 +2,7 @@
 (function(){
 const ST=3,INK=0x16161c,PAPER=0xffffff,B=1e9,rnd=Math.random,hyp=Math.hypot;
 const Z_SPIN=450*B,Z_FIN=300*B,X_A=250*B,X_B=500*B,X_FIN=500*B,C_SLASH=600*B,C_FIN=400*B,V_MERGE=300*B,V_SLASH=400*B,V_BOOM=800*B,N_TAP=2000*B,N_SPIN=2500*B,N_FIN=5000*B;
-const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8;
+const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8,CLONE_BACK=14,CLONE_R=2,CLONE_SHOULDER=6.9,C_PAUSE=36;
 SK[ST].z={n:'Đệ Nhất Thức (1)',cd:360,sta:25,cdk:'t1',sp:'tcz',tot:Z_SPIN+Z_FIN};
 SK[ST].x={n:'Đệ Nhất Thức (2)',cd:420,sta:35,cdk:'t1',sp:'tcx',tot:X_A+X_B+X_FIN};
 SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp:'tcc',tot:C_SLASH+C_FIN};
@@ -10,9 +10,9 @@ SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
 NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
-NOTE[ST].c='Chém loạn xạ siêu nhanh kèm ảo ảnh, dừng 0,3 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
+NOTE[ST].c='Chém loạn xạ siêu nhanh, dừng 0,6 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
-NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân trắng đen âm dương khổng lồ hiện sau lưng, xoay kiếm liên tục (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
+NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân khổng lồ nửa âm nửa dương (một nửa trắng, một nửa đen) hiện sau lưng, xoay kiếm liên tục như Đệ Nhất Thức (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
 let pose=null,hide=false,nTouch=false,nPid=-1;
 {const rd=ren.render.bind(ren);ren.render=function(s,c){try{if(hide){PA.sb.visible=false;PA.sg.visible=false;SWH.visible=false}if(pose)pose()}catch(e){}return rd(s,c)}}
 const drop=g=>{scene.remove(g);freeObj(g)};
@@ -61,18 +61,17 @@ async function runX(){
  await wait(20)}
 async function runC(sp){
  P.inv=Math.max(P.inv,70);say(sp.n,1000);
- const p=player.position,FR=72,per=C_SLASH/FR;
+ const FR=72,per=C_SLASH/FR;
  pose=()=>{const t=performance.now()/1000;PA.aR.rotation.set(-2.6+Math.sin(t*45)*1.4,0,Math.sin(t*37)*.5);PA.aL.rotation.set(-1.2+Math.cos(t*41)*.8,0,0)};
  try{
   for(let f=0;f<FR;f++){
    const[ex,ez]=target(),a=rnd()*6.283,d=rnd()*7;
    FXK('slash',{x:ex+Math.cos(a)*d,z:ez+Math.sin(a)*d,r:3+rnd()*5,col:f&1?PAPER:INK});
-   if(f%2==0){const b=rnd()*6.283,r=2+rnd()*4;FXK('ghost',{x:p.x+Math.cos(b)*r,z:p.z+Math.sin(b)*r,col:f&2?PAPER:PURP,life:12})}
    hit(ex,ez,12,per*3,.1);
    if(f%6==0)shake=Math.max(shake,3);
    await wait(1)}
  }finally{pose=null}
- await wait(18);
+ await wait(C_PAUSE);
  const[tx,tz]=target();
  finalSlash(tx,tz,C_FIN,16,20);FXK('ring',{r:20,life:30,col:INK});
  await wait(14)}
@@ -108,8 +107,20 @@ const barHide=()=>{bar.style.display='none';fill.style.width='0%'};
 const nHeld=()=>!!keys.KeyN||nTouch;
 const nRelease=e=>{if(e.pointerId===nPid){nPid=-1;nTouch=false}};
 addEventListener('pointerup',nRelease);addEventListener('pointercancel',nRelease);
+const halve=(o,mw,mb)=>{
+ const v=new THREE.Vector3(),parts=[];
+ o.updateMatrixWorld(true);
+ o.traverse(m=>{if(m.isMesh)parts.push(m)});
+ parts.forEach(m=>{
+  m.getWorldPosition(v);
+  if(Math.abs(v.x)>.05){m.material=v.x<0?mw:mb;return}
+  const gp=m.geometry.parameters;
+  if(!gp||!gp.width){m.material=mw;return}
+  const w=gp.width/2,g=new THREE.BoxGeometry(w,gp.height,gp.depth),r=new THREE.Mesh(g,mb);
+  m.geometry=g;m.material=mw;m.position.x-=w/2;
+  r.position.copy(m.position);r.position.x+=w;m.parent.add(r)})};
 async function runN(sp){
- let clone=null,disc=null;
+ let clone=null,ring=null,blade=null;
  try{
   await wait(2);
   let f=0;
@@ -119,30 +130,31 @@ async function runN(sp){
    const[ax,az]=target();strike('slash',ax,az,N_TAP*3,9,PURP);
    return}
   say('Tích Luỹ Tinh Tuý Thái Cực Kiếm Pháp',1100);
-  const mw=mat(PAPER,.6),mb=mat(INK,.75),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n;
-  let k=0;
+  const mw=mat(PAPER,.75),mb=mat(INK,.75),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n,R=SPIN_R*CLONE_R;
   clone=roblox({mat:mw,sword:1.5});
-  clone.traverse(o=>{if(o.isMesh){o.material=k&1?mb:mw;k++}});
+  halve(clone,mw,mb);
   clone.scale.setScalar(4.8);scene.add(clone);
-  disc=plane(texTaiji,28,.8);disc.rotation.x=-Math.PI/2;scene.add(disc);
+  ring=ringT(R);blade=mkSword(PAPER,.45*CLONE_R);
   const u=clone.userData;
+  u.sb.visible=false;u.sg.visible=false;
   let c=0;
   while(c<CHARGE&&nHeld()){
    c++;
-   const[cx,cz]=target(),bx=pp.x-Math.sin(yaw)*9,bz=pp.z-Math.cos(yaw)*9;
+   const[cx,cz]=target(),fx=Math.sin(yaw),fz=Math.cos(yaw),bx=pp.x-fx*CLONE_BACK,bz=pp.z-fz*CLONE_BACK,rx=bx+fx*R,rz=bz+fz*R,ry=pp.y+CLONE_SHOULDER,t=performance.now()/1000*12;
    clone.position.set(bx,pp.y,bz);clone.rotation.y=yaw;
-   disc.position.set(bx,pp.y+.15,bz);disc.rotation.z+=.08;
-   if(c%12==1){const w=(c/12|0)&1;mw.color.setHex(w?INK:PAPER);mb.color.setHex(w?PAPER:INK)}
-   u.aR.rotation.x=-c*.6;u.aL.rotation.x=-c*.6+3.14;
+   u.aL.rotation.set(1.9,0,.25);u.aR.rotation.set(-2.2+Math.sin(t)*.45,0,Math.cos(t)*.6);
+   ring.g.position.set(rx,ry,rz);ring.g.rotation.y=Math.atan2(fx,fz);
+   ring.arcs.forEach((m,i)=>{m.rotation.z+=(i&1?-1:1)*.42});
+   orbit(blade,rx,ry,rz,fx,fz,R,c*.55);
    if(c%CLONE_GAP==0){FXK('slash',{x:cx,z:cz,r:7,col:(c/CLONE_GAP)&1?PAPER:INK});hit(cx,cz,12,per*3,.2)}
    barShow(c/CHARGE);
    await wait(1)}
-  barHide();drop(clone);clone=null;drop(disc);disc=null;
+  barHide();drop(clone);clone=null;drop(ring.g);ring=null;drop(blade);blade=null;
   const[tx,tz]=target();
   say('Âm Dương Bát Quái Trảm!',1200);
   finalSlash(tx,tz,N_FIN,24,32);FXK('boom',{x:tx,z:tz,r:30,col:INK});FXK('ring',{r:30,life:30,col:PAPER});
   await wait(20)
- }finally{barHide();if(clone)drop(clone);if(disc)drop(disc)}}
+ }finally{barHide();if(clone)drop(clone);if(ring)drop(ring.g);if(blade)drop(blade)}}
 const HANDLERS={tcz:runZ,tcx:runX,tcc:runC,tcv:runV,tcn:runN};
 async function exec(h,sp){P.busy++;P.lk++;try{await h(sp)}catch(e){console.error(e)}finally{pose=null;hide=false;P.busy--;P.lk--}}
 const baseRun=run;
