@@ -9,7 +9,7 @@ SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Điếu chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Điếu chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh kèm ảo ảnh, nhát cuối rất mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân âm dương to hiện sau lưng, xoay kiếm liên tục (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
@@ -51,6 +51,7 @@ async function runX(){
  clones(3,PURP);FXK('bagua',{r:8,life:100,col:PURP});FXK('back',{tex:texBagua,size:9,life:100});
  await spin(L.length*24,1,X_A,4,f=>{if(f%24==0)say(L[f/24],700)});
  say('Bát Quái Định Càn Khôn',900);FXK('ring',{r:10,life:24,col:PAPER});
+ FXK('bagua',{r:16,life:150,col:PURP});FXK('back',{tex:texBagua,size:18,life:150});
  pose=readyPose;await wait(24);pose=null;
  say('Càn Khôn Hình Hóa Kiếm',900);flash(PURP);
  await spin(90,2,X_B,3);
