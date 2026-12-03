@@ -25,7 +25,7 @@ syncRT=function(){
  if(keep){P.td=td;P.xich=xi;P.absorb=ab;P.pwr=pw}};
 
 const baseDmgCY=dmgMul;
-dmgMul=function(){let m=baseDmgCY();if(cy()&&P.td>0)m*=2.3;return m};
+dmgMul=function(){let m=baseDmgCY();if(cy()&&P.td>0)m*=2.3;if(cy())m*=1e17;return m};
 
 const baseBuildCY=buildBtns;
 buildBtns=function(){
