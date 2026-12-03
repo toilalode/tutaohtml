@@ -15,9 +15,9 @@ NOTE[ST].c='Vòng cam rất lớn dưới chân, 4 kiếm cam nhỏ ở 4 phía 
 NOTE[ST].v='Bật/tắt Hình Thái Đại Thánh: sát thương ×3.5, Thái Cực khổng lồ giữa lốc xoáy âm dương sau lưng, mũ và áo choàng Đại Thánh vàng.';
 NOTE[ST].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá T, Y, U và M2 Trấn Áp.';
 NOTE[ST].t='Chỉ dùng khi bật Thần Châm. Triệu hồi vạn con khỉ chạy đánh hộ y như Vạn Quái Cận Kiến của Phượng Tước: quái trúng đòn bị choáng 3 giây, khỉ vô hạn máu, bấm T lần nữa thì khỉ phát nổ. Sát thương bằng một nửa Vạn Quái Cận Kiến Phượng Tước.';
-NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene: chém chính diện, bay lên, tông xám, kiếm khổng lồ xuyên mây (mây phủ lên trên nên không thấy kiếm xuyên qua thế nào) và sét toả từ điểm xuyên thủng, bát quái khổng lồ (hoặc Ngộ Không to lên) rồi nền vàng khi sắp phi và phi kiếm, kiếm khổng lồ giáng xuống phá vỡ, nổ tròn rồi nổ thẳng dọc.';
+NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene: chính diện Thái Cực + lốc xoáy khổng lồ sau lưng, chém đỏ kèm tia sáng ngang dọc; cận cảnh nền vàng sắp phi lên; camera nhìn từ dưới lên kiếm khổng lồ có tia lửa xuyên mây, sét toả từ điểm xuyên thủng; bát quái nhiều vòng + đường hầm vàng (Đại Thánh) hoặc Ngộ Không Định Hải Thần Châm đỏ khổng lồ, phi kiếm, kiếm to giáng xuống phá vỡ, nổ tròn rồi nổ thẳng dọc.';
 GUIDE['Mẹo']+='<h3>Định Hải Thần Châm</h3>Bật bằng <b>R</b>: <b>T</b> Vạn Hầu Xuất Kích (vạn khỉ đánh hộ y như Vạn Quái Cận Kiến Phượng Tước, choáng 3 giây, sát thương bằng một nửa, bấm T lần nữa để khỉ phát nổ), <b>Y</b> Ngộ Không Phản Kích (bật/tắt, hấp thụ toàn bộ sát thương quái), <b>U</b> Phản Hồi (trả lại sát thương đã hấp thụ ×1e25), <b>M2</b> Trấn Áp (bật/tắt, quái đứng yên, mỗi tia 1e50 sát thương).';
-let spinOn=false,spinA=0,flipOn=false,flipA=0,flipY=0,pose=null,camFn=null,hidSw=false,vortexOff=false,fly=0,figS=4.6,army=null,apK=-1,lastT=0,bgSaved=null;
+let spinOn=false,spinA=0,flipOn=false,flipA=0,flipY=0,pose=null,camFn=null,hidSw=false,vortexOff=false,fly=0,figS=4.6,army=null,apK=-1,lastT=0,bgSaved=null,fmK=1;
 const junk=[],hid=[],keep=o=>{scene.add(o);junk.push(o);return o};
 const armH=()=>{PA.aR.rotation.set(-1.57,0,0);PA.aL.rotation.set(-1.57,0,0)};
 const armUp=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
@@ -83,7 +83,7 @@ function trail(x,y,z,col,sz){
  const m=new THREE.Mesh(G('S16',()=>new THREE.SphereGeometry(1,16,12)),mat(col,.8));
  m.position.set(x,y,z);m.scale.setScalar(sz);
  add(m,12,(f,t)=>{m.scale.setScalar(sz*(1-t*.6));m.material.opacity=.8*(1-t)})}
-let crackT=null,vortexTx=null,bagO=null,covTx=null,cover=null;
+let crackT=null,vortexTx=null,bagO=null,covTx=null,cover=null,beamTx=null;
 const covTex=()=>covTx||(covTx=tex((g,r)=>{
  for(let i=0;i<80;i++){const a=Math.random()*6.283,d=Math.random()*r*.8,x=Math.cos(a)*d,y=Math.sin(a)*d,q=r*(.16+Math.random()*.3),v=170+Math.random()*60|0,gd=g.createRadialGradient(x,y,0,x,y,q);
   gd.addColorStop(0,'rgba('+v+','+v+','+(v+8)+',.6)');gd.addColorStop(1,'rgba('+v+','+v+','+(v+8)+',0)');g.fillStyle=gd;g.beginPath();g.arc(x,y,q,0,7);g.fill()}},512));
@@ -104,6 +104,14 @@ const vortexTex=()=>vortexTx||(vortexTx=tex((g,r)=>{
   for(let i=40;i>=0;i--){const k=i/40,a=arm*1.5708+k*3.4,rad=r*.12+k*r*.84,w=((1-k)*.5+.06)*.5;g.lineTo(Math.cos(a-w)*rad,Math.sin(a-w)*rad)}
   g.closePath();g.fill()}},512));
 const baguaOrange=()=>bagO||(bagO=tex((g,r)=>baguaDraw(g,r,'#ff9632'),512));
+const beamTex=()=>beamTx||(beamTx=tex((g,r)=>{
+ const gd=g.createLinearGradient(-r,0,r,0);
+ gd.addColorStop(0,'rgba(255,255,255,0)');gd.addColorStop(.35,'rgba(255,250,220,.9)');gd.addColorStop(.5,'rgba(255,255,255,1)');gd.addColorStop(.65,'rgba(255,250,220,.9)');gd.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle=gd;g.fillRect(-r,-r*.025,r*2,r*.05);g.fillRect(-r*.012,-r*.5,r*.024,r)},512));
+function flare(life,sx,sy){
+ const p=player.position,m=plane(beamTex(),1,.95);
+ m.material.depthTest=false;m.renderOrder=700;
+ add(m,life,(f,t)=>{m.position.set(p.x,p.y+(p.y>.6?1.8:1.4),p.z);m.lookAt(cam.position);m.scale.set(sx*(.6+t*.4),sy,1);m.material.opacity=.95*(1-t*t)})}
 function shatter(x,y,z,R){
  const m=plane(crackTex(),1,.95);
  add(m,70,(f,t)=>{m.position.set(x,y,z);m.lookAt(cam.position);m.scale.setScalar(R*(.15+Math.min(1,t*6)*.85));m.material.opacity=t>.7?.95*(1-t)/.3:.95});
@@ -273,14 +281,17 @@ function buildClouds(){
   m.scale.set(s,s*.28,s);m.position.set(Math.cos(a)*r,50+Math.random()*3,Math.sin(a)*r);g.add(m);items.push({m,a})}
  return{g,items}}
 function buildBack(){
- const g=new THREE.Group(),bag=plane(baguaOrange(),70,.85),tj=plane(texTaiji,16,.95),rings=[];
- tj.position.z=.1;g.add(bag,tj);
+ const g=new THREE.Group(),bag=plane(baguaOrange(),70,.85),tj=plane(texTaiji,16,.95),vor=plane(vortexTex(),48,.8),rings=[];
+ tj.position.z=.1;vor.position.z=.08;g.add(bag,vor,tj);
  [[14,15,4.2],[19,20.2,3.4],[25,26.4,4.8],[31,32.6,3.6]].forEach(([a,b,len],i)=>{
   const m=new THREE.Mesh(new THREE.RingGeometry(a,b,64,1,0,len),mat(i&1?ORL:ORG,.9));
   m.position.z=.05;g.add(m);rings.push({m,sp:(i&1?-1:1)*(.012+i*.006)})});
- return{g,bag,tj,rings}}
+ const nL=LOW?8:16;
+ for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.RingGeometry(38,39,LOW?24:48),mat(i&1?ORL:GLD,.7));m.position.z=-i*9-4;g.add(m)}
+ for(let i=0;i<nL;i++){const a=i/nL*6.283,b=new THREE.Mesh(G('DHLN',()=>new THREE.BoxGeometry(.6,.6,56)),mat(GLD,.6));b.position.set(Math.cos(a)*38,Math.sin(a)*38,-26);g.add(b)}
+ return{g,bag,tj,vor,rings}}
 async function than(){
- const p=player.position,dark=new THREE.Color(0x4a4a52),form=P.form,clouds=buildClouds(),sw=mkSword(3.6,[ORG,HOT]),back=form==1?buildBack():null;
+ const p=player.position,dark=new THREE.Color(0x4a4a52),form=P.form,clouds=buildClouds(),sw=mkSword(3.6,[ORG,HOT]),back=form==1?buildBack():null,BG=form==2?0xc2401e:YEL;
  let pierced=false,swY=-48,bx=0,bz=0;
  const anc={x:0,y:0,z:0};
  say('Định Hải Kiếm Pháp — Đệ Tam Thức Cấm Kị',1800);
@@ -290,26 +301,31 @@ async function than(){
  bx=p.x-Math.sin(h0)*10;bz=p.z-Math.cos(h0)*10;
  clouds.g.position.set(bx,0,bz);
  const tick=()=>{
-  if(back){back.g.position.set(p.x-Math.sin(h0)*14,p.y+2,p.z-Math.cos(h0)*14);back.g.rotation.y=h0;back.bag.rotation.z+=.008;back.tj.rotation.z-=.02;back.rings.forEach(r=>{r.m.rotation.z+=r.sp})}
+  if(back){back.g.position.set(p.x-Math.sin(h0)*14,p.y+2,p.z-Math.cos(h0)*14);back.g.rotation.y=h0;back.bag.rotation.z+=.008;back.tj.rotation.z-=.02;back.vor.rotation.z-=.03;back.rings.forEach(r=>{r.m.rotation.z+=r.sp})}
   if(pierced)clouds.items.forEach(it=>{it.m.position.x+=Math.cos(it.a)*.08;it.m.position.z+=Math.sin(it.a)*.08;it.m.material.color.lerp(dark,.03)})};
  const go=async(n,fn)=>{for(let f=0;f<n;f++){fn(f,n,f/Math.max(1,n-1));tick();await wait(1)}};
  keep(clouds.g);keep(sw.g);if(back){keep(back.g);back.g.visible=false}
  cover={m:plane(covTex(),1,0),op:0};cover.m.material.depthTest=false;cover.m.renderOrder=600;keep(cover.m);
  sw.g.visible=false;clouds.g.visible=false;
  spinOn=true;pose=armH;
+ fmK=1.7;
  camCut(h0,7.5,2.4,2);
  await go(14,()=>{spinA=h0});
- vcut(tx,tz,ORG,2.6);hit(tx,tz,16,dm(F.cut),.6);flash(ORG);shake=Math.max(shake,18);
+ vcut(tx,tz,RED,3);vcut(tx,tz,ORG,2.4);hit(tx,tz,16,dm(F.cut),.6);flash(RED);shake=Math.max(shake,18);
+ flare(30,48,48);
  await go(30,()=>{});
  pose=armUp;up(30);flash(HOT);
+ camCut(h0,4.4,1.8,2.2);tint(YEL);flare(40,44,44);FXK('aura',{life:40,col:GLD});
  await go(30,()=>{});
+ fmK=1;
  clouds.g.visible=true;
  isolate([sw.g,clouds.g,cover.m,back?back.g:null],GRY);
  sw.g.visible=true;aim(sw.g,bx,100,bz);
- anc.x=bx;anc.z=bz;camCut(h0+1.2,44,2,0,anc);
+ anc.x=bx;anc.z=bz;camCut(h0+1.2,34,-16,8,anc);
  await go(100,(f,n,k)=>{
   const e=k*k*(3-2*k);swY=-48+e*88;
   sw.g.position.set(bx,swY,bz);anc.y=swY+14;
+  if(f%2==0&&!pierced)trail(bx,swY-4,bz,f&2?ORL:HOT,2.4);
   if(!pierced&&swY>7){pierced=true;flash(HOT);shake=Math.max(shake,34);gring(bx,bz,130,HOT,40,50);gring(bx,bz,90,ORG,52,50)}
   if(pierced&&f%2==0){boltFrom([bx,50,bz],f&2?HOT:ORL);boltFrom([bx,50,bz],ORG)}
   cover.op=.96*Math.max(0,Math.min(1,(k-.25)/.2));
@@ -320,16 +336,17 @@ async function than(){
   if(f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,10)}
   if(f%12==0)flash(ORL)});
  scene.remove(cover.m);cover=null;
- isolate([player,fig,back?back.g:null,sw.g],YEL);
+ isolate([player,fig,back?back.g:null,sw.g],BG);
  if(back)back.g.visible=true;
  vortexOff=true;
  camCut(h0,6.8,2.4,2);
  flash(HOT);
+ FXK('aura',{life:80,col:form==2?0xff3cc8:RED});
  await go(90,(f,n,k)=>{
   if(form==2)figS=4.6+(16-4.6)*Math.min(1,k*1.3);
-  if(f%20==0)flash(ORG);
+  if(f%20==0){flash(ORG);flare(18,70,70)}
   shake=Math.max(shake,5);spinA=h0});
- unhide();tint(YEL);
+ unhide();tint(BG);
  clouds.items.forEach(it=>{it.m.material.depthTest=true;it.m.renderOrder=0});
  if(back)back.g.visible=false;
  camCut(h0+1,form==2?44:34,12,8);
@@ -361,7 +378,8 @@ async function than(){
  flash(HOT);shake=Math.max(shake,60);
  await go(14,()=>{});
  column(dx,dz,18,240,HOT,ORG,60);column(dx,dz,30,240,ORG,ORD,72);
- window.vfx.pillar(dx,dz,30,200,ORG,HOT);window.vfx.orb(dx,dz,50,ORG,HOT);
+ window.vfx.pillar(dx,dz,30,200,ORG,HOT);window.vfx.orb(dx,dz,80,ORG,HOT);
+ flare(40,120,120);
  hit(dx,dz,80,dm(F.drop*.5),4);
  flash(HOT);shake=Math.max(shake,60);
  await go(60,(f,n,k)=>{
@@ -371,7 +389,7 @@ async function than(){
  await descend()}
 function endFlip(){if(flipOn){flipOn=false;player.rotation.order='XYZ';player.rotation.x=0;pb.position.set(0,0,0)}}
 function cleanup(){
- cover=null;spinOn=false;pose=null;hidSw=false;
+ cover=null;spinOn=false;pose=null;hidSw=false;fmK=1;
  endFlip();
  if(camFn){camFn=null;P.cut=0}
  vortexOff=false;figS=4.6;cs.an=null;
@@ -513,7 +531,7 @@ function syncForm(){
  S.f1g.visible=false;
  const f1=on1&&!vortexOff;
  sh(fm,f1);
- if(f1){fm.position.set(pp.x-Math.sin(yaw)*2.6,pp.y+3.8,pp.z-Math.cos(yaw)*2.6);fm.rotation.y=yaw;fmBag.rotation.z=T*.4;fmVor.rotation.z=-T*1.3;fmTj.rotation.z=T*.8}
+ if(f1){fm.scale.setScalar(fmK);fm.position.set(pp.x-Math.sin(yaw)*2.6,pp.y+3.8,pp.z-Math.cos(yaw)*2.6);fm.rotation.y=yaw;fmBag.rotation.z=T*.4;fmVor.rotation.z=-T*1.3;fmTj.rotation.z=T*.8}
  sh(fig,on2);
  if(on2){const k=figS/4.6;fig.scale.setScalar(figS);fig.position.set(pp.x-Math.sin(yaw)*7*k,pp.y+Math.sin(T*2)*.4,pp.z-Math.cos(yaw)*7*k);fig.rotation.y=yaw;fig.userData.cape.rotation.x=.15+Math.sin(T*3)*.08}
  sh(yAura,P.sty==ST&&P.dhY>0);
