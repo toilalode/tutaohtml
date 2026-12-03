@@ -296,7 +296,7 @@ const BD={
  xv2:{n:'Xi Vưu Dạng 2',hp:2e19*50,c:0x3a0a1a,sc:5.2,k:700},
  np:{n:'Nguyên Phượng',hp:1e17*5,c:0xffa030,sc:5.4,k:1000}};
 const ORDER=['dinh','thi','tinh','viem','hon','xv','xv2'];
-const bossHp=k=>k=='dinh'&&!PT.beat.dinh&&!PT.np?7.5e12:BD[k].hp;
+const bossHp=k=>k=='dinh'&&!PT.beat.dinh&&!PT.np?2.25e12:BD[k].hp;
 let PB=null;
 const bpos=()=>PB.e.m.position;
 const harm=d=>{if(PB&&P.hp>0)hurt(d*PB.d.k)};
@@ -507,7 +507,7 @@ const baseSayTxt=say;
 say=function(t,ms){return baseSayTxt(typeof t=='string'?t.replace('mở menu Kiếm (phím 2) để chọn','mở nút 3 Đổi skin để chọn'):t,ms)};
 
 GUIDE['Phượng Tước']='<h3>Phó bản Phượng Tước Kiếm</h3>Nút Map → Phó bản Phượng Tước Kiếm. Nói chuyện với Người Chuyển Đổi (phím I) để chọn map.<h3>Map 1</h3>Diệt 1 con quái có 1.000 dạng (mỗi dạng 10.000 máu, diệt dạng này thì hiện dạng kế tiếp ngay tại chỗ) trong 10 phút → Kiếm Phượng Tước (đỏ, phượng hoàng 3D): x100 sức mạnh, -80% hồi chiêu và thể lực cho Phượng Tước Kiếm Pháp và Nhất Vương Tài Quyết Lục (chọn kiếm ở nút 2). Phượng Tước Kiếm Pháp, Nhất Vương Tài Quyết Lục, Thiên Tướng, Vạn Quái Cận Kiến (K) và Quy Nhất (L) chỉ dùng được khi đang cầm Kiếm Phượng Tước.<h3>Map 2</h3>Chỉ dùng được Kiếm Phượng Tước và kiếm pháp của nó. Đánh Nguyên Phượng (500 triệu tỷ máu, biết bay: lượn trên không, lao từ trời xuống, mưa lửa, bão cánh; dưới 50% máu thì hóa cuồng, đánh nhanh và dày hơn): lần đầu nhận x40 sức mạnh, mỗi lần 40% rớt Ngọc Nguyên Phượng. Người Đổi Đồ đổi ngọc để mở skin Vàng Trắng. Nút 3 Đổi skin (có ở mọi map): chọn Kiếm Phượng Tước rồi chuyển qua lại giữa skin Đỏ và Vàng Trắng (x1.500, không hồi chiêu, không tốn thể lực).<h3>Map 3</h3>Chỉ dùng được Kiếm Phượng Tước và kiếm pháp của nó. Khiêu chiến lần lượt: Định Vương, Thí Vương, Tĩnh Vương, Viêm Đế, Hỗn Độn, Xi Vưu Dạng 1, Xi Vưu Dạng 2. Mỗi boss mở chiêu, ngọc và Thiên Tướng. Xi Vưu Dạng 1 mở Chung Chương (Nguyên Phượng Thiên Giáng) và Xi Vưu Thiên Tướng. Xi Vưu Dạng 2 rớt Lõi Sức Mạnh, Lõi Kiếm Hồn (Kiếm Hồn Nhất Vương, nút R, x1.000.000, -50% hồi chiêu) và 1.000.000 xương cá (mở Vạn Quái Cận Kiến K và Vạn Quái Quy Nhất L màu cam, y hệt bản Chung Yên, x1.000 sát thương).';
-GUIDE['Phượng Tước']+='<h3>Định Vương</h3>Khi chưa mở Đệ Nhất Thức và chưa đánh Nguyên Phượng, Định Vương chỉ có 7.500 tỷ máu.<h3>Xi Vưu Dạng 2</h3>Bất tử: Nhất Vương Trấn Áp và mọi chiêu đều không diệt được. Giữ nút Chung Chương (N) '+XVH+' giây: nhân vật bay lên trời, hiện thanh đếm giờ, nhả nút sớm thì hủy. Hết giờ game tự chuyển sang Nhất Vương Tài Quyết Lục, bấm Chúng Sinh Bình Giới Điệu (X) để mở cắt cảnh: rút kiếm, Xi Vưu hoảng sợ, bị chém diệt, rồi nhân vật ôm kiếm đâm xuống gây nổ và nhận thưởng.';
+GUIDE['Phượng Tước']+='<h3>Định Vương</h3>Khi chưa mở Đệ Nhất Thức và chưa đánh Nguyên Phượng, Định Vương chỉ có 2.250 tỷ máu.<h3>Xi Vưu Dạng 2</h3>Bất tử: Nhất Vương Trấn Áp và mọi chiêu đều không diệt được. Giữ nút Chung Chương (N) '+XVH+' giây: nhân vật bay lên trời, hiện thanh đếm giờ, nhả nút sớm thì hủy. Hết giờ game tự chuyển sang Nhất Vương Tài Quyết Lục, bấm Chúng Sinh Bình Giới Điệu (X) để mở cắt cảnh: rút kiếm, Xi Vưu hoảng sợ, bị chém diệt, rồi nhân vật ôm kiếm đâm xuống gây nổ và nhận thưởng.';
 GUIDE['Phó bản']=GUIDE['Phó bản'].replace('thêm vào menu Kiếm (phím 2)','là skin của Thiên Mệnh Kiếm, chọn ở nút 3 Đổi skin');
 GUIDE['Điều khiển']=GUIDE['Điều khiển'].replace('<b>2</b> chọn kiếm.','<b>2</b> chọn kiếm, <b>3</b> đổi skin (chọn kiếm rồi chọn skin).');
 
