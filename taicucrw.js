@@ -9,7 +9,7 @@ SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Điếu chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh kèm ảo ảnh, dừng 0,3 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân trắng đen âm dương khổng lồ hiện sau lưng, xoay kiếm liên tục (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
@@ -55,7 +55,7 @@ async function runX(){
  pose=readyPose;await wait(24);pose=null;
  say('Càn Khôn Hình Hóa Kiếm',900);flash(PURP);
  await spin(90,2,X_B,3);
- say('Thái Cực Bát Quái Điếu',1200);
+ say('Thái Cực Bát Quái Trảm',1200);
  const[tx,tz]=target();
  finalSlash(tx,tz,X_FIN,20,30);FXK('boom',{x:tx,z:tz,r:26,col:INK});FXK('ring',{r:26,life:30,col:PAPER});
  await wait(20)}
@@ -119,11 +119,10 @@ async function runN(sp){
    const[ax,az]=target();strike('slash',ax,az,N_TAP*3,9,PURP);
    return}
   say('Tích Luỹ Tinh Tuý Thái Cực Kiếm Pháp',1100);
-  const cw=mat(PAPER,.6),cb=mat(INK,.75),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n,parts=[];
-  clone=roblox({mat:cw,sword:1.5});
-  clone.traverse(o=>{if(o.isMesh){o.material=parts.length&1?cb:cw;parts.push(o)}});
-  cw.dispose();
-  const mw=cw,mb=cb;
+  const mw=mat(PAPER,.6),mb=mat(INK,.75),pp=player.position,n=Math.ceil(CHARGE/CLONE_GAP),per=N_SPIN/n;
+  let k=0;
+  clone=roblox({mat:mw,sword:1.5});
+  clone.traverse(o=>{if(o.isMesh){o.material=k&1?mb:mw;k++}});
   clone.scale.setScalar(4.8);scene.add(clone);
   disc=plane(texTaiji,28,.8);disc.rotation.x=-Math.PI/2;scene.add(disc);
   const u=clone.userData;
@@ -138,7 +137,7 @@ async function runN(sp){
    if(c%CLONE_GAP==0){FXK('slash',{x:cx,z:cz,r:7,col:(c/CLONE_GAP)&1?PAPER:INK});hit(cx,cz,12,per*3,.2)}
    barShow(c/CHARGE);
    await wait(1)}
-  barHide();drop(clone);clone=null;drop(disc);disc=null;mw.dispose();mb.dispose();
+  barHide();drop(clone);clone=null;drop(disc);disc=null;
   const[tx,tz]=target();
   say('Âm Dương Bát Quái Trảm!',1200);
   finalSlash(tx,tz,N_FIN,24,32);FXK('boom',{x:tx,z:tz,r:30,col:INK});FXK('ring',{r:30,life:30,col:PAPER});
