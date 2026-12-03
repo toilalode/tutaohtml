@@ -12,6 +12,7 @@ Object.defineProperty(P,'sw',{get:()=>realSw==3?2:realSw,set:v=>{realSw=v},confi
 if(DG.fused&&DG.eq)realSw=3;
 const hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position;
 const fusedOn=()=>!!DG.fused&&realSw==3,bigSty=()=>P.sty==0||P.sty==1||P.sty==5,boosted=()=>fusedOn()&&bigSty(),soulOn=()=>!!DG.khItem&&P.kh>0&&boosted();
+const boneBanned=()=>P.sty==3||P.sty==4;
 const frozen=()=>P.dom5>0||P.tf>0||P.ap>0;
 const fmt=n=>n>=1e15?n.toExponential(2).replace('e+','e'):n>=1e9?(n/1e9).toFixed(2)+' tỷ':n>=1e6?(n/1e6).toFixed(1)+' tr':Math.ceil(n).toLocaleString('vi-VN');
 let swOv=0,prev='main',B=null,world=null,npcs=[],near=null,dfx=[],souls=[],army=null,giant=null,origSky=null,dgSkyT=null,leaving=0,m2T=0,tw=0,tone=false,toneK=false,toneR=false,lunge=null,pose={k:'',t:0},xb={};
@@ -66,6 +67,7 @@ const VQM=1e11,iosV=(/\bOS (\d+)_/.exec(navigator.userAgent)||[])[1],LOW=!!(WEAK
 const BONE=[{n:'Vạn Quái Cận Kiến',cd:30,sta:40,fn:canKien},{n:'Vạn Quái Quy Nhất',cd:20,sta:40,fn:quyNhat}];
 function castBone(i){
  if(paused||P.block||P.lk>0||!DG.vq)return;
+ if(boneBanned())return toast('Thái Cực / Định Hải Kiếm Pháp cấm Vạn Quái Cận Kiến và Quy Nhất');
  if(!fusedOn())return toast('Chỉ dùng được với Thiên Mệnh Kiếm — Dung Hợp Chung Yên');
  if(i==0&&army)return endArmy(true);
  if(i==1&&giant)return endGiant(true);
@@ -265,7 +267,7 @@ function extra(){
  const addBtn=(l,n,fn,cls)=>{const b=document.createElement('button');b.innerHTML='<b>'+l+'</b><i>'+n+'</i>';b.className=cls;b.addEventListener('pointerdown',e=>{e.preventDefault();fn()});bot.appendChild(b);return b};
  if(khCY()){const b=addBtn('R','Hồn Chung Yên',()=>buff('R'),'rt rR');if(bt.T)bot.insertBefore(b,bt.T);bt.R=b}
  else if(fusedOn()&&DG.khItem&&bt.R)bt.R.lastChild.textContent='Hồn Chung Yên'
- if(DG.vq&&fusedOn()){xb.v1=addBtn('K','Cận Kiến',()=>castBone(0),'rt rT');xb.v2=addBtn('L','Quy Nhất',()=>castBone(1),'rt rU')}
+ if(DG.vq&&fusedOn()&&!boneBanned()){xb.v1=addBtn('K','Cận Kiến',()=>castBone(0),'rt rT');xb.v2=addBtn('L','Quy Nhất',()=>castBone(1),'rt rU')}
  placeCols()}
 function xbUpdate(){
  [['v1','vq0','K'],['v2','vq1','L']].forEach(([k,ck,l])=>{const b=xb[k];if(!b)return;const c=P.cd[ck]||0,tx=c>0?(c>=10?Math.ceil(c):c.toFixed(1)):l;b.classList.toggle('cd',c>0);if(b.firstChild.textContent!==tx)b.firstChild.textContent=tx})}
@@ -287,6 +289,7 @@ function step(dt){
  if(!P.block&&st<MAXST)st=Math.min(MAXST,st+MAXST*.02*(P.td>0?2:1)*dt);
  if(realSw==3){sT0('KIẾM: '+SWORDS[3][0].toUpperCase());swOv=1}else if(swOv){swOv=0;sT0('KIẾM: '+SWORDS[P.sw][0].toUpperCase())}
  if(lunge){const q=pl();q.x+=lunge.vx*dt;q.z+=lunge.vz*dt;lunge.t-=dt;if(lunge.t<=0)lunge=null}
+ if(boneBanned()){endArmy(false);endGiant(false)}
  xbUpdate();stunStep(dt,T);armyStep(dt,T);giantStep(dt,T);
  if(MAP=='dungeon')dungeonStep(dt,T);else{show($('dgTalk'),false);show($('dgBoss'),false)}}
 
@@ -294,7 +297,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'))return;
  const c=e.code;if(c=='KeyI')talk();else if(c=='KeyK')castBone(0);else if(c=='KeyL')castBone(1)});
 
-GUIDE['Phó bản']=`<h3>Vào phó bản</h3>Nút 🗺 Map → <b>Phó bản Chung Yên Hoàng Đế</b>. Lại gần NPC rồi bấm <b>Nói chuyện (I)</b>. Chết sẽ bị đưa về map cũ; muốn rời phó bản thì chọn map khác ở nút Map.<h3>NPC Chung Yên Tận Diệt</h3>1) Khiêu chiến boss · 2) Xem số boss đã hạ, lõi sức mạnh, lõi kiếm hồn, xương quái · 3) Bật/tắt Cực Hạn (máu boss ×10, sát thương boss ×3, hồi chiêu của bạn +5%, đổi lại chắc chắn nhận 15 lõi sức mạnh, 10 lõi kiếm hồn, 6000 xương).<h3>Boss Chung Yên Hoàng Đế</h3>Dạng 1: 1e28 máu. Hết máu sẽ hóa Dạng 2: 1,5e28 máu. Sát thương boss ×100 so với trước. Có chém, kiếm khí, mưa kiếm, nổ lớn, kiếm hồn đánh hộ, hồi máu (bị gián đoạn nếu chịu đủ sát thương), Dạng 2 thêm Trảm Địa và Hủy Diệt. Thưởng thường: 90% 1 lõi sức mạnh, 70% 1 lõi kiếm hồn, 500 xương.<h3>Thương Nhân Chung Yên</h3>1) 70 lõi sức mạnh: kiếm Thiên Mệnh Kiếm — Dung Hợp Chung Yên, thêm vào menu Kiếm (phím 2); R T Y U dùng như Thiên Mệnh Kiếm (sát thương ×50, vùng trúng ×15 với Cửu Ngũ / Thiên Mệnh / Chung Yên Kiếm Pháp; hồi chiêu và thể lực -99%; hiệu ứng nửa vàng nửa đỏ cho Cửu Ngũ / Thiên Mệnh Kiếm Pháp, R T Y U).<br>2) 30 lõi sức mạnh: Chung Yên Kiếm Pháp (Z X C V, hiệu ứng đỏ, chỉ dùng được khi cầm kiếm Dung Hợp Chung Yên).<br>3) 40 lõi kiếm hồn: Kiếm Hồn Chung Yên (nút R với kiếm Dung Hợp, Cửu Ngũ / Thiên Mệnh / Chung Yên Kiếm Pháp, sát thương ×101.000, gấp 1000 lần Kiếm Hồn Thiên Mệnh; với Chung Yên Kiếm Pháp Kiếm Hồn và các chiêu Quy Luật đổi sang màu đỏ; M2 ×5).<br>4) 100000 xương: Vạn Quái Cận Kiến (phím K) và Vạn Quái Quy Nhất (phím L, dùng độc lập), quái màu tím. Chỉ dùng được khi đang cầm kiếm Dung Hợp Chung Yên; quái trong vùng đánh bị choáng 3 giây, đứng im và không đánh trả. Sát thương hai chiêu ×100 tỷ. Quái vô hạn máu, không tự nổ và không tự biến mất: chỉ bấm lại K / L thì quái mới chết và phát nổ. Quái gây sát thương liên tục và phản sát thương khi bị boss đánh trúng.`;
+GUIDE['Phó bản']=`<h3>Vào phó bản</h3>Nút 🗺 Map → <b>Phó bản Chung Yên Hoàng Đế</b>. Lại gần NPC rồi bấm <b>Nói chuyện (I)</b>. Chết sẽ bị đưa về map cũ; muốn rời phó bản thì chọn map khác ở nút Map.<h3>NPC Chung Yên Tận Diệt</h3>1) Khiêu chiến boss · 2) Xem số boss đã hạ, lõi sức mạnh, lõi kiếm hồn, xương quái · 3) Bật/tắt Cực Hạn (máu boss ×10, sát thương boss ×3, hồi chiêu của bạn +5%, đổi lại chắc chắn nhận 15 lõi sức mạnh, 10 lõi kiếm hồn, 6000 xương).<h3>Boss Chung Yên Hoàng Đế</h3>Dạng 1: 1e28 máu. Hết máu sẽ hóa Dạng 2: 1,5e28 máu. Sát thương boss ×100 so với trước. Có chém, kiếm khí, mưa kiếm, nổ lớn, kiếm hồn đánh hộ, hồi máu (bị gián đoạn nếu chịu đủ sát thương), Dạng 2 thêm Trảm Địa và Hủy Diệt. Thưởng thường: 90% 1 lõi sức mạnh, 70% 1 lõi kiếm hồn, 500 xương.<h3>Thương Nhân Chung Yên</h3>1) 70 lõi sức mạnh: kiếm Thiên Mệnh Kiếm — Dung Hợp Chung Yên, thêm vào menu Kiếm (phím 2); R T Y U dùng như Thiên Mệnh Kiếm (sát thương ×50, vùng trúng ×15 với Cửu Ngũ / Thiên Mệnh / Chung Yên Kiếm Pháp; hồi chiêu và thể lực -99%; hiệu ứng nửa vàng nửa đỏ cho Cửu Ngũ / Thiên Mệnh Kiếm Pháp, R T Y U).<br>2) 30 lõi sức mạnh: Chung Yên Kiếm Pháp (Z X C V, hiệu ứng đỏ, chỉ dùng được khi cầm kiếm Dung Hợp Chung Yên).<br>3) 40 lõi kiếm hồn: Kiếm Hồn Chung Yên (nút R với kiếm Dung Hợp, Cửu Ngũ / Thiên Mệnh / Chung Yên Kiếm Pháp, sát thương ×101.000, gấp 1000 lần Kiếm Hồn Thiên Mệnh; với Chung Yên Kiếm Pháp Kiếm Hồn và các chiêu Quy Luật đổi sang màu đỏ; M2 ×5).<br>4) 100000 xương: Vạn Quái Cận Kiến (phím K) và Vạn Quái Quy Nhất (phím L, dùng độc lập), quái màu tím. Chỉ dùng được khi đang cầm kiếm Dung Hợp Chung Yên; quái trong vùng đánh bị choáng 3 giây, đứng im và không đánh trả. Sát thương hai chiêu ×100 tỷ. Quái vô hạn máu, không tự nổ và không tự biến mất: chỉ bấm lại K / L thì quái mới chết và phát nổ. Quái gây sát thương liên tục và phản sát thương khi bị boss đánh trúng. Bị cấm hoàn toàn ở Thái Cực Kiếm Pháp và Định Hải Kiếm Pháp.`;
 
 mkUI();owned();$('stT').nextSibling.textContent='/'+MAXST;buildBtns();
 let last=now();
