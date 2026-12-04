@@ -1,7 +1,9 @@
 'use strict';
 /* Định Hải Thần Trảm (Đệ Tam Thức Cấm Kị) — bản cutscene 3D thay cho lớp 2D trong dinghai.js
-   v3: đoạn thái cực dùng KIẾM HỒN khổng lồ thay Tôn Ngộ Không; hình tròn thái cực làm phông phía sau */
-window.DHTHAN_VER=3;console.log('dhthan.js v3 loaded');
+   v3: đoạn thái cực dùng KIẾM HỒN khổng lồ thay Tôn Ngộ Không; hình tròn thái cực làm phông phía sau
+   v4: Thần Châm: kiếm xuyên mây không còn tia sét/sát thương sét, đoạn giữa là kiếm hồn Tôn Ngộ Không Định Hải Thần Châm;
+       đoạn cuối (cả 2 dạng): phi kiếm nhỏ gây sát thương → phi kiếm lớn sát thương mạnh, nổ tròn + cột đỏ dọc; bỏ đoạn kiếm bay lên */
+window.DHTHAN_VER=4;console.log('dhthan.js v4 loaded');
 (function(){
 const M=1e8,PI=Math.PI;
 const RED=0xff2a2a,HOT=0xffe9c8,ORG=0xff8c1a,ORL=0xffc27a,ORD=0xff5a0a,GLD=0xffc928,GRY=0x6a6a72,YEL=0xf2c230;
@@ -111,8 +113,19 @@ function emblem(r){
  g.add(disc,vor,r1,r2,tj);g.userData={vor,tj,r2};
  return g}
 /* ===== Kiếm hồn: Tôn Ngộ Không hoá thành thanh kiếm khổng lồ ===== */
-function mkSoul(sc){
- const g=new THREE.Group(),sw=mkSword(sc,[GLD,HOT]);
+/* Định Hải Thần Châm: cột sắt đỏ, hai đầu và các đai vàng (trục dọc theo +Z như mkSword) */
+function mkStaff(sc){
+ const g=new THREE.Group(),ms=[];
+ const part=(geo,c,z)=>{const m=mat(c,.9),k=new THREE.Mesh(geo,m);k.position.set(0,0,z);g.add(k);ms.push(m);return k};
+ const cyl=(r,l)=>{const c=new THREE.CylinderGeometry(r,r,l,16);c.rotateX(PI/2);return c};
+ part(cyl(.5,13),0xc8201a,5.2);
+ part(cyl(.2,13.2),0xff7a5a,5.2);
+ part(cyl(.82,1.7),GLD,-1.2);part(cyl(.82,1.7),GLD,11.6);
+ part(cyl(.64,.55),GLD,.9);part(cyl(.64,.55),GLD,9.5);
+ part(cyl(.6,.4),GLD,5.2);
+ g.scale.setScalar(sc);return{g,ms}}
+function mkSoul(sc,staff){
+ const g=new THREE.Group(),sw=staff?mkStaff(sc):mkSword(sc,[GLD,HOT]);
  sw.ms.forEach(m=>{m.opacity=.6});
  const fg=roblox({mat:mat(GLD,.45)}),u=fg.userData;
  fg.rotation.x=-PI/2;fg.scale.setScalar(sc*1.15);fg.position.set(0,0,-.5*sc);
@@ -148,7 +161,7 @@ async function descend(){
  p.y=0;P.flyH=.01;unfly()}
 async function than2(){
  const p=player.position,f2=P.form==2,BG=f2?0xc2401e:YEL;
- const D={A1:14,A2:36,B:40,C1:100,C2:f2?14:90,D:f2?34:60,S1:f2?18:12,S2:f2?16:14,S3:14,E1:24,E2:14,E3:14,E4:60};
+ const D={A1:14,A2:36,B:40,C1:100,C2:f2?0:90,D:f2?34:60,S1:16,S3:14,E1:16,E3:14,E4:60};
  let total=0;for(const k in D)total+=D[k];
  say('Định Hải Kiếm Pháp — Đệ Tam Thức Cấm Kị',1800);
  await wait(24);
@@ -178,21 +191,21 @@ async function than2(){
   if(f%2==0&&!pierced)trail(bx,swY-4,bz,f&2?ORL:HOT,2.4);
   if(!pierced&&swY>8){
    pierced=true;flash(HOT);shake=Math.max(shake,34);gring(bx,bz,60,HOT,40,50);gring(bx,bz,40,ORG,52,50);
-   if(f2){const[a,b]=target();hit(a,b,60,dm(F.bolt*46),3)}}
+   }
   if(pierced&&!f2&&f%4==0){boltFrom([bx,50,bz],ORL)}});
  sw.g.visible=false;
- /* C2: tia sét (chỉ Đại Thánh) */
+ /* C2: tia sét (chỉ Đại Thánh; Thần Châm bỏ hẳn tia sét và sát thương sét, sang thẳng đoạn D) */
  if(!f2){
   anc.x=bx;anc.y=50;anc.z=bz;camCut(H0+1.2,46,-6,0,anc);
   await go(D.C2,f=>{
    if(f%3==0){boltFrom([bx,50,bz],ORG);boltFrom([bx,50,bz],ORL)}
    if(f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,8)}
    if(f%15==0)flash(ORL)})}
- else await go(D.C2,f=>{if(f%5==0)flash(ORL);shake=Math.max(shake,8)});
+
  /* D: thái cực — KIẾM HỒN khổng lồ (cả hai dạng); Đại Thánh có thêm hình tròn thái cực làm phông */
  const tipS=11.9*3.4,sx0=p.x-Math.sin(H0)*8,sz0=p.z-Math.cos(H0)*8,sy0=p.y+8;
  const fg0=findFig();if(fg0){fg0.visible=false;hidX.push(fg0)}
- const soul=keep(mkSoul(3.4));soul.scale.setScalar(.15);
+ const soul=keep(mkSoul(3.4,f2));soul.scale.setScalar(.15);
  if(!f2){
   /* người chơi bị ẩn (isolate không cho phép), chỉ còn kiếm hồn + hình tròn */
   emb.visible=true;embFree=true;embK=0;embB=5;
@@ -211,53 +224,36 @@ async function than2(){
    spinA=H0;const e=k*k*(3-2*k);
    soul.position.set(sx0,sy0,sz0);aim(soul,sx0,-50,sz0);soul.scale.setScalar(.15+.85*e);
    if(f%8==0)gring(sx0,sz0,24,GLD,20);shake=Math.max(shake,4)})}
- /* Phi kiếm xuống gây sát thương */
+ /* Phi kiếm nhỏ gây sát thương (cả 2 dạng, bay thẳng, không bay lên) */
  unhide();tint(BG);if(emb)emb.visible=false;embFree=false;
- clouds.g.visible=true;clouds.items.forEach(it=>{it.m.material.depthTest=true;it.m.renderOrder=0});
+ clouds.g.visible=true;clouds.items.forEach(it=>{it.m.depthTest=true;it.m.renderOrder=0});
  const[ax,az]=target();
  anc.x=ax;anc.y=f2?30:14;anc.z=az;
  camCut(H0+1,f2?66:42,f2?24:12,0,anc);
  cap('Định Hải Thần Trảm',1400);
- if(!f2){
-  soul.visible=false;
-  const sc=1.6,tipY=11.9*sc,topY=44,th=mkSword(sc,[ORG,HOT]);keep(th.g);
+ soul.visible=false;
+ {
+  const sc=f2?2.2:1.6,tipY=11.9*sc,th=mkSword(sc,[ORG,HOT]);keep(th.g);
   const sx=p.x+Math.sin(H0)*1.3,sy=p.y+1.8,sz=p.z+Math.cos(H0)*1.3;
   await go(D.S1,(f,n,k)=>{
-   const e=k*k*(3-2*k),x=sx+(ax-sx)*e,y=sy+(topY-sy)*e,z=sz+(az-sz)*e;
-   th.g.position.set(x,y,z);flip(th.g,x,y,z,e);trail(x,y,z,ORL,1.4);shake=Math.max(shake,3)});
-  await go(D.S2,(f,n,k)=>{
-   const e=k*k,y=topY+(tipY-topY)*e;
-   th.g.position.set(ax,y,az);aim(th.g,ax,-50,az);
-   for(let i=0;i<3;i++)trail(ax,y+i*2.5,az,i?ORL:HOT,1.6);
-   shake=Math.max(shake,5)});
-  th.g.visible=false;vcut(ax,az,ORG,2.4);impact(ax,az,1.6,ORG,F.thr,false)}
- else{
-  const topY=tipS+52;
-  await go(D.S1,(f,n,k)=>{
-   const e=k*k*(3-2*k),x=sx0+(ax-sx0)*e,y=sy0+(topY-sy0)*e,z=sz0+(az-sz0)*e;
-   soul.position.set(x,y,z);aim(soul,x,-50,z);trail(x,y-tipS*.5,z,GLD,4);shake=Math.max(shake,4)});
-  await go(D.S2,(f,n,k)=>{
-   const e=k*k,y=topY+(tipS-topY)*e;
-   soul.position.set(ax,y,az);aim(soul,ax,-50,az);
-   for(let i=0;i<3;i++)trail(ax,y-tipS*.3*i,az,i?ORL:HOT,5);
-   shake=Math.max(shake,8)});
-  soul.visible=false;vcut(ax,az,GLD,3.6);impact(ax,az,2.6,ORG,F.thr,false);window.vfx.orb(ax,az,50,ORG,HOT)}
+   const e=k*k,x=sx+(ax-sx)*e,y=sy+(tipY-sy)*e,z=sz+(az-sz)*e;
+   th.g.position.set(x,y,z);aim(th.g,ax,0,az);trail(x,y,z,ORL,1.4*sc/1.6);shake=Math.max(shake,3)});
+  th.g.visible=false;vcut(ax,az,ORG,f2?3:2.4);impact(ax,az,f2?2.6:1.6,ORG,F.thr,false);
+  if(f2)window.vfx.orb(ax,az,50,ORG,HOT)}
  await go(D.S3);
- /* E: kiếm khổng lồ giáng xuống */
+ /* Phi kiếm lớn: bay thẳng tới, sát thương mạnh, nổ tròn + cột đỏ thẳng dọc */
  const[dx,dz]=target();
  anc.x=dx;anc.y=0;anc.z=dz;camCut(H0+.8,48,22,22,anc);
  sw.g.visible=true;
- const px0=bx,py0=swY,pz0=bz;
+ const px0=bx,py0=swY,pz0=bz,tipE=11.6*3.6;
  await go(D.E1,(f,n,k)=>{
-  const e=k*k*(3-2*k),x=px0+(dx-px0)*e,y=py0+(100-py0)*e,z=pz0+(dz-pz0)*e;
-  sw.g.position.set(x,y,z);flip(sw.g,x,y,z,e);shake=Math.max(shake,4)});
- await go(D.E2,(f,n,k)=>{
-  const e=k*k,by=100-(100-11.6*3.6)*e;
-  sw.g.position.set(dx,by,dz);aim(sw.g,dx,-50,dz)});
- impact(dx,dz,3.4,ORG,F.drop*.5,false);flash(HOT);shake=Math.max(shake,60);
+  const e=k*k,x=px0+(dx-px0)*e,y=py0+(tipE-py0)*e,z=pz0+(dz-pz0)*e;
+  sw.g.position.set(x,y,z);aim(sw.g,dx,0,dz);trail(x,y,z,f&1?ORL:HOT,3.4);shake=Math.max(shake,6)});
+ aim(sw.g,dx,-50,dz);
+ impact(dx,dz,3.4,RED,F.drop*.5,false);gring(dx,dz,130,RED,50);flash(RED);shake=Math.max(shake,60);
  await go(D.E3);
- column(dx,dz,18,240,HOT,ORG,60);column(dx,dz,30,240,ORG,ORD,72);
- window.vfx.pillar(dx,dz,30,200,ORG,HOT);window.vfx.orb(dx,dz,80,ORG,HOT);
+ column(dx,dz,18,240,HOT,RED,60);column(dx,dz,30,240,RED,0x9a0a0a,72);
+ window.vfx.pillar(dx,dz,30,200,RED,HOT);window.vfx.orb(dx,dz,80,RED,HOT);
  hit(dx,dz,80,dm(F.drop*.5),4);flash(HOT);shake=Math.max(shake,60);
  await go(D.E4,(f,n,k)=>{clouds.items.forEach(it=>{it.m.material.opacity=.82*(1-k)})});
  P.cut=0;
