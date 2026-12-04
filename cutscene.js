@@ -109,4 +109,8 @@ say=function(t,ms){
   else if(t=='Thái Cực Thần Trảm'){CS.endT=now();CS.pulseT=now();flash(0xffffff);shake=Math.max(shake,22)}
  }else{b.style.color='';b.style.fontSize='';b.style.textShadow=''}
  return r};
+/* Số sát thương luôn hiện trên cutscene: giữ không cho mờ/xoá khi cutscene còn chạy, và nổi trên mọi lớp */
+{const dm=$('dmg');dm.style.zIndex=400;
+ (function keepDmg(){requestAnimationFrame(keepDmg);
+  if(P.cut>0&&dmgSum>0)dmgT=3.5})()}
 })();
