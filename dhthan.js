@@ -1,9 +1,9 @@
 'use strict';
 /* Định Hải Thần Trảm (Đệ Tam Thức Cấm Kị) — bản cutscene 3D thay cho lớp 2D trong dinghai.js
    v3: đoạn thái cực dùng KIẾM HỒN khổng lồ thay Tôn Ngộ Không; hình tròn thái cực làm phông phía sau
-   v4: Thần Châm: kiếm xuyên mây không còn tia sét/sát thương sét, đoạn giữa là kiếm hồn Tôn Ngộ Không Định Hải Thần Châm;
+   v4: Thần Châm: kiếm xuyên mây không còn tia sét/sát thương sét, đoạn giữa là Tôn Ngộ Không khổng lồ cầm Kim Cô Bổng (Đại Thánh không có kiếm hồn);
        đoạn cuối (cả 2 dạng): phi kiếm nhỏ gây sát thương → phi kiếm lớn sát thương mạnh, nổ tròn + cột đỏ dọc; bỏ đoạn kiếm bay lên */
-window.DHTHAN_VER=4;console.log('dhthan.js v4 loaded');
+window.DHTHAN_VER=5;console.log('dhthan.js v5 loaded');
 (function(){
 const M=1e8,PI=Math.PI;
 const RED=0xff2a2a,HOT=0xffe9c8,ORG=0xff8c1a,ORL=0xffc27a,ORD=0xff5a0a,GLD=0xffc928,GRY=0x6a6a72,YEL=0xf2c230;
@@ -205,24 +205,25 @@ async function than2(){
  /* D: thái cực — KIẾM HỒN khổng lồ (cả hai dạng); Đại Thánh có thêm hình tròn thái cực làm phông */
  const tipS=11.9*3.4,sx0=p.x-Math.sin(H0)*8,sz0=p.z-Math.cos(H0)*8,sy0=p.y+8;
  const fg0=findFig();if(fg0){fg0.visible=false;hidX.push(fg0)}
- const soul=keep(mkSoul(3.4,f2));soul.scale.setScalar(.15);
+ let big=null;
  if(!f2){
   /* người chơi bị ẩn (isolate không cho phép), chỉ còn kiếm hồn + hình tròn */
   emb.visible=true;embFree=true;embK=0;embB=5;
-  isolate([soul,emb],BG);
+  isolate([emb],BG);
   anc.x=sx0;anc.y=sy0+10;anc.z=sz0;camCut(H0+.5,62,4,4,anc);flash(HOT);
   const cx=Math.sin(H0+.5),cz=Math.cos(H0+.5);
   await go(D.D,(f,n,k)=>{
    spinA=H0;const e=k*k*(3-2*k);
-   soul.position.set(sx0,sy0,sz0);aim(soul,sx0,sy0+60,sz0);soul.scale.setScalar(.2+.8*e);
    emb.position.set(sx0-cx*10,sy0+10,sz0-cz*10);
    if(f%20==0)flash(ORG);shake=Math.max(shake,3)})}
  else{
-  isolate([player,soul],BG);
-  anc.x=p.x;anc.y=18;anc.z=p.z;camCut(H0+.5,58,6,6,anc);flash(HOT);
+  /* Thần Châm: Tôn Ngộ Không khổng lồ cầm Kim Cô Bổng, y hệt hình Đại Thánh phía sau khi bật Thần Châm */
+  if(fg0){big=fg0.clone(true);big.visible=true;scene.add(big)}
+  isolate(big?[player,big]:[player],BG);
+  anc.x=p.x;anc.y=18;anc.z=p.z;camCut(H0+.5,64,8,10,anc);flash(HOT);
   await go(D.D,(f,n,k)=>{
    spinA=H0;const e=k*k*(3-2*k);
-   soul.position.set(sx0,sy0,sz0);aim(soul,sx0,-50,sz0);soul.scale.setScalar(.15+.85*e);
+   if(big){const sc=4.6*(1+2.4*e),kk=sc/4.6;big.scale.setScalar(sc);big.position.set(p.x-Math.sin(H0)*7*kk*.5,p.y,p.z-Math.cos(H0)*7*kk*.5);big.rotation.y=H0}
    if(f%8==0)gring(sx0,sz0,24,GLD,20);shake=Math.max(shake,4)})}
  /* Phi kiếm nhỏ gây sát thương (cả 2 dạng, bay thẳng, không bay lên) */
  unhide();tint(BG);if(emb)emb.visible=false;embFree=false;
@@ -231,7 +232,7 @@ async function than2(){
  anc.x=ax;anc.y=f2?30:14;anc.z=az;
  camCut(H0+1,f2?66:42,f2?24:12,0,anc);
  cap('Định Hải Thần Trảm',1400);
- soul.visible=false;
+ if(big){scene.remove(big);big=null}
  {
   const sc=f2?2.2:1.6,tipY=11.9*sc,th=mkSword(sc,[ORG,HOT]);keep(th.g);
   const sx=p.x+Math.sin(H0)*1.3,sy=p.y+1.8,sz=p.z+Math.cos(H0)*1.3;
