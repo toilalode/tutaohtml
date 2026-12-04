@@ -15,7 +15,7 @@ NOTE[ST].c='Vòng cam rất lớn dưới chân, 4 kiếm cam nhỏ ở 4 phía 
 NOTE[ST].v='Bật/tắt Hình Thái Đại Thánh: sát thương ×3.5, Thái Cực khổng lồ giữa lốc xoáy âm dương sau lưng, mũ và áo choàng Đại Thánh vàng.';
 NOTE[ST].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá T, Y, U và M2 Trấn Áp.';
 NOTE[ST].t='Chỉ dùng khi bật Thần Châm. Triệu hồi vạn con khỉ chạy đánh hộ y như Vạn Quái Cận Kiến của Phượng Tước: quái trúng đòn bị choáng 3 giây, khỉ vô hạn máu, bấm T lần nữa thì khỉ phát nổ. Sát thương bằng một nửa Vạn Quái Cận Kiến Phượng Tước.';
-NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene vẽ 2D kiểu anime theo 10 ảnh mẫu: chính diện bát quái + lốc xoáy mực, chém đỏ, tia sáng chữ thập; cận cảnh nền vàng; sao chổi kiếm xuyên mây tối kèm sét; bát quái nhiều vòng lưới vàng (Đại Thánh) hoặc nền đỏ Ngộ Không Định Hải Thần Châm; phi kiếm, kiếm to giáng xuống, quả cầu lửa khổng lồ.';
+NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene vẽ 2D kiểu anime theo 10 ảnh mẫu: chính diện bát quái + lốc xoáy mực, chém đỏ, tia sáng chữ thập; cận cảnh nền vàng; thanh kiếm cam khổng lồ bay lên xuyên mây tối kèm sét; bát quái nhiều vòng lưới vàng (Đại Thánh) hoặc nền đỏ Ngộ Không Định Hải Thần Châm; phi kiếm, kiếm to giáng xuống, quả cầu lửa khổng lồ.';
 GUIDE['Mẹo']+='<h3>Định Hải Thần Châm</h3>Bật bằng <b>R</b>: <b>T</b> Vạn Hầu Xuất Kích (vạn khỉ đánh hộ y như Vạn Quái Cận Kiến Phượng Tước, choáng 3 giây, sát thương bằng một nửa, bấm T lần nữa để khỉ phát nổ), <b>Y</b> Ngộ Không Phản Kích (bật/tắt, hấp thụ toàn bộ sát thương quái), <b>U</b> Phản Hồi (trả lại sát thương đã hấp thụ ×1e25), <b>M2</b> Trấn Áp (bật/tắt, quái đứng yên, mỗi tia 1e50 sát thương).';
 let spinOn=false,spinA=0,flipOn=false,flipA=0,flipY=0,pose=null,camFn=null,hidSw=false,vortexOff=false,fly=0,figS=4.6,army=null,apK=-1,lastT=0,bgSaved=null,fmK=1;
 const junk=[],hid=[],keep=o=>{scene.add(o);junk.push(o);return o};
@@ -203,13 +203,21 @@ function ovDraw(){
   if(gl>0){const gd=g.createRadialGradient(hx,H*.25,0,hx,H*.25,u*.9);gd.addColorStop(0,'rgba(255,170,50,'+(.7*gl)+')');gd.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=gd;g.fillRect(0,0,W,H)}
   const tg=g.createLinearGradient(hx,hy,tx,ty);tg.addColorStop(0,'rgba(255,235,130,.95)');tg.addColorStop(.4,'rgba(255,150,30,.7)');tg.addColorStop(1,'rgba(255,90,10,0)');
   g.fillStyle=tg;g.beginPath();g.moveTo(hx-w0,hy);g.lineTo(hx+w0,hy);g.lineTo(tx+w1,ty);g.lineTo(tx-w1,ty);g.closePath();g.fill();
-  g.fillStyle='rgba(255,250,200,.85)';g.beginPath();g.moveTo(hx-w0*.35,hy);g.lineTo(hx+w0*.35,hy);g.lineTo(tx+w1*.15,hy+L*.6);g.lineTo(tx-w1*.15,hy+L*.6);g.closePath();g.fill();
   g.lineCap='round';g.strokeStyle='rgba(255,200,90,.85)';g.lineWidth=1.6;
   for(let i=0;i<30;i++){const p=Math.random(),sx=hx+(tx-hx)*p*.8+(Math.random()-.5)*w1*2.2*p,sy=hy+(ty-hy)*p*.8;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx-.1*18,sy+8+Math.random()*26);g.stroke()}
   for(let i=0;i<24;i++){const a=Math.PI*.5+(Math.random()-.5)*2.6,l=u*(.05+Math.random()*.12);g.beginPath();g.moveTo(hx+Math.cos(a)*u*.04,hy+Math.sin(a)*u*.04);g.lineTo(hx+Math.cos(a)*(u*.04+l),hy+Math.sin(a)*(u*.04+l));g.stroke()}
-  const hg=g.createRadialGradient(hx,hy,0,hx,hy,u*.11);hg.addColorStop(0,'rgba(255,245,180,1)');hg.addColorStop(.5,'rgba(255,170,40,.8)');hg.addColorStop(1,'rgba(255,120,20,0)');
-  g.fillStyle=hg;g.beginPath();g.arc(hx,hy,u*.11,0,6.283);g.fill();
-  g.fillStyle='#ffb020';g.beginPath();g.arc(hx,hy,u*.045,0,6.283);g.fill();
+  /* thanh kiếm cam: mũi ở (hx,hy), thân hướng xuống theo đuôi lửa */
+  const dl=hyp(tx-hx,ty-hy)||1,ux=(tx-hx)/dl,uy=(ty-hy)/dl,nx=-uy,ny=ux,bl=u*.55,bw=u*.035,pt=(a,b)=>[hx+ux*a+nx*b,hy+uy*a+ny*b];
+  const hg=g.createRadialGradient(hx,hy,0,hx,hy,u*.14);hg.addColorStop(0,'rgba(255,245,180,.95)');hg.addColorStop(.5,'rgba(255,170,40,.6)');hg.addColorStop(1,'rgba(255,120,20,0)');
+  g.fillStyle=hg;g.beginPath();g.arc(hx,hy,u*.14,0,6.283);g.fill();
+  const bgr=g.createLinearGradient(hx,hy,hx+ux*bl,hy+uy*bl);bgr.addColorStop(0,'#fff6c8');bgr.addColorStop(.5,'#ffc850');bgr.addColorStop(1,'#ff8c1a');
+  g.fillStyle=bgr;g.beginPath();
+  [pt(0,0),pt(bl*.12,bw),pt(bl,bw*.8),pt(bl,-bw*.8),pt(bl*.12,-bw)].forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+  g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=Math.max(2,u*.008);g.beginPath();const r0=pt(bl*.05,0),r1=pt(bl,0);g.moveTo(r0[0],r0[1]);g.lineTo(r1[0],r1[1]);g.stroke();
+  g.strokeStyle='#ffd24a';g.lineWidth=u*.014;g.beginPath();const c0=pt(bl,-bw*3.4),c1=pt(bl,bw*3.4);g.moveTo(c0[0],c0[1]);g.lineTo(c1[0],c1[1]);g.stroke();
+  g.strokeStyle='#d9581a';g.lineWidth=u*.016;g.beginPath();const h1=pt(bl+u*.14,0);g.moveTo(r1[0],r1[1]);g.lineTo(h1[0],h1[1]);g.stroke();
+  g.fillStyle='#ffd24a';g.beginPath();g.arc(h1[0],h1[1],u*.02,0,6.283);g.fill();
   return}
  if(m=='C2'){
   ovSky(g,W,H,T);
