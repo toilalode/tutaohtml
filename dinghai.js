@@ -17,7 +17,7 @@ NOTE[ST].c='Vòng cam rất lớn dưới chân, 4 kiếm cam nhỏ ở 4 phía 
 NOTE[ST].v='Bật/tắt Hình Thái Đại Thánh: sát thương ×3.5, Thái Cực khổng lồ giữa lốc xoáy âm dương sau lưng, mũ và áo choàng Đại Thánh vàng.';
 NOTE[ST].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá T, Y, U và M2 Trấn Áp.';
 NOTE[ST].t='Chỉ dùng khi bật Thần Châm. Triệu hồi vạn con khỉ chạy đánh hộ y như Vạn Quái Cận Kiến của Phượng Tước: quái trúng đòn bị choáng 3 giây, khỉ vô hạn máu, bấm T lần nữa thì khỉ phát nổ. Sát thương bằng một nửa Vạn Quái Cận Kiến Phượng Tước.';
-NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene 2D kiểu anime: chém đỏ rồi phi lên giữa lốc xoáy âm dương và Thái Cực (Thần Châm bỏ lốc xoáy/vòng/bát quái), kiếm bay xuyên mây tối, chính diện Thái Cực giữa các vòng cùng một thanh kiếm to bên cạnh (Thần Châm: Tôn Ngộ Không khổng lồ), phi kiếm nhỏ rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.';
+NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene 2D kiểu anime: chém đỏ rồi phi lên giữa lốc xoáy âm dương và Thái Cực (Thần Châm bỏ lốc xoáy/vòng/bát quái), kiếm bay xuyên mây tối, chính diện Thái Cực giữa các vòng cùng một thanh kiếm to bên cạnh (Thần Châm: kiếm hồn khổng lồ), phi kiếm nhỏ rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.';
 GUIDE['Mẹo']+='<h3>Định Hải Thần Châm</h3>Bật bằng <b>R</b>: <b>T</b> Vạn Hầu Xuất Kích (vạn khỉ đánh hộ y như Vạn Quái Cận Kiến Phượng Tước, choáng 3 giây, sát thương bằng một nửa, bấm T lần nữa để khỉ phát nổ), <b>Y</b> Ngộ Không Phản Kích (bật/tắt, hấp thụ toàn bộ sát thương quái), <b>U</b> Phản Hồi (trả lại sát thương đã hấp thụ ×1e25), <b>M2</b> Trấn Áp (bật/tắt, quái đứng yên, mỗi tia 1e50 sát thương).';
 let spinOn=false,spinA=0,flipOn=false,flipA=0,flipY=0,pose=null,camFn=null,hidSw=false,vortexOff=false,fly=0,figS=4.6,army=null,apK=-1,lastT=0,bgSaved=null,fmK=1;
 const junk=[],hid=[],keep=o=>{scene.add(o);junk.push(o);return o};
@@ -248,6 +248,37 @@ function ovGiant(g,cx,cy,u,al,T){
  [-1,1].forEach(s=>{g.beginPath();g.moveTo(s*u*.08,-u*.5);g.bezierCurveTo(s*u*.2,-u*.85,s*u*.5,-u*.95,s*u*.55,-u*.6);g.stroke()});
  g.restore();
  ovVeins(g,cx,cy,u*1.1,.4*al,'#ffb020')}
+/* ===== Kiếm hồn khổng lồ (Định Hải Thần Châm): thay hình Tôn Ngộ Không khổng lồ ===== */
+function ovSoul(g,cx,cy,u,al,T){
+ g.save();g.globalAlpha=al;
+ const bob=Math.sin(T*2.2)*u*.02;
+ /* hào quang vàng đỏ quanh kiếm */
+ const gl=g.createRadialGradient(cx,cy,0,cx,cy,u*1.15);gl.addColorStop(0,'rgba(255,230,140,.85)');gl.addColorStop(.5,'rgba(255,150,60,.5)');gl.addColorStop(1,'rgba(150,20,10,0)');
+ g.fillStyle=gl;g.fillRect(cx-u*1.6,cy-u*1.2,u*3.2,u*2.4);
+ /* vòng hào quang xoay */
+ g.save();g.translate(cx,cy+bob);g.rotate(T*.5);g.strokeStyle='rgba(255,222,120,.75)';g.lineWidth=Math.max(2,u*.012);g.lineCap='round';
+ for(let i=0;i<8;i++){g.beginPath();g.arc(0,0,u*.62,i*.785,i*.785+.45);g.stroke()}
+ g.restore();
+ /* thanh kiếm hồn thẳng đứng, mũi hướng lên, rất to */
+ const len=u*2.1,w=u*.36;
+ g.save();g.shadowColor='rgba(255,190,60,.9)';g.shadowBlur=u*.08;
+ ovSword(g,cx,cy-u*.98+bob,len,w,0,1);
+ g.restore();
+ /* sọc sáng chạy dọc thân kiếm */
+ const sy=((T*.8)%1);g.globalAlpha=al*.55;g.fillStyle='rgba(255,255,255,.9)';
+ g.fillRect(cx-w*.08,cy-u*.98+bob+len*.1+sy*len*.5,w*.16,u*.12);
+ g.globalAlpha=al;
+ /* mũ Đại Thánh vàng gắn trên chuôi: hai sừng cong */
+ g.strokeStyle='#ffc84a';g.lineWidth=u*.016;g.lineCap='round';
+ const hy=cy-u*.98+bob+len*.68+len*.045;
+ [-1,1].forEach(s=>{g.beginPath();g.moveTo(cx+s*w*.9,hy);g.bezierCurveTo(cx+s*w*1.5,hy-u*.18,cx+s*w*2.1,hy-u*.2,cx+s*w*2.0,hy-u*.42);g.stroke()});
+ /* linh hồn bay lên */
+ for(let i=0;i<14;i++){
+  const ph=(T*.45+i*.137)%1,x=cx+Math.sin(T*1.3+i*1.9)*u*.55,y=cy+u*.9-ph*u*1.9,r=u*(.03+.025*((i*.37)%1)),a=al*(1-ph);
+  const sg=g.createRadialGradient(x,y,0,x,y,r*2.5);sg.addColorStop(0,'rgba(255,240,170,'+a+')');sg.addColorStop(1,'rgba(255,190,60,0)');
+  g.fillStyle=sg;g.beginPath();g.arc(x,y,r*2.5,0,6.283);g.fill()}
+ g.restore();
+ ovVeins(g,cx,cy,u*1.1,.35*al,'#ffb020')}
 function ovDraw(){
  const g=ov.g;if(!ov.m||!g)return;
  const W=ov.W,H=ov.H,cx=W/2,cy=H/2,u=Math.min(W,H),T=(performance.now()-ov.t0)/1000,k=ov.k,m=ov.m,f2=ov.form==2;
@@ -296,7 +327,7 @@ function ovDraw(){
   g.fillStyle=bg;g.fillRect(0,0,W,H);
   if(!f2)ovLat(g,cx,cy,Math.max(W,H)*.75,T*.15,'#fff0a0',.85,(T*(m=='D'?1:3))%1);
   if(m=='D'){
-   if(f2)ovGiant(g,cx,cy+u*.15,u,.92,T);
+   if(f2)ovSoul(g,cx,cy,u,.95,T);
    else{ovInk(g,cx,cy,u*.3,u*.04,-T*.8);ovInk(g,cx,cy,u*.42,u*.02,T*.6);ovVortex(g,cx,cy,u*.5,T*1.5,.25)}
    ovSword(g,W*.86,-H*.3,H*1.3,W*.16,0,.8);
    const ag=g.createRadialGradient(cx,cy,0,cx,cy,u*.2);
@@ -310,7 +341,7 @@ function ovDraw(){
    if(f2)ovVeins(g,cx,cy,u*1.1,.3,'#ffb020');
    const tg=g.createLinearGradient(0,0,0,H*.75);tg.addColorStop(0,'rgba(255,255,245,'+(.3+.6*Math.min(1,kk*1.6))+')');tg.addColorStop(1,'rgba(255,255,245,0)');
    g.fillStyle=tg;g.fillRect(0,0,W,H);
-   if(f2)ovGiant(g,cx,cy+u*.15,u,Math.max(.12,.9-kk*.9),T);
+   if(f2)ovSoul(g,cx,cy,u,Math.max(.12,.9-kk*.9),T);
    g.save();g.translate(cx,H*.86);g.scale(1,.42);
    if(!f2)ovInk(g,0,0,u*.3*(1-.25*kk),u*.05,T);
    const rc=g.createRadialGradient(0,0,0,0,0,u*.16);rc.addColorStop(0,f2?'rgba(255,60,200,.8)':'rgba(230,50,70,.8)');rc.addColorStop(1,'rgba(230,50,70,0)');
