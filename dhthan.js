@@ -1,13 +1,14 @@
 'use strict';
 /* Định Hải Thần Trảm (Đệ Tam Thức Cấm Kị) — bản cutscene 3D thay cho lớp 2D trong dinghai.js
-   v2: thu nhỏ hình tròn, bỏ viền đen, bỏ vệt aura trắng, sét dày + camera nhìn đúng chỗ */
+   v3: đoạn thái cực dùng KIẾM HỒN khổng lồ thay Tôn Ngộ Không; hình tròn thái cực làm phông phía sau */
+window.DHTHAN_VER=3;console.log('dhthan.js v3 loaded');
 (function(){
 const M=1e8,PI=Math.PI;
 const RED=0xff2a2a,HOT=0xffe9c8,ORG=0xff8c1a,ORL=0xffc27a,ORD=0xff5a0a,GLD=0xffc928,GRY=0x6a6a72,YEL=0xf2c230;
 const F={cut:6000,bolt:450,thr:9000,drop:60000};
 const dm=d=>d*M;
 const junk=[],hid=[],hidX=[];
-let bgSaved=null,fly=0,CAM=null,POSE=null,SPIN=false,spinA=0,ON=0,H0=0,emb=null,embK=0,embB=1,clouds=null,pierced=false;
+let bgSaved=null,fly=0,CAM=null,POSE=null,SPIN=false,spinA=0,ON=0,H0=0,emb=null,embK=0,embB=1,embFree=false,clouds=null,pierced=false;
 const keep=o=>{scene.add(o);junk.push(o);return o};
 const armH=()=>{PA.aR.rotation.set(-1.57,0,0);PA.aL.rotation.set(-1.57,0,0)};
 const armUp=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
@@ -71,7 +72,7 @@ function trail(x,y,z,col,sz){
  const m=new THREE.Mesh(G('S16',()=>new THREE.SphereGeometry(1,16,12)),mat(col,.8));
  m.position.set(x,y,z);m.scale.setScalar(sz);
  add(m,12,(f,t)=>{m.scale.setScalar(sz*(1-t*.6));m.material.opacity=.8*(1-t)})}
-/* Sét: lõi trắng + vỏ cam dày hơn để thấy rõ trên màn hình điện thoại */
+/* Sét: lõi trắng + vỏ cam dày */
 function boltPath(a,b,col,jit){
  const g=new THREE.Group(),n=9;let px=a[0],py=a[1],pz=a[2];
  for(let i=1;i<=n;i++){
@@ -92,10 +93,9 @@ function buildClouds(){
   m.material.depthTest=false;m.renderOrder=500;
   m.scale.set(s,s*.28,s);m.position.set(Math.cos(a)*r,50+Math.random()*3,Math.sin(a)*r);g.add(m);items.push({m,a})}
  return{g,items}}
-/* ===== Hình tròn nhỏ gọn: thái cực + lốc xoáy + vòng gộp thành một ===== */
+/* ===== Hình tròn thái cực (phông sau kiếm hồn) ===== */
 let vTx=null;
 const vortexTex=()=>vTx||(vTx=tex((g,r)=>{
- /* v2: cánh xoáy màu cam đậm / kem thay cho đen — không còn viền mực đen */
  for(let arm=0;arm<4;arm++){
   g.fillStyle=arm&1?'#fff1d2':'#ff7a1a';g.beginPath();
   for(let i=0;i<=40;i++){const k=i/40,a=arm*1.5708+k*3.4,rad=r*.12+k*r*.78,w=((1-k)*.5+.06)*.5;const px=Math.cos(a+w)*rad,py=Math.sin(a+w)*rad;i?g.lineTo(px,py):g.moveTo(px,py)}
@@ -135,9 +135,10 @@ function tick(){
  const p=player.position;
  if(emb&&emb.visible){
   embK=Math.min(1,embK+.05);const u=emb.userData;
-  emb.position.set(p.x-Math.sin(H0)*2.6,p.y+3.2,p.z-Math.cos(H0)*2.6);emb.lookAt(cam.position);
+  if(!embFree)emb.position.set(p.x-Math.sin(H0)*2.6,p.y+3.2,p.z-Math.cos(H0)*2.6);
+  emb.lookAt(cam.position);
   emb.scale.setScalar((.15+.85*embK)*embB);
-  u.vor.rotation.z-=.03*embB;u.tj.rotation.z+=.02;u.r2.rotation.z+=.045}
+  u.vor.rotation.z-=.03;u.tj.rotation.z+=.02;u.r2.rotation.z+=.045}
  if(pierced&&clouds)clouds.items.forEach(it=>{it.m.position.x+=Math.cos(it.a)*.08;it.m.position.z+=Math.sin(it.a)*.08;it.m.material.color.lerp(cdark,.03)})}
 const go=async(n,fn)=>{for(let f=0;f<n;f++){if(fn)fn(f,n,f/Math.max(1,n-1));tick();await wait(1)}};
 const flip=(o,x,y,z,e)=>{const a=e*PI;aim(o,x+Math.sin(H0)*Math.sin(a)*20,y+Math.cos(a)*20,z+Math.cos(H0)*Math.sin(a)*20)};
@@ -155,7 +156,7 @@ async function than2(){
  const[tx,tz]=target();H0=Math.atan2(tx-p.x,tz-p.z);
  const anc={x:0,y:0,z:0};
  camInit();CAM=camRender;SPIN=true;spinA=H0;POSE=armH;
- if(!f2){const o=findFm();if(o){o.visible=false;hidX.push(o)}emb=keep(emblem(2.2));embK=0;embB=1}
+ if(!f2){const o=findFm();if(o){o.visible=false;hidX.push(o)}emb=keep(emblem(2.2));embK=0;embB=1;emb.visible=false}
  /* A: chém đỏ cận cảnh */
  camCut(H0,9,2.6,2.4);
  await go(D.A1,()=>{spinA=H0});
@@ -180,7 +181,7 @@ async function than2(){
    if(f2){const[a,b]=target();hit(a,b,60,dm(F.bolt*46),3)}}
   if(pierced&&!f2&&f%4==0){boltFrom([bx,50,bz],ORL)}});
  sw.g.visible=false;
- /* C2: tia sét (chỉ Đại Thánh) — camera đặt ngay dưới tầng mây nhìn lên để thấy sét toả ra */
+ /* C2: tia sét (chỉ Đại Thánh) */
  if(!f2){
   anc.x=bx;anc.y=50;anc.z=bz;camCut(H0+1.2,46,-6,0,anc);
   await go(D.C2,f=>{
@@ -188,17 +189,22 @@ async function than2(){
    if(f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,8)}
    if(f%15==0)flash(ORL)})}
  else await go(D.C2,f=>{if(f%5==0)flash(ORL);shake=Math.max(shake,8)});
- /* D: hình tròn gom lực / Tôn Ngộ Không hoá kiếm hồn */
- let soul=null;
+ /* D: thái cực — KIẾM HỒN khổng lồ (cả hai dạng); Đại Thánh có thêm hình tròn thái cực làm phông */
  const tipS=11.9*3.4,sx0=p.x-Math.sin(H0)*8,sz0=p.z-Math.cos(H0)*8,sy0=p.y+8;
+ const fg0=findFig();if(fg0){fg0.visible=false;hidX.push(fg0)}
+ const soul=keep(mkSoul(3.4));soul.scale.setScalar(.15);
  if(!f2){
-  isolate([player,emb],BG);embB=1;
-  /* camera lùi xa để thấy trọn người + hình tròn, không còn phình kín màn hình; bỏ aura (vệt trắng) */
-  camCut(H0,13,3,3.2);flash(HOT);
-  await go(D.D,(f,n,k)=>{spinA=H0;if(f%20==0)flash(ORG);shake=Math.max(shake,2);embB=1+k*.35})}
+  /* người chơi bị ẩn (isolate không cho phép), chỉ còn kiếm hồn + hình tròn */
+  emb.visible=true;embFree=true;embK=0;embB=5;
+  isolate([soul,emb],BG);
+  anc.x=sx0;anc.y=sy0+10;anc.z=sz0;camCut(H0+.5,62,4,4,anc);flash(HOT);
+  const cx=Math.sin(H0+.5),cz=Math.cos(H0+.5);
+  await go(D.D,(f,n,k)=>{
+   spinA=H0;const e=k*k*(3-2*k);
+   soul.position.set(sx0,sy0,sz0);aim(soul,sx0,sy0+60,sz0);soul.scale.setScalar(.2+.8*e);
+   emb.position.set(sx0-cx*10,sy0+10,sz0-cz*10);
+   if(f%20==0)flash(ORG);shake=Math.max(shake,3)})}
  else{
-  const fg=findFig();if(fg){fg.visible=false;hidX.push(fg)}
-  soul=keep(mkSoul(3.4));soul.scale.setScalar(.15);
   isolate([player,soul],BG);
   anc.x=p.x;anc.y=18;anc.z=p.z;camCut(H0+.5,58,6,6,anc);flash(HOT);
   await go(D.D,(f,n,k)=>{
@@ -206,13 +212,14 @@ async function than2(){
    soul.position.set(sx0,sy0,sz0);aim(soul,sx0,-50,sz0);soul.scale.setScalar(.15+.85*e);
    if(f%8==0)gring(sx0,sz0,24,GLD,20);shake=Math.max(shake,4)})}
  /* Phi kiếm xuống gây sát thương */
- unhide();tint(BG);if(emb)emb.visible=false;
+ unhide();tint(BG);if(emb)emb.visible=false;embFree=false;
  clouds.g.visible=true;clouds.items.forEach(it=>{it.m.material.depthTest=true;it.m.renderOrder=0});
  const[ax,az]=target();
  anc.x=ax;anc.y=f2?30:14;anc.z=az;
  camCut(H0+1,f2?66:42,f2?24:12,0,anc);
  cap('Định Hải Thần Trảm',1400);
  if(!f2){
+  soul.visible=false;
   const sc=1.6,tipY=11.9*sc,topY=44,th=mkSword(sc,[ORG,HOT]);keep(th.g);
   const sx=p.x+Math.sin(H0)*1.3,sy=p.y+1.8,sz=p.z+Math.cos(H0)*1.3;
   await go(D.S1,(f,n,k)=>{
@@ -256,7 +263,7 @@ async function than2(){
  P.cut=0;
  await descend()}
 function cleanup(){
- ON=0;CAM=null;POSE=null;SPIN=false;emb=null;clouds=null;pierced=false;cs.an=null;
+ ON=0;CAM=null;POSE=null;SPIN=false;emb=null;embFree=false;clouds=null;pierced=false;cs.an=null;
  unhide();
  hidX.splice(0).forEach(o=>{o.visible=true});
  junk.splice(0).forEach(o=>{scene.remove(o);freeObj(o)});
