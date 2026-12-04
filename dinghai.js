@@ -4,6 +4,8 @@ const ST=4,M=1e8,PI=Math.PI,hyp=Math.hypot,LOW=!!window.LOW;
 const RED=0xff2a2a,HOT=0xffe9c8,ORG=0xff8c1a,ORL=0xffc27a,ORD=0xff5a0a,GLD=0xffc928,VQM=1e11,MKM=500,STUN=3,GRY=0x6a6a72,YEL=0xf2c230;
 const Z={sw:420,dive:3000,land:4000},X={cut:2500,tick:250,brk:14000},C={cut:7000,blast:24000},F={cut:6000,bolt:450,thr:9000,drop:60000};
 const dm=d=>d*M;
+/* Kích thước thật của khung game (đã xoay ngang) — dùng cho lớp 2D để hình không bị méo */
+const vdim=()=>{const d=ren&&ren.domElement,w=d&&d.clientWidth,h=d&&d.clientHeight;return w&&h?[w,h]:[Math.max(innerWidth,innerHeight),Math.min(innerWidth,innerHeight)]};
 SK[ST].z.n='Đệ Nhất Thức: Đạp Long Cung';SK[ST].z.sp='dh1';SK[ST].z.tot=(8*Z.sw+Z.dive+Z.land)/3*M;
 SK[ST].x.n='Đệ Nhị Thức: Đoái Linh Tiêu';SK[ST].x.sp='dh2';SK[ST].x.tot=(X.cut+36*X.tick+X.brk)/3*M;
 SK[ST].c.n='Đệ Tam Thức: Định Hải Châm';SK[ST].c.sp='dh3';SK[ST].c.tot=(C.cut+C.blast)/3*M;
@@ -116,8 +118,8 @@ function flare(life,sx,sy){
 const ov={c:null,g:null,m:null,k:0,f:0,t0:0,form:1,W:0,H:0,sl:0,cl:null,veins:null};
 function ovOn(m){
  if(!ov.c){
-  const c=document.createElement('canvas'),s=LOW?.5:.7;
-  c.width=ov.W=Math.max(200,Math.round(innerWidth*s));c.height=ov.H=Math.max(120,Math.round(innerHeight*s));
+  const c=document.createElement('canvas'),s=LOW?.5:.7,vd=vdim();
+  c.width=ov.W=Math.max(200,Math.round(vd[0]*s));c.height=ov.H=Math.max(120,Math.round(vd[1]*s));
   c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:250;pointer-events:none';
   document.body.appendChild(c);ov.c=c;ov.g=c.getContext('2d');
   ov.cl=[];for(let i=0;i<(LOW?16:34);i++)ov.cl.push({x:Math.random(),y:Math.random(),r:.12+Math.random()*.2,v:30+Math.random()*40|0});
@@ -350,7 +352,7 @@ function shatter(x,y,z,R){
  const o=new THREE.Mesh(G('S16',()=>new THREE.SphereGeometry(1,16,12)),mat(0x1a0800,.9));
  o.position.set(x,y,z);add(o,50,(f,t)=>{o.scale.setScalar(2+t*R*.5);o.material.opacity=.9*(1-t)})}
 function screenShatter(){
- const W=innerWidth,H=innerHeight,c2=document.createElement('canvas');
+ const[W,H]=vdim(),c2=document.createElement('canvas');
  c2.width=W;c2.height=H;
  c2.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:300;pointer-events:none';
  document.body.appendChild(c2);
