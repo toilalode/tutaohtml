@@ -17,8 +17,8 @@ function killAll(){
   FXK('boom',{x:e.m.position.x,z:e.m.position.z,r:10,col:ORG})});
  say('Định Hải Kiếm Pháp — Liên Hoàn Tuyệt Sát',1400);
  flash(ORG);shake=Math.max(shake,20)}
-/* Liên Hoàn Tuyệt Sát: giết sạch đúng lúc vụ nổ của Đệ Tam Thức (cột sáng cuối) */
-if(window.vfx&&window.vfx.pillar){const vp=window.vfx.pillar,vo=window.vfx.orb;window.vfx.pillar=function(x,z,r,h){if(pend&&r==30&&h==200){pend=0;killAll()}return vp.apply(this,arguments)};window.vfx.orb=function(x,z,r){if(pend&&r==80){pend=0;killAll()}return vo.apply(this,arguments)}}
+/* Liên Hoàn Tuyệt Sát: giết sạch đúng lúc vụ nổ của Đệ Tam Thức (Định Hải Châm) */
+if(window.vfx&&window.vfx.orb){const vo=window.vfx.orb;window.vfx.orb=function(x,z,r){if(pend&&r==40){pend=0;killAll()}return vo.apply(this,arguments)}}
 const baseCast=cast;
 cast=function(k){
  const key=String(k).toUpperCase(),lockBefore=P.lk;
