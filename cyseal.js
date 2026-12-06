@@ -3,7 +3,7 @@
 const RED=0xff2a2a,DEEP=0xc01010,BLK=0x0a0a0c,ORG=0xff6a1a,hyp=Math.hypot,PI=Math.PI;
 const VIS=60,HP_LOSS=.4,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3,CD_KEYS=['5z','5x','5c','5v'];
 const Sl={on:false,id:0,g:null,core:null};
-let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null;
+let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null,prevHp=P.hp;
 const drop=g=>{scene.remove(g);freeObj(g)};
 const raised=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
 const reset=()=>{pose=null;if(hid){hid=false;try{PA.sb.visible=true;PA.sg.visible=true}catch(e){}}};
@@ -61,8 +61,23 @@ function endSeal(){
  if(Sl.g){drop(Sl.g);Sl.g=null}
  if(Sl.core){drop(Sl.core);Sl.core=null}
  say('Chung Yên Phong Ấn — TẮT',1200)}
+function reflect(dd){
+ const foes=enemies.filter(e=>e.hp>0);
+ if(!foes.length)return;
+ const q=player.position;
+ let a=foes[0],bd=1e9;
+ foes.forEach(e=>{const t=hyp(e.m.position.x-q.x,e.m.position.z-q.z);if(t<bd){bd=t;a=e}});
+ if(a.cyMax===undefined)a.cyMax=baseMax(a);
+ a.hp-=a.cyMax*SELF_COST;
+ const back=dd*dmgMul();
+ foes.forEach(e=>{e.hp-=back;e.hit=8});
+ FXK('slash',{x:a.m.position.x,z:a.m.position.z,r:5,col:RED})}
 function step(dt,T){
- if(!Sl.on||paused)return;
+ if(!Sl.on){prevHp=P.hp;return}
+ if(paused)return;
+ const loss=prevHp-Math.max(0,P.hp);
+ if(loss>0)reflect(loss);
+ prevHp=P.hp;
  if(P.sty==5)CD_KEYS.forEach(k=>{if(P.cd[k]>0)P.cd[k]=0});
  enemies.forEach(e=>{
   if(e.hp<=0)return;
@@ -86,12 +101,13 @@ async function sB(){
    g.scale.setScalar(4.2);poses[i](g.userData);g.position.set(p.x+Math.cos(a)*R0,p.y,p.z+Math.sin(a)*R0);
    const q={g,m,a};face(q);scene.add(g);return q}),
   sw=mkBlade(.01);
- let handed=false,zone=null;
+ let handed=false,zone=null,fl=0;
  hid=true;pose=raised;
  try{
+  P.flyN++;fl=1;P.flyH=26;
   for(let i=0;i<4;i++){
    say(names[i],700);flash(cols[i]==BLK?RED:cols[i]);
-   for(let f=0;f<14;f++){figs[i].m.opacity=.6*(f+1)/14;await wait(1)}}
+   for(let f=0;f<14;f++){figs[i].m.opacity=.6*(f+1)/14;figs.forEach(q=>{q.g.position.y=p.y});await wait(1)}}
   await wait(10);
   for(let f=0;f<36;f++){
    const k=(f+1)/36,e=k*k;
@@ -109,7 +125,6 @@ async function sB(){
    sw.scale.setScalar(2+.4*k);sw.position.set(p.x,y,p.z);sw.lookAt(p.x,y+40,p.z);
    if(f%2==0)trail(p.x,y-4,p.z,f&2?RED:ORG,2.2);
    await wait(1)}
-  say('Phi Kiếm Phong Ấn!',1000);
   const[ax,az]=live();
   sw.position.set(ax,100,az);sw.lookAt(ax,0,az);
   for(let f=0;f<14;f++){
@@ -131,7 +146,8 @@ async function sB(){
   await wait(12)
  }finally{
   figs.forEach(q=>drop(q.g));
-  if(!handed){drop(sw);if(zone)drop(zone)}}}
+  if(!handed){drop(sw);if(zone)drop(zone)}
+  if(fl){P.flyN--;P.flyH=.01}}}
 
 async function exec(f){P.busy++;P.lk++;try{await f()}catch(e){console.error(e)}finally{reset();P.busy--;P.lk--}}
 
@@ -148,17 +164,9 @@ dmgMul=function(){const m=baseDmg();return Sl.on&&P.sty==5?m/DMG_DIV:m};
 const baseHurt=hurt;
 hurt=function(d){
  if(!Sl.on)return baseHurt(d);
- const foes=enemies.filter(e=>e.hp>0);
- if(!foes.length)return baseHurt(d);
- const q=player.position,dd=d*DMG_UP;
- let a=foes[0],bd=1e9;
- foes.forEach(e=>{const t=hyp(e.m.position.x-q.x,e.m.position.z-q.z);if(t<bd){bd=t;a=e}});
- baseHurt(dd);
- if(a.cyMax===undefined)a.cyMax=baseMax(a);
- a.hp-=a.cyMax*SELF_COST;
- const back=dd*dmgMul();
- foes.forEach(e=>{e.hp-=back;e.hit=8});
- FXK('slash',{x:a.m.position.x,z:a.m.position.z,r:5,col:RED})};
+ baseHurt(d*DMG_UP);
+ reflect(d*DMG_UP);
+ prevHp=P.hp};
 window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 {const rd=ren.render.bind(ren);ren.render=function(s,c){
@@ -171,6 +179,6 @@ window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, bay lên trời cao, phi kiếm xuống quái và phong ấn toàn bản đồ (bán kính vô hạn) cho đến khi bấm B lần nữa.';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, bay lên trời rồi phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được tự phản lại quái. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.';
+NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ (bán kính vô hạn) cho đến khi bấm B lần nữa.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay lên trời, kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được tự phản lại quái. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.';
 })();
