@@ -6,7 +6,7 @@ PATCHES['dinghai.js']=[
 ],
 [
 "if(f%(form==2?2:4)==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,10)}",
-"if(form==2?f==0:f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,10)}"
+"if(form==2?f==0:f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2)*(form==2?23:1),.2);shake=Math.max(shake,10)}"
 ],
 [
 " ovOn('B');\n await go(40,()=>{});\n",
@@ -19,10 +19,6 @@ PATCHES['dinghai.js']=[
 [
 "ovMask(g,cx,cy,u*.1,u*.2,W,H);\n  return}",
 "ovMask(g,cx,cy,u*.2,u*.36,W,H);ovHalo(g,cx,cy,u*.3,W,H);\n  return}"
-],
-[
-"isolate([player,form==2?null:fig,back?back.g:null,sw.g],BG);",
-"isolate([player,fig,back?back.g:null,sw.g],BG);if(form==2)figS=5.4;"
 ],
 [
 "g.fillStyle=bg;g.fillRect(0,0,W,H);\n  if(!f2)ovLat(",
@@ -65,10 +61,6 @@ PATCHES['dinghai.js']=[
 "Math.min(1,T/.9)"
 ],
 [
-"camCut(h0+1,form==2?44:34,12,8);",
-"camCut(h0,7,2.6,2.2);"
-],
-[
 "impact(ax,az,1.6,ORG,F.thr,false);\n await go(20,()=>{});",
 "impact(ax,az,1.6,ORG,F.thr,false);\n const handP=new THREE.Vector3();\n await go(20,(f,n,k)=>{\n  if(form==2){const u2=fig.userData;u2.aL.rotation.x=-.6-2.4*Math.min(1,k*1.6);fig.updateMatrixWorld(true);u2.aL.localToWorld(handP.set(0,-.72,0));\n   sw.g.visible=true;sw.g.scale.setScalar(3.6*(.2+.8*Math.min(1,k*1.4)));sw.g.position.copy(handP);aim(sw.g,handP.x,handP.y+40,handP.z)}});"
 ],
@@ -87,5 +79,30 @@ PATCHES['dinghai.js']=[
 [
 " await go(24,(f,n,k)=>{\n  const e=k*k*(3-2*k),a=e*PI,x=px0+(dx-px0)*e,y=py0+(100-py0)*e,z=pz0+(dz-pz0)*e;\n  sw.g.position.set(x,y,z);aim(sw.g,x,y+Math.cos(a)*20,z+Math.sin(a)*20);\n  shake=Math.max(shake,4)});\n",
 " await go(18,(f,n,k)=>{\n  const e=k*k,x=px0+(dx-px0)*e,y=py0+(11.6*3.6-py0)*e,z=pz0+(dz-pz0)*e;\n  if(form==2)fig.userData.aL.rotation.x=-3+2.4*Math.min(1,k*3);\n  sw.g.position.set(x,y,z);aim(sw.g,dx,0,dz);trail(x,y,z,f&1?ORL:HOT,3.4);shake=Math.max(shake,4)});\n"
+],
+/* ===== Cảnh 3D chính diện sau khi xuyên thủng ===== */
+[
+"function buildClouds(){\n",
+"function mkKimCo(sc){\n const g=new THREE.Group(),cy=(r,l,c,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),mat(c,.95));m.rotation.x=PI/2;m.position.z=z;g.add(m)};\n cy(.4,12.5,0xc01810,5.25);cy(.62,1.4,GLD,-.9);cy(.62,1.4,GLD,11.4);cy(.46,.5,GLD,3.4);cy(.46,.5,GLD,7.2);\n g.scale.setScalar(sc);return{g,ms:[]}}\nfunction buildClouds(){\n"
+],
+[
+"sw=mkSword(3.6,[ORG,HOT]),back=form==1?buildBack():null",
+"sw=form==2?mkKimCo(3.6):mkSword(3.6,[ORG,HOT]),back=form==1?buildBack():null"
+],
+[
+"back.g.position.set(p.x-Math.sin(h0)*14,p.y+2,p.z-Math.cos(h0)*14);",
+"back.g.position.set(p.x-Math.sin(h0)*(back.d||14),p.y+2,p.z-Math.cos(h0)*(back.d||14));"
+],
+[
+" if(back)back.g.visible=true;\n const[ax,az]=target(),fa=h0+.45;\n camCut(fa,form==2?13:10,3,2.2);\n",
+" clouds.g.visible=false;\n if(back){back.d=12;back.g.scale.setScalar(.4);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target();\n camCut(h0,form==2?13:9,2.6,2.2);\n"
+],
+[
+" if(back)back.g.visible=false;\n const[dx,dz]=target();",
+" if(back)back.g.visible=false;clouds.g.visible=true;\n const[dx,dz]=target();"
+],
+[
+"phi kiếm nhỏ trước, rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.",
+"phi kiếm nhỏ trước, rồi kiếm to (Thần Châm: Kim Cô Bổng khổng lồ) phi xuống làm vỡ màn hình vàng. Thần Châm xuyên thủng bầu trời gây sát thương bằng tổng mọi tia sét của Đại Thánh."
 ]
 ];
