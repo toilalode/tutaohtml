@@ -83,7 +83,7 @@ PATCHES['dinghai.js']=[
 /* ===== Cảnh 3D chính diện sau khi xuyên thủng ===== */
 [
 "anc.x=dx;anc.y=0;anc.z=dz;camCut(h0+.8,48,22,22,anc);",
-"camCut(h0+.4,Math.max(40,hyp(dx-p.x,dz-p.z)+26),16,12);"
+"camCut(h0,Math.max(40,hyp(dx-p.x,dz-p.z)+26),16,12);"
 ],
 [
 "function buildBack(){\n",
@@ -115,7 +115,7 @@ PATCHES['dinghai.js']=[
 ],
 [
 " if(back)back.g.visible=true;\n const[ax,az]=target(),fa=h0+.45;\n camCut(fa,form==2?13:10,3,2.2);\n",
-" clouds.g.visible=false;\n if(back){back.d=12;back.g.scale.setScalar(.4);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target(),fd=hyp(ax-p.x,az-p.z);\n camCut(h0+.4,Math.max(form==2?13:9,fd+10),2.6,2.2);\n"
+" clouds.g.visible=false;\n if(back){back.d=14;back.g.scale.setScalar(1);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target(),fd=hyp(ax-p.x,az-p.z);\n camCut(h0+.4,Math.max(form==2?13:9,fd+10),2.6,2.2);\n"
 ],
 [
 " if(back)back.g.visible=false;\n const[dx,dz]=target();",
