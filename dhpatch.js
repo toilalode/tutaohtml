@@ -82,6 +82,26 @@ PATCHES['dinghai.js']=[
 ],
 /* ===== Cảnh 3D chính diện sau khi xuyên thủng ===== */
 [
+"anc.x=dx;anc.y=0;anc.z=dz;camCut(h0+.8,48,22,22,anc);",
+"camCut(h0+.4,Math.max(40,hyp(dx-p.x,dz-p.z)+26),16,12);"
+],
+[
+"function buildBack(){\n",
+"let rtTx=null;\nconst ringTrungTex=()=>rtTx||(rtTx=tex((g,r)=>{g.strokeStyle='#ffd646';g.lineWidth=8;g.beginPath();g.arc(0,0,r*.96,0,7);g.stroke();g.fillStyle='#ffd646';g.font='bold 34px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){g.save();g.rotate(i*.785);g.fillText('中',0,-r*.72);g.restore()}},512));\nfunction buildBack(){\n"
+],
+[
+"bag=plane(baguaOrange(),70,.85)",
+"bag=plane(ringTrungTex(),70,.85)"
+],
+[
+"mat(i&1?ORL:ORG,.9)",
+"mat(i&1?HOT:GLD,.9)"
+],
+[
+"mat(i&1?ORL:GLD,.7)",
+"mat(i&1?HOT:GLD,.7)"
+],
+[
 "function buildClouds(){\n",
 "function mkKimCo(sc){\n const g=new THREE.Group(),cy=(r,l,c,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),mat(c,.95));m.rotation.x=PI/2;m.position.z=z;g.add(m)};\n cy(.4,12.5,0xc01810,5.25);cy(.62,1.4,GLD,-.9);cy(.62,1.4,GLD,11.4);cy(.46,.5,GLD,3.4);cy(.46,.5,GLD,7.2);\n g.scale.setScalar(sc);return{g,ms:[]}}\nfunction buildClouds(){\n"
 ],
@@ -95,7 +115,7 @@ PATCHES['dinghai.js']=[
 ],
 [
 " if(back)back.g.visible=true;\n const[ax,az]=target(),fa=h0+.45;\n camCut(fa,form==2?13:10,3,2.2);\n",
-" clouds.g.visible=false;\n if(back){back.d=12;back.g.scale.setScalar(.4);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target();\n camCut(h0,form==2?13:9,2.6,2.2);\n"
+" clouds.g.visible=false;\n if(back){back.d=12;back.g.scale.setScalar(.4);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target(),fd=hyp(ax-p.x,az-p.z);\n camCut(h0+.4,Math.max(form==2?13:9,fd+10),2.6,2.2);\n"
 ],
 [
 " if(back)back.g.visible=false;\n const[dx,dz]=target();",
@@ -103,6 +123,14 @@ PATCHES['dinghai.js']=[
 ],
 [
 "phi kiếm nhỏ trước, rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.",
-"phi kiếm nhỏ trước, rồi kiếm to (Thần Châm: Kim Cô Bổng khổng lồ) phi xuống làm vỡ màn hình vàng. Thần Châm xuyên thủng bầu trời gây sát thương bằng tổng mọi tia sét của Đại Thánh."
+"phi kiếm nhỏ trước, rồi kiếm to (Thần Trảm: Kim Cô Bổng khổng lồ) phi xuống làm vỡ màn hình vàng. Thần Trảm xuyên thủng bầu trời gây sát thương bằng tổng mọi tia sét của Đại Thánh."
+],
+[
+"Thần Châm",
+"Thần Trảm"
+],
+[
+"const baseLook=swordLook;",
+"SK[ST].g.n='Định Hải Thần Trảm';\nGUIDE['Kiếm']=GUIDE['Kiếm'].split('Thần Châm').join('Thần Trảm');\nconst baseToast=toast;\ntoast=function(t){return baseToast(typeof t=='string'?t.split('Thần Châm').join('Thần Trảm'):t)};\nconst baseLook=swordLook;"
 ]
 ];
