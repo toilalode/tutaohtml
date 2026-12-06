@@ -2,7 +2,7 @@
 (function(){
 const RED=0xff2a2a,DEEP=0xc01010,BLK=0x0a0a0c,ORG=0xff6a1a,hyp=Math.hypot,PI=Math.PI;
 const VIS=60,HP_LOSS=.4,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3,CD_KEYS=['5z','5x','5c','5v'];
-const OFF_CD=100,KT_CD=80,KT_WIN=15,KT_HOLD=600,KT_RANGE=90,B_KEY='5b',KT_KEY='5kt';
+const OFF_CD=0,KT_CD=0,KT_WIN=500,KT_HOLD=600,KT_RANGE=90,B_KEY='5b',KT_KEY='5kt';
 const Sl={on:false,id:0,g:null,core:null},Kt={m:null,t:0};
 let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null,prevHp=P.hp,holdT=0,holdId=null;
 const drop=g=>{scene.remove(g);freeObj(g)};
@@ -54,6 +54,7 @@ const baseMax=e=>isFinite(e.max)&&e.max>0?e.max:e.hp;
 const freeFoes=()=>{enemies.forEach(e=>{e.cyIn=0;dropMark(e)})};
 
 function beginSeal(g,core){
+ ktDrop();
  Sl.on=true;Sl.id++;Sl.g=g;Sl.core=core;
  P.cd[B_KEY]=0;
  CD_KEYS.forEach(k=>{P.cd[k]=0})}
@@ -79,7 +80,7 @@ function slay(x,z,r){
  enemies.forEach(e=>{
   if(e.hp<=0||hyp(e.m.position.x-x,e.m.position.z-z)>r)return;
   e.hit=10;
-  if(e.infOn)killInf(e);else e.hp=0;
+  if(e.infOn||e.inf){if(!e.infOn)dummyInf(e,true);killInf(e)}else e.hp=0;
   FXK('slash',{x:e.m.position.x,z:e.m.position.z,r:8,col:RED})})}
 function ktDrop(){
  if(!Kt.m)return;
@@ -345,6 +346,6 @@ window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:OFF_CD*60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm rồi chiêu mới hồi 100 giây. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm.';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, sau đó chiêu Phong Ấn hồi 100 giây.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Trong 15 giây sau khi tắt phong ấn, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết. Hồi chiêu 80 giây.';
+NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, chiêu không có hồi chiêu. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm. Chiêu Phong Ấn không có hồi chiêu.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Sau khi tắt phong ấn, Kiếm Lãnh Địa tồn tại <b>500 giây</b> rồi mới bị huỷ. Trong thời gian đó, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết, <b>kể cả quái vô hạn máu</b>. Không có hồi chiêu.';
 })();
