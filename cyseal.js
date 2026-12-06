@@ -2,8 +2,9 @@
 (function(){
 const RED=0xff2a2a,DEEP=0xc01010,BLK=0x0a0a0c,ORG=0xff6a1a,hyp=Math.hypot,PI=Math.PI;
 const VIS=60,HP_LOSS=.4,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3,CD_KEYS=['5z','5x','5c','5v'];
-const Sl={on:false,id:0,g:null,core:null};
-let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null,prevHp=P.hp;
+const OFF_CD=100,KT_CD=80,KT_WIN=15,KT_HOLD=600,KT_RANGE=90,B_KEY='5b',KT_KEY='5kt';
+const Sl={on:false,id:0,g:null,core:null},Kt={m:null,t:0};
+let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null,prevHp=P.hp,holdT=0,holdId=null;
 const drop=g=>{scene.remove(g);freeObj(g)};
 const raised=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
 const reset=()=>{pose=null;if(hid){hid=false;try{PA.sb.visible=true;PA.sg.visible=true}catch(e){}}};
@@ -50,14 +51,16 @@ const mkMark=()=>{
  m.rotation.x=-PI/2;m.position.y=3.2;m.scale.setScalar(1.1);return m};
 const dropMark=e=>{if(e.cyMk){e.m.remove(e.cyMk);e.cyMk.material.dispose();e.cyMk=null}};
 const baseMax=e=>isFinite(e.max)&&e.max>0?e.max:e.hp;
+const freeFoes=()=>{enemies.forEach(e=>{e.cyIn=0;dropMark(e)})};
 
 function beginSeal(g,core){
  Sl.on=true;Sl.id++;Sl.g=g;Sl.core=core;
+ P.cd[B_KEY]=0;
  CD_KEYS.forEach(k=>{P.cd[k]=0})}
 function endSeal(){
  if(!Sl.on)return;
  Sl.on=false;
- enemies.forEach(e=>{e.cyIn=0;dropMark(e)});
+ freeFoes();
  if(Sl.g){drop(Sl.g);Sl.g=null}
  if(Sl.core){drop(Sl.core);Sl.core=null}
  say('Chung Yên Phong Ấn — TẮT',1200)}
@@ -72,12 +75,35 @@ function reflect(dd){
  const back=dd*dmgMul();
  foes.forEach(e=>{e.hp-=back;e.hit=8});
  FXK('slash',{x:a.m.position.x,z:a.m.position.z,r:5,col:RED})}
+function slay(x,z,r){
+ enemies.forEach(e=>{
+  if(e.hp<=0||hyp(e.m.position.x-x,e.m.position.z-z)>r)return;
+  e.hit=10;
+  if(e.infOn)killInf(e);else e.hp=0;
+  FXK('slash',{x:e.m.position.x,z:e.m.position.z,r:8,col:RED})})}
+function ktDrop(){
+ if(!Kt.m)return;
+ drop(Kt.m);Kt.m=null;Kt.t=0}
+function ktStep(dt,T){
+ const m=Kt.m;
+ if(!m||paused)return;
+ if(P.sty!=5){ktDrop();return}
+ Kt.t-=dt;
+ if(Kt.t<=0){ktDrop();say('Kiếm Lãnh Địa tan biến',1200);return}
+ const p=player.position,s=Math.sin(yaw),c=Math.cos(yaw),
+  tx=p.x-s*2.4+c*1.8,tz=p.z-c*2.4-s*1.8,ty=p.y+3.6+Math.sin(T*2)*.3;
+ m.position.x+=(tx-m.position.x)*.2;
+ m.position.y+=(ty-m.position.y)*.2;
+ m.position.z+=(tz-m.position.z)*.2;
+ m.scale.setScalar(m.scale.x+(1.1-m.scale.x)*.2);
+ m.lookAt(m.position.x,m.position.y+10,m.position.z);
+ m.visible=Kt.t>3||Math.floor(T*6)%2==0}
 function step(dt,T){
- if(!Sl.on){prevHp=P.hp;return}
+ if(!Sl.on){prevHp=P.hp;ktStep(dt,T);return}
  if(paused)return;
- const loss=prevHp-Math.max(0,P.hp);
- if(loss>0)reflect(loss);
+ if(P.hp<prevHp){const loss=prevHp-P.hp;P.hp=prevHp;reflect(loss)}
  prevHp=P.hp;
+ P.cd[B_KEY]=0;
  if(P.sty==5)CD_KEYS.forEach(k=>{if(P.cd[k]>0)P.cd[k]=0});
  enemies.forEach(e=>{
   if(e.hp<=0)return;
@@ -120,12 +146,14 @@ async function sB(){
   figs.splice(0).forEach(q=>drop(q.g));
   flash(RED);shake=Math.max(shake,14);FXK('ring',{r:12,life:24,col:RED});
   await wait(6);
+  const s0=p.y+6.5;
   for(let f=0;f<32;f++){
-   const k=(f+1)/32,e=k*k,y=p.y+6.5+(95-p.y-6.5)*e;
+   const k=(f+1)/32,e=k*k,y=s0+(95-s0)*e;
    sw.scale.setScalar(2+.4*k);sw.position.set(p.x,y,p.z);sw.lookAt(p.x,y+40,p.z);
-   if(f%2==0)trail(p.x,y-4,p.z,f&2?RED:ORG,2.2);
+   p.y=y-6.5;P.flyH=p.y;
+   if(f%2==0){trail(p.x,y-4,p.z,f&2?RED:ORG,2.2);trail(p.x,p.y,p.z,f&2?ORG:RED,1.6)}
    await wait(1)}
-  const[ax,az]=live();
+  const top=p.y,[ax,az]=live();
   sw.position.set(ax,100,az);sw.lookAt(ax,0,az);
   for(let f=0;f<14;f++){
    const k=(f+1)/14,e=k*k,[x,z]=live(),y=100+(14.5-100)*e;
@@ -138,10 +166,11 @@ async function sB(){
   window.vfx.pillar(ex,ez,14,110,RED,BLK);flash(RED);shake=Math.max(shake,30);
   zone=buildZone(ex,ez);
   beginSeal(zone,sw);handed=true;
-  say('Phong Ấn — BẬT (bấm B để tắt)',1800);
+  say('Phong Ấn — BẬT (bấm B để rút kiếm, tắt phong ấn)',1800);
   for(let f=0;f<24;f++){
    const k=(f+1)/24,e=1-(1-k)*(1-k);
    zone.scale.setScalar(.05+.95*e);shake=Math.max(shake,6);
+   p.y=top*(1-e);P.flyH=p.y;
    await wait(1)}
   await wait(12)
  }finally{
@@ -149,13 +178,137 @@ async function sB(){
   if(!handed){drop(sw);if(zone)drop(zone)}
   if(fl){P.flyN--;P.flyH=.01}}}
 
+async function sOff(){
+ const g=Sl.g,core=Sl.core,p=player.position;
+ if(!g||!core){endSeal();P.cd[B_KEY]=OFF_CD;return}
+ const cx=core.position.x,cz=core.position.z,sy=core.position.y,top=sy+26,fx=Math.sin(yaw),fz=Math.cos(yaw),u=g.userData;
+ let fl=0,gAlive=true,handed=false;
+ say('Chung Yên Phong Ấn — Rút kiếm',1800);
+ hid=true;
+ pose=()=>{PA.aR.rotation.set(-.6,0,0);PA.aL.rotation.set(-.6,0,0)};
+ try{
+  P.flyN++;fl=1;
+  const x0=p.x,z0=p.z,y0=p.y;
+  for(let f=0;f<26;f++){
+   const k=(f+1)/26,e=1-(1-k)*(1-k),y=y0+(sy+.5-y0)*e;
+   p.set(x0+(cx-x0)*e,y,z0+(cz-z0)*e);P.flyH=y;
+   if(f%3==0)trail(p.x,p.y+1,p.z,f&1?RED:ORG,1.4);
+   await wait(1)}
+  Sl.on=false;Sl.g=null;Sl.core=null;
+  freeFoes();
+  say('Chung Yên Phong Ấn — TẮT',1600);
+  flash(RED);shake=Math.max(shake,14);
+  window.vfx.pillar(cx,cz,10,90,RED,BLK);
+  for(let f=0;f<28;f++){
+   const k=(f+1)/28,e=k*k,y=sy+(top-sy)*e;
+   core.position.y=y;p.y=y+.5;P.flyH=p.y;
+   u.pl.rotation.z+=.02;u.p1.rotation.y+=.04;u.p2.rotation.y-=.05;
+   shake=Math.max(shake,5+k*6);
+   if(f%4==0){FXK('boom',{x:cx,z:cz,r:6+k*8,col:RED});trail(cx,y-6,cz,ORG,2)}
+   await wait(1)}
+  for(let f=0;f<34;f++){
+   const k=(f+1)/34,e=k*k,a=k*PI,dx=fx*Math.sin(a),dy=-Math.cos(a),dz=fz*Math.sin(a),s=2.4+k,m=s*3.6;
+   core.scale.setScalar(s);
+   core.position.set(cx,top,cz);core.lookAt(cx+dx*10,top+dy*10,cz+dz*10);
+   p.y=top+.5-Math.min(1,k*1.6)*7;P.flyH=p.y;
+   if(k>.5)pose=raised;
+   g.scale.setScalar(Math.max(.001,1-e));
+   g.position.set(cx+dx*m*e,(top+dy*m)*e,cz+dz*m*e);
+   g.rotation.y+=.1+k*.5;u.p1.rotation.y+=.08;u.p2.rotation.y-=.1;
+   shake=Math.max(shake,8);
+   if(f%3==0)trail(cx+dx*m*(.3+k*.7),top+dy*m*(.3+k*.7),cz+dz*m*(.3+k*.7),f&1?RED:BLK,2.4);
+   await wait(1)}
+  drop(g);gAlive=false;
+  flash(RED);shake=Math.max(shake,16);FXK('ring',{r:16,life:24,col:RED});
+  const yt=p.y;
+  for(let f=0;f<30;f++){
+   const k=(f+1)/30,e=1-(1-k)*(1-k);
+   p.y=yt*(1-e);P.flyH=p.y;
+   core.position.set(p.x,p.y+6.5,p.z);core.lookAt(p.x,p.y+60,p.z);
+   core.scale.setScalar(3.4-2*e);
+   await wait(1)}
+  Kt.m=core;Kt.t=KT_WIN;handed=true;
+  say('Kiếm Lãnh Địa — giữ B 0,6 giây để Lãnh Địa Kiếm Trảm',3000)
+ }finally{
+  if(Sl.on){endSeal();gAlive=false;handed=true}
+  if(gAlive)drop(g);
+  if(!handed)drop(core);
+  if(fl){P.flyN--;P.flyH=.01}
+  P.cd[B_KEY]=OFF_CD}}
+
+async function sK(){
+ const sw=Kt.m;
+ if(!sw)return;
+ Kt.m=null;Kt.t=0;
+ P.cd[KT_KEY]=KT_CD;
+ const p=player.position,fe=lock(),[tx,tz]=target(),live=posOf(fe,tx,tz);
+ let fl=0;
+ say('Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm',2400);
+ hid=true;pose=raised;
+ try{
+  P.flyN++;fl=1;P.flyH=16;
+  flash(RED);FXK('floor',{tex:sealTex(),size:56,life:120});
+  for(let f=0;f<24;f++){
+   const k=(f+1)/24;
+   sw.scale.setScalar(1.1+k*3.9);sw.position.set(p.x,p.y+6.5,p.z);sw.lookAt(p.x,p.y+60,p.z);
+   shake=Math.max(shake,3+k*5);
+   if(f%6==0)FXK('ring',{r:10+k*14,life:16,col:f%12?BLK:RED});
+   await wait(1)}
+  const[ax,az]=live(),dx0=ax-p.x,dz0=az-p.z,d=hyp(dx0,dz0),
+   fx=d>1?dx0/d:Math.sin(yaw),fz=d>1?dz0/d:Math.cos(yaw),
+   H=p.y+6.5,reach=Math.max(60,hyp(d,H)+14),S=reach/7.2;
+  for(let f=0;f<16;f++){
+   const k=(f+1)/16;
+   sw.scale.setScalar(5+(S-5)*k);sw.position.set(p.x,p.y+6.5,p.z);sw.lookAt(p.x,p.y+60,p.z);
+   shake=Math.max(shake,8+k*6);
+   await wait(1)}
+  const th0=-.35,th1=Math.atan2(d,-H);
+  for(let f=0;f<12;f++){
+   const k=(f+1)/12,th=th0+(th1-th0)*k*k,sn=Math.sin(th),cs=Math.cos(th),ox=p.x,oy=p.y+6.5,oz=p.z;
+   sw.position.set(ox,oy,oz);sw.lookAt(ox+fx*sn*10,oy+cs*10,oz+fz*sn*10);
+   [.5,.75,1].forEach((j,i)=>trail(ox+fx*sn*reach*j,oy+cs*reach*j,oz+fz*sn*reach*j,i?RED:ORG,3.4));
+   shake=Math.max(shake,14);
+   await wait(1)}
+  const[ex,ez]=live();
+  FXK('boom',{x:ex,z:ez,r:46,col:RED});FXK('boom',{x:ex,z:ez,r:30,col:BLK});FXK('boom',{x:ex,z:ez,r:18,col:ORG});
+  window.vfx.pillar(ex,ez,28,170,RED,BLK);window.vfx.orb(ex,ez,70,RED,BLK);
+  flash(RED);shake=Math.max(shake,40);
+  slay(ex,ez,KT_RANGE);
+  P.flyH=.01;
+  for(let f=0;f<24;f++){
+   const k=(f+1)/24;
+   sw.scale.setScalar(S*(1-k)+.01);
+   await wait(1)}
+  await wait(20)
+ }finally{
+  drop(sw);
+  if(fl){P.flyN--;P.flyH=.01}}}
+
 async function exec(f){P.busy++;P.lk++;try{await f()}catch(e){console.error(e)}finally{reset();P.busy--;P.lk--}}
+
+const ktReady=()=>P.sty==5&&!!Kt.m&&!paused&&!(P.lk>0)&&!(P.busy>0)&&!(P.cut>0);
+function ktTry(){
+ if(!ktReady())return;
+ if(P.cd[KT_KEY]>0)return toast('Lãnh Địa Kiếm Trảm hồi chiêu '+Math.ceil(P.cd[KT_KEY])+' giây');
+ exec(sK)}
+function holdStop(id){
+ if(id!==undefined&&id!==holdId)return;
+ clearTimeout(holdT);holdT=0;holdId=null}
+function holdStart(id){
+ holdStop();
+ if(!(P.sty==5&&Kt.m))return;
+ holdId=id;
+ holdT=setTimeout(()=>{holdT=0;holdId=null;ktTry()},KT_HOLD)}
+addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat)holdStart('key')});
+addEventListener('keyup',e=>{if(e.code=='KeyB')holdStop('key')});
+document.addEventListener('pointerdown',e=>{const b=bt.B;if(b&&b.contains(e.target))holdStart(e.pointerId)},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>holdStop(e.pointerId),true));
 
 const baseRun=run;
 run=function(sp,k0){if(sp&&sp.sp=='cyB')return exec(sB);return baseRun(sp,k0)};
 const baseCast=cast;
 cast=function(k){
- if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on&&!paused&&!(P.lk>0)){endSeal();return}
+ if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on&&!paused&&!(P.lk>0)){exec(sOff);return}
  return baseCast(k)};
 const baseCost=costMul;
 costMul=function(){const c=baseCost();return Sl.on&&P.sty==5?{cd:0,st:c.st*STA_UP}:c};
@@ -164,9 +317,8 @@ dmgMul=function(){const m=baseDmg();return Sl.on&&P.sty==5?m/DMG_DIV:m};
 const baseHurt=hurt;
 hurt=function(d){
  if(!Sl.on)return baseHurt(d);
- baseHurt(d*DMG_UP);
- reflect(d*DMG_UP);
- prevHp=P.hp};
+ if(P.inv>0||P.lk>0)return;
+ reflect(d*DMG_UP)};
 window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 {const rd=ren.render.bind(ren);ren.render=function(s,c){
@@ -177,8 +329,8 @@ window.cyBossK=e=>Sl.on?1/DELAY_K:1;
   step(dt,T)}catch(e){console.error(e)}
  return rd(s,c)}}
 
-SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:60,sta:80};
+SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:OFF_CD*60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ (bán kính vô hạn) cho đến khi bấm B lần nữa.';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay lên trời, kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được tự phản lại quái. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.';
+NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm rồi chiêu mới hồi 100 giây. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, sau đó chiêu Phong Ấn hồi 100 giây.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Trong 15 giây sau khi tắt phong ấn, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết. Hồi chiêu 80 giây.';
 })();
