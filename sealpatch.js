@@ -1,1 +1,11 @@
-PATCHES['dungeon.js'].push(["B.busy-=bdt;B.cd-=bdt;B.healCd-=bdt;B.ultCd-=bdt;","B.busy-=bdt;B.cd-=bdt*(window.cyBossK?window.cyBossK(e):1);B.healCd-=bdt;B.ultCd-=bdt;"]);
+PATCHES['dungeon.js'].push(["B.busy-=bdt;B.cd-=bdt;B.healCd-=bdt;B.ultCd-=bdt;","B.busy-=bdt;B.cd-=bdt*(window.cyBossK?window.cyBossK(e):1);B.healCd-=bdt;B.ultCd-=bdt;"],
+["extreme:0,eq:0};","extreme:0,eq:0,dWave:0,dUlt:0,seal:0,kt:0};window.cyOwn=k=>!!DG[k];"],
+["const harm=d=>{if(B&&P.hp>0)hurt(d*B.dm)};","const harm=(d,s)=>{if(B&&P.hp>0){B.src=s||'';hurt(d*B.dm)}};"],
+["done=1;harm(26)","done=1;harm(26,'wave')"],
+["if(inR(x,z,45))harm(70);","if(inR(x,z,45))harm(70,'ult');"],
+["if(P.hp<=0&&!leaving){leaving=1;say('Bạn đã gục — trở về map cũ',2000);","if(P.hp<=0&&!leaving){leaving=1;const dk=B&&B.src=='wave'?'wave':B&&B.src=='ult'?'ult':'';if(dk=='wave')DG.dWave++;else if(dk=='ult')DG.dUlt++;if(dk)save();say(dk=='wave'?'Chết bởi Chung Yên Trảm Địa ('+DG.dWave+'/10) — trở về map cũ':dk=='ult'?'Chết bởi Chung Yên Hủy Diệt ('+DG.dUlt+'/1) — trở về map cũ':'Bạn đã gục — trở về map cũ',2600);"],
+["100000]],CN={power:'lõi sức mạnh',hon:'lõi kiếm hồn',bone:'xương quái'};","100000],['seal','Chung Yên Phong Ấn (nút B của Chung Yên Kiếm Pháp)','dWave',10,1],['kt','Lãnh Địa Kiếm Trảm (giữ B sau khi tắt Phong Ấn)','dUlt',1,1]],CN={power:'lõi sức mạnh',hon:'lõi kiếm hồn',bone:'xương quái',dWave:'lần chết bởi Chung Yên Trảm Địa',dUlt:'lần chết bởi Chung Yên Hủy Diệt'};"],
+["' — '+it[3]+' '+CN[it[2]]+(DG[it[0]]?","' — '+(it[4]?'cần '+it[3]+' '+CN[it[2]]+' (hiện '+DG[it[2]]+')':it[3]+' '+CN[it[2]])+(DG[it[0]]?"],
+["else if(DG[c]<p)toast('Không đủ '+CN[c]+' (cần '+p+')');else{DG[c]-=p;DG[k]=1;","else if(DG[c]<p)toast('Chưa đủ '+CN[c]+' (cần '+p+', hiện '+DG[c]+')');else{if(!it[4])DG[c]-=p;DG[k]=1;"],
+["'Xương quái ngoài hành tinh: '+DG.bone],()=>{})}","'Xương quái ngoài hành tinh: '+DG.bone,'Chết bởi Trảm Địa: '+DG.dWave+'/10','Chết bởi Hủy Diệt: '+DG.dUlt+'/1'],()=>{})}"],
+["Bị cấm hoàn toàn ở Thái Cực Kiếm Pháp và Định Hải Kiếm Pháp.`;","Bị cấm hoàn toàn ở Thái Cực Kiếm Pháp và Định Hải Kiếm Pháp.<br>5) Chung Yên Phong Ấn (nút B của Chung Yên Kiếm Pháp): cần chết 10 lần bởi Chung Yên Trảm Địa của boss Dạng 2, không mất số lần chết.<br>6) Lãnh Địa Kiếm Trảm (giữ B sau khi tắt Phong Ấn): cần chết 1 lần bởi Chung Yên Hủy Diệt của boss Dạng 2, không mất số lần chết.`;"]);
