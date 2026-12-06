@@ -81,7 +81,7 @@ function slay(x,z,r){
  enemies.forEach(e=>{
   if(e.hp<=0||hyp(e.m.position.x-x,e.m.position.z-z)>r)return;
   e.hit=10;
-  if(e.infOn||e.inf){if(!e.infOn)dummyInf(e,true);killInf(e)}else e.hp=0;
+  if(e.infOn||e.inf){if(!e.infOn)dummyInf(e,true);e.infDead=1;e.infDmg=Infinity}else{e.imm=0;e.hp=-1}
   FXK('slash',{x:e.m.position.x,z:e.m.position.z,r:8,col:RED})})}
 function ktDrop(){
  if(!Kt.m)return;
@@ -306,7 +306,7 @@ function holdRelease(id){
  if(id!==undefined&&id!==holdId)return;
  const pend=!!holdT;
  holdStop();
- if(pend&&P.sty==5&&Kt.m&&!Sl.on&&!paused)cast('b',true)}
+ if(pend&&P.sty==5&&Kt.m&&!Sl.on&&!paused&&!(P.lk>0)&&!(P.busy>0)){ktDrop();cast('b',true)}}
 addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat)holdStart('key')});
 addEventListener('keyup',e=>{if(e.code=='KeyB')holdRelease('key')});
 document.addEventListener('pointerdown',e=>{const b=bt.B;if(b&&b.contains(e.target))holdStart(e.pointerId)},true);
