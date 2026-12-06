@@ -49,6 +49,7 @@ const mkMark=()=>{
  const m=new THREE.Mesh(G('CYMK',()=>new THREE.RingGeometry(.7,1,24)),mat(RED,.9));
  m.rotation.x=-PI/2;m.position.y=3.2;m.scale.setScalar(1.1);return m};
 const dropMark=e=>{if(e.cyMk){e.m.remove(e.cyMk);e.cyMk.material.dispose();e.cyMk=null}};
+const baseMax=e=>isFinite(e.max)&&e.max>0?e.max:e.hp;
 
 function beginSeal(g,core){
  Sl.on=true;Sl.id++;Sl.g=g;Sl.core=core;
@@ -67,7 +68,7 @@ function step(dt,T){
   if(e.hp<=0)return;
   if(!e.cyIn){
    e.cyIn=1;
-   if(e.cyId!==Sl.id){e.cyId=Sl.id;e.cyMax=isFinite(e.max)&&e.max>0?e.max:e.hp;e.hp-=e.cyMax*HP_LOSS;e.hit=8}
+   if(e.cyId!==Sl.id){e.cyId=Sl.id;e.cyMax=baseMax(e);e.hp-=e.cyMax*HP_LOSS;e.hit=8}
    if(!e.cyMk){e.cyMk=mkMark();e.m.add(e.cyMk)}}
   if(e.cyMk)e.cyMk.rotation.z+=dt*3;
   if(!e.dummy&&e.cd>0)e.cd-=dt*(1/DELAY_K-1)});
@@ -146,13 +147,14 @@ const baseDmg=dmgMul;
 dmgMul=function(){const m=baseDmg();return Sl.on&&P.sty==5?m/DMG_DIV:m};
 const baseHurt=hurt;
 hurt=function(d){
- if(!Sl.on||P.inv>0||P.lk>0)return baseHurt(d);
- const foes=enemies.filter(e=>e.hp>0&&e.cyIn);
+ if(!Sl.on)return baseHurt(d);
+ const foes=enemies.filter(e=>e.hp>0);
  if(!foes.length)return baseHurt(d);
  const q=player.position,dd=d*DMG_UP;
  let a=foes[0],bd=1e9;
  foes.forEach(e=>{const t=hyp(e.m.position.x-q.x,e.m.position.z-q.z);if(t<bd){bd=t;a=e}});
  baseHurt(dd);
+ if(a.cyMax===undefined)a.cyMax=baseMax(a);
  a.hp-=a.cyMax*SELF_COST;
  const back=dd*dmgMul();
  foes.forEach(e=>{e.hp-=back;e.hit=8});
