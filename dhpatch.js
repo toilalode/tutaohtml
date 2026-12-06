@@ -87,7 +87,7 @@ PATCHES['dinghai.js']=[
 ],
 [
 "function buildBack(){\n",
-"let rtTx=null;\nconst ringTrungTex=()=>rtTx||(rtTx=tex((g,r)=>{g.strokeStyle='#ffd646';g.lineWidth=8;g.beginPath();g.arc(0,0,r*.96,0,7);g.stroke();g.fillStyle='#ffd646';g.font='bold 34px sans-serif';g.textAlign='center';for(let i=0;i<8;i++){g.save();g.rotate(i*.785);g.fillText('中',0,-r*.72);g.restore()}},512));\nfunction buildBack(){\n"
+"let rtTx=null;\nconst ringTrungTex=()=>rtTx||(rtTx=tex((g,r)=>{for(let i=0;i<9;i++){g.strokeStyle=i%3==0?'#fff6c8':'#ffd646';g.globalAlpha=Math.max(.3,.95-i*.07);g.lineWidth=i%3==0?7:4;g.beginPath();g.arc(0,0,r*(.16+i*.09),0,7);g.stroke()}g.globalAlpha=1},512));\nfunction buildBack(){\n"
 ],
 [
 "bag=plane(baguaOrange(),70,.85)",
@@ -124,13 +124,5 @@ PATCHES['dinghai.js']=[
 [
 "phi kiếm nhỏ trước, rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.",
 "phi kiếm nhỏ trước, rồi kiếm to (Thần Trảm: Kim Cô Bổng khổng lồ) phi xuống làm vỡ màn hình vàng. Thần Trảm xuyên thủng bầu trời gây sát thương bằng tổng mọi tia sét của Đại Thánh."
-],
-[
-"Thần Châm",
-"Thần Trảm"
-],
-[
-"const baseLook=swordLook;",
-"SK[ST].g.n='Định Hải Thần Trảm';\nGUIDE['Kiếm']=GUIDE['Kiếm'].split('Thần Châm').join('Thần Trảm');\nconst baseToast=toast;\ntoast=function(t){return baseToast(typeof t=='string'?t.split('Thần Châm').join('Thần Trảm'):t)};\nconst baseLook=swordLook;"
 ]
 ];
