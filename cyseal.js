@@ -5,6 +5,7 @@ const VIS=60,HP_LOSS=.4,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3
 const OFF_CD=0,KT_CD=0,KT_WIN=500,KT_HOLD=600,KT_RANGE=90,B_KEY='5b',KT_KEY='5kt';
 const Sl={on:false,id:0,g:null,core:null},Kt={m:null,t:0};
 let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null,prevHp=P.hp,holdT=0,holdId=null;
+const own=k=>!window.cyOwn||window.cyOwn(k);
 const drop=g=>{scene.remove(g);freeObj(g)};
 const raised=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
 const reset=()=>{pose=null;if(hid){hid=false;try{PA.sb.visible=true;PA.sg.visible=true}catch(e){}}};
@@ -229,7 +230,7 @@ async function sOff(){
    core.scale.setScalar(3.4-2*e);
    await wait(1)}
   Kt.m=core;Kt.t=KT_WIN;handed=true;
-  say('Kiếm Lãnh Địa — giữ B 0,6 giây để Lãnh Địa Kiếm Trảm',3000)
+  say(own('kt')?'Kiếm Lãnh Địa — giữ B 0,6 giây để Lãnh Địa Kiếm Trảm':'Kiếm Lãnh Địa — chưa mở khoá Lãnh Địa Kiếm Trảm',3000)
  }finally{
   if(Sl.on){endSeal();gAlive=false;handed=true}
   if(gAlive)drop(g);
@@ -290,6 +291,7 @@ async function exec(f){P.busy++;P.lk++;try{await f()}catch(e){console.error(e)}f
 const ktReady=()=>P.sty==5&&!!Kt.m&&!paused&&!(P.lk>0)&&!(P.busy>0)&&!(P.cut>0);
 function ktTry(){
  if(!ktReady())return;
+ if(!own('kt'))return toast('Chưa mở khoá Lãnh Địa Kiếm Trảm — cần chết 1 lần bởi Chung Yên Hủy Diệt, rồi mở ở Thương Nhân Chung Yên');
  if(P.cd[KT_KEY]>0)return toast('Lãnh Địa Kiếm Trảm hồi chiêu '+Math.ceil(P.cd[KT_KEY])+' giây');
  exec(sK)}
 function holdStop(id){
@@ -322,6 +324,7 @@ const baseCast=cast;
 cast=function(k){
  if(sealLocked()&&'zxcv'.includes(String(k).toLowerCase()))return toast(LOCK_MSG);
  if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on&&!paused&&!(P.lk>0)){exec(sOff);return}
+ if(P.sty==5&&String(k).toLowerCase()=='b'&&!Sl.on&&!own('seal'))return toast('Chưa mở khoá Chung Yên Phong Ấn — cần chết 10 lần bởi Chung Yên Trảm Địa, rồi mở ở Thương Nhân Chung Yên');
  return baseCast(k)};
 const baseBuff=buff;
 buff=function(k){if(sealLocked())return toast(LOCK_MSG);return baseBuff(k)};
@@ -346,6 +349,6 @@ window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:OFF_CD*60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, chiêu không có hồi chiêu. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm.';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm. Chiêu Phong Ấn không có hồi chiêu.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Sau khi tắt phong ấn, Kiếm Lãnh Địa tồn tại <b>500 giây</b> rồi mới bị huỷ. Trong thời gian đó, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết, <b>kể cả quái vô hạn máu</b>. Không có hồi chiêu.';
+NOTE[5].b='Chiêu B (bật/tắt): cần mở khoá ở Thương Nhân Chung Yên (chết 10 lần bởi Chung Yên Trảm Địa). Hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, chiêu không có hồi chiêu. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm (cần mở khoá riêng).';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 10 lần bởi Chung Yên Trảm Địa của boss Dạng 2 (không mất số lần chết). Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm. Chiêu Phong Ấn không có hồi chiêu.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 1 lần bởi Chung Yên Hủy Diệt của boss Dạng 2 (không mất số lần chết). Sau khi tắt phong ấn, Kiếm Lãnh Địa tồn tại <b>500 giây</b> rồi mới bị huỷ. Trong thời gian đó, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết, <b>kể cả quái vô hạn máu</b>. Không có hồi chiêu.';
 })();
