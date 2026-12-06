@@ -17,7 +17,7 @@ NOTE[ST].c='Vòng cam rất lớn dưới chân, 4 kiếm cam nhỏ ở 4 phía 
 NOTE[ST].v='Bật/tắt Hình Thái Đại Thánh: sát thương ×3.5, Thái Cực khổng lồ giữa lốc xoáy âm dương sau lưng, mũ và áo choàng Đại Thánh vàng.';
 NOTE[ST].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá T, Y, U và M2 Trấn Áp.';
 NOTE[ST].t='Chỉ dùng khi bật Thần Châm. Triệu hồi vạn con khỉ chạy đánh hộ y như Vạn Quái Cận Kiến của Phượng Tước: quái trúng đòn bị choáng 3 giây, khỉ vô hạn máu, bấm T lần nữa thì khỉ phát nổ. Sát thương bằng một nửa Vạn Quái Cận Kiến Phượng Tước.';
-NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene 2D kiểu anime: chém đỏ rồi phi lên giữa lốc xoáy âm dương và Thái Cực (Thần Châm bỏ lốc xoáy/vòng/bát quái), kiếm bay xuyên mây tối, chính diện Thái Cực giữa các vòng cùng một thanh kiếm to bên cạnh (Thần Châm: kiếm hồn khổng lồ), phi kiếm nhỏ rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.';
+NOTE[ST].f='Cần Đại Thánh hoặc Thần Châm đang bật. Cutscene 2D kiểu anime: chém đỏ rồi phi lên giữa lốc xoáy âm dương và Thái Cực (Thần Châm bỏ lốc xoáy/vòng/bát quái), kiếm bay xuyên mây tối. Sau khi kiếm xuyên thủng thì bỏ cảnh 2D, camera quay chính diện người chơi: phi kiếm nhỏ trước, rồi kiếm to bay lên, giáng xuống làm vỡ màn hình vàng.';
 GUIDE['Mẹo']+='<h3>Định Hải Thần Châm</h3>Bật bằng <b>R</b>: <b>T</b> Vạn Hầu Xuất Kích (vạn khỉ đánh hộ y như Vạn Quái Cận Kiến Phượng Tước, choáng 3 giây, sát thương bằng một nửa, bấm T lần nữa để khỉ phát nổ), <b>Y</b> Ngộ Không Phản Kích (bật/tắt, hấp thụ toàn bộ sát thương quái), <b>U</b> Phản Hồi (trả lại sát thương đã hấp thụ ×1e25), <b>M2</b> Trấn Áp (bật/tắt, quái đứng yên, mỗi tia 1e50 sát thương).';
 let spinOn=false,spinA=0,flipOn=false,flipA=0,flipY=0,pose=null,camFn=null,hidSw=false,vortexOff=false,fly=0,figS=4.6,army=null,apK=-1,lastT=0,bgSaved=null,fmK=1;
 const junk=[],hid=[],keep=o=>{scene.add(o);junk.push(o);return o};
@@ -600,34 +600,39 @@ async function than(){
   if(f%(form==2?2:4)==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,10)}
   if(f%12==0)flash(ORL)});
  scene.remove(cover.m);cover=null;
- isolate([player,form==2?null:fig,back?back.g:null,sw.g],BG);
- if(back)back.g.visible=true;
+ /* Sau khi kiếm xuyên thủng: bỏ cảnh 2D, quay 3D chính diện người chơi, phi kiếm nhỏ trước rồi kiếm to */
+ ovOff();
+ unhide();tint(BG);
  vortexOff=true;
- camCut(h0,6.8,2.4,2);
+ clouds.items.forEach(it=>{it.m.material.depthTest=true;it.m.renderOrder=0});
+ if(back)back.g.visible=true;
+ const[ax,az]=target(),fa=h0+.45;
+ camCut(fa,form==2?13:10,3,2.2);
  flash(HOT);
  FXK('aura',{life:80,col:form==2?0xff3cc8:RED});
- ovOn('D');
- await go(90,(f,n,k)=>{
-  if(f%20==0)flash(ORG);
-  shake=Math.max(shake,5);spinA=h0});
- unhide();tint(BG);
- ovOn('D2');
- clouds.items.forEach(it=>{it.m.material.depthTest=true;it.m.renderOrder=0});
- if(back)back.g.visible=false;
- camCut(h0+1,form==2?44:34,12,8);
- const[ax,az]=target();
+ const th=mkSword(1,[ORG,HOT]),thS=form==2?2.8:1.6;keep(th.g);
+ const hx=p.x+Math.sin(h0)*1.3,hy=p.y+2.4,hz=p.z+Math.cos(h0)*1.3;
+ th.g.scale.setScalar(.01);
+ /* kiếm nhỏ hiện ra trước mặt người chơi */
+ await go(30,(f,n,k)=>{
+  if(f%10==0)flash(ORG);
+  th.g.scale.setScalar(thS*(.1+.9*Math.min(1,k*1.6)));
+  th.g.position.set(hx,hy+Math.sin(f*.3)*.12,hz);aim(th.g,ax,hy,az);
+  if(f%6==0)gring(p.x,p.z,12,ORL,14,p.y+.3);
+  shake=Math.max(shake,4);spinA=h0});
  cap('Định Hải Thần Trảm',1400);
- const th=mkSword(form==2?2.8:1.6,[ORG,HOT]);keep(th.g);
- const sx=p.x,sy=p.y+1.8,sz=p.z;
+ /* phi kiếm nhỏ */
  await go(20,(f,n,k)=>{
-  const x=sx+(ax-sx)*k,z=sz+(az-sz)*k,y=sy+(1-sy)*k*k;
+  const x=hx+(ax-hx)*k,z=hz+(az-hz)*k,y=hy+(1-hy)*k*k;
   th.g.position.set(x,y,z);aim(th.g,ax,1,az);spinA=h0;
-  for(let i=0;i<4;i++)trail(x-(ax-sx)/20*i*.6,y,z-(az-sz)/20*i*.6,i&1?ORL:HOT,2);
+  for(let i=0;i<4;i++)trail(x-(ax-hx)/20*i*.6,y,z-(az-hz)/20*i*.6,i&1?ORL:HOT,2);
   if(f%4==0)gring(x,z,14,ORG,14,y);
   shake=Math.max(shake,6)});
  th.g.visible=false;
  impact(ax,az,1.6,ORG,F.thr,false);
  await go(20,()=>{});
+ /* kiếm to phi sau, vụ nổ phá vỡ như cũ */
+ if(back)back.g.visible=false;
  const[dx,dz]=target();
  anc.x=dx;anc.y=0;anc.z=dz;camCut(h0+.8,48,22,22,anc);
  sw.g.visible=true;
