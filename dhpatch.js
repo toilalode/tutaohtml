@@ -87,11 +87,15 @@ PATCHES['dinghai.js']=[
 ],
 [
 "function buildBack(){\n",
-"let rtTx=null;\nconst ringTrungTex=()=>rtTx||(rtTx=tex((g,r)=>{for(let i=0;i<9;i++){g.strokeStyle=i%3==0?'#fff6c8':'#ffd646';g.globalAlpha=Math.max(.3,.95-i*.07);g.lineWidth=i%3==0?7:4;g.beginPath();g.arc(0,0,r*(.16+i*.09),0,7);g.stroke()}g.globalAlpha=1},512));\nfunction buildBack(){\n"
+"let rtTx=null;\nconst ringTrungTex=()=>rtTx||(rtTx=tex((g,r)=>{g.globalCompositeOperation='lighter';const pal=[['#ffe14a','#ff9a1f','#ff3b1f'],['#7dff6a','#2fd06a','#0b8a4a'],['#ffffff','#ffe9a0','#ffc040']];[[-5,0,'#ff3030'],[5,0,'#30ff60'],[0,5,'#3080ff']].forEach(([ox,oy,tint],pi)=>{g.save();g.translate(ox,oy);for(let i=0;i<46;i++){const rr=14+i*5.2,a0=(i*2.399+pi*1.7)%6.283,len=1.2+((i*7+pi*3)%10)*.32,w=2+((i*5+pi)%9)*(.55+i*.014);g.strokeStyle=i%7==0?tint:pal[(i+pi)%3][i%3];g.globalAlpha=Math.max(.15,.55-i*.006);g.lineWidth=w;g.beginPath();g.arc(0,0,rr,a0,a0+len);g.stroke()}g.restore()});g.globalAlpha=1;const rg=g.createRadialGradient(0,0,0,0,0,150);rg.addColorStop(0,'rgba(255,255,230,.95)');rg.addColorStop(.35,'rgba(255,214,70,.55)');rg.addColorStop(1,'rgba(255,120,20,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,256,0,7);g.fill();g.globalCompositeOperation='destination-in';const mk=g.createRadialGradient(0,0,0,0,0,256);mk.addColorStop(0,'rgba(0,0,0,1)');mk.addColorStop(.6,'rgba(0,0,0,1)');mk.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mk;g.fillRect(-256,-256,512,512);g.globalCompositeOperation='source-over'},512));\nfunction buildBack(){\n"
 ],
 [
 "bag=plane(baguaOrange(),70,.85)",
 "bag=plane(ringTrungTex(),70,.85)"
+],
+[
+"vor=plane(vortexTex(),48,.8)",
+"vor=plane(ringTrungTex(),48,.9)"
 ],
 [
 "mat(i&1?ORL:ORG,.9)",
@@ -115,7 +119,7 @@ PATCHES['dinghai.js']=[
 ],
 [
 " if(back)back.g.visible=true;\n const[ax,az]=target(),fa=h0+.45;\n camCut(fa,form==2?13:10,3,2.2);\n",
-" clouds.g.visible=false;\n if(back){back.d=14;back.g.scale.setScalar(1);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target(),fd=hyp(ax-p.x,az-p.z);\n camCut(h0+.4,Math.max(form==2?13:9,fd+10),2.6,2.2);\n"
+" clouds.g.visible=false;\n if(back){back.d=14;back.g.scale.setScalar(1);back.g.visible=true}\n if(form==2)figS=5.4;\n const[ax,az]=target(),fd=hyp(ax-p.x,az-p.z);\n camCut(h0,Math.max(form==2?13:9,fd+10),2.6,2.2);\n"
 ],
 [
 " if(back)back.g.visible=false;\n const[dx,dz]=target();",
