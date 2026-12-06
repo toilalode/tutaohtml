@@ -44,30 +44,7 @@ Lệnh phải chạy ngay trong thư mục gốc của repo (nơi có `index.htm
 - Đang thi triển chiêu thì không lướt, nhảy hay dùng chiêu khác được, quái cũng không đánh trúng bạn.
 - Tự hồi máu 2 HP/giây sau 3 giây không bị đánh. Game tự lưu mỗi 2 giây.
 - Nút `?` mở hướng dẫn chi tiết trong game.
-
-## Kiếm và kiếm pháp
-
-**Kiếm:** Titan Sword (×1), Taichi Sword (×1,25; ×3 thêm khi dùng Thái Cực), Thiên Mệnh Kiếm (×1,7; thêm ×1,5 sát thương, vùng đánh ×1,5, hồi chiêu và thể lực ×0,4 khi dùng Cửu Ngũ hoặc Thiên Mệnh), Kiếm Phượng Tước.
-
-**Kiếm pháp:** Cửu Ngũ Chí Tôn, Thiên Mệnh, Tứ Tượng, Thái Cực, Định Hải, Chung Yên, Phượng Tước, Nhất Vương Tài Quyết Lục.
-
-
-## Phó bản Phượng Tước Kiếm
-
-Vào bằng nút Map → Phó bản Phượng Tước Kiếm, nói chuyện với NPC bằng phím `I`.
-
-- **Map 1:** làm nhiệm vụ nhận Kiếm Phượng Tước.
-- **Map 2:** đánh Nguyên Phượng, đổi ngọc lấy skin Vàng Trắng (nút 3 để đổi skin).
-- **Map 3:** khiêu chiến Định Vương → Thí Vương → Tĩnh Vương → Viêm Đế → Hỗn Độn → Xi Vưu, mỗi boss mở chiêu, ngọc và Thiên Tướng.
-
-**Kiếm Hồn Nhất Vương (R)** và **Thiên Tướng (T)** không dùng chung được: bật cái này thì cấm cái kia.
-
-**Nhất Vương Trấn Áp (M2)** cần bật Kiếm Hồn trước; một đòn diệt tất cả, bóng, tia và quái đều đen, thỉnh thoảng có tia, mắt và vòng đỏ. Nút chỉ ghi "Trấn Áp".
-
-**Hitbox:** skin Đỏ ×250, skin Vàng Trắng ×1.000, bật Kiếm Hồn Nhất Vương nhân thêm ×750.
-
-**Màu chiêu theo skin** (`ptpalette.js`): skin Đỏ chủ yếu đỏ, thỉnh thoảng vàng; skin Vàng Trắng chủ yếu vàng, thỉnh thoảng trắng; hai chiêu Nhất Vương Tài Quyết Lục chủ yếu đen, thỉnh thoảng đỏ.
-
+  
 ## Map Test
 
 Game khởi động vào map Test. Có 1 quái bù nhìn với ô sửa máu hiện tại/tối đa (nút Đặt, Đầy), thanh máu trên đầu quái, sát thương vừa gây hiện giữa màn hình trong 3,5 giây. Nút **Tấn công** cạnh nút Đầy bật cho quái đứng yên tại chỗ và đánh bạn.
