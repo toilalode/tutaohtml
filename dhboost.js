@@ -33,3 +33,26 @@ cast=function(k){
  else step=0};
 GUIDE['Mẹo']+='<h3>Định Hải Kiếm Pháp — Liên Hoàn Tuyệt Sát</h3>Dùng liên tiếp <b>Z → X → C</b>, mỗi chiêu bấm trong vòng 1,5 giây sau khi chiêu trước kết thúc: đến lúc vụ nổ của <b>C</b> (Đệ Tam Thức), toàn bộ quái bị giết không điều kiện.';
 })();
+(function(){
+/* Định Hải Trấn Áp: bỏ hình Kiếm Hồn Chung Yên phía sau; mỗi tia sát thương vô hạn, không delay (mỗi khung hình) */
+const ST=4,ORG=0xff8c1a;
+const on=()=>P.sty==ST&&P.form==2&&P.ap>0&&!paused;
+function zap(e){
+ e.hit=8;
+ if(e.inf&&!e.infOn)dummyInf(e,true);
+ if(e.infOn){e.infDead=1;e.infDmg=Infinity}
+ else e.hp-=Infinity}
+const rd=ren.render.bind(ren);
+ren.render=function(s,c){
+ try{
+  if(P.sty==ST&&S.gap&&S.gap.parent)S.gap.parent.remove(S.gap);
+  if(on()){
+   let n=0;
+   enemies.forEach(e=>{
+    if(!(e.hp>0))return;
+    if(n++<6)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:ORG});
+    zap(e)})}
+ }catch(err){console.error(err)}
+ return rd(s,c)};
+if(typeof GUIDE!=='undefined'&&GUIDE['Mẹo'])GUIDE['Mẹo']+='<h3>Định Hải Trấn Áp (cập nhật)</h3>Không còn hình Kiếm Hồn Chung Yên phía sau. Mỗi tia gây <b>sát thương vô hạn</b> và <b>không có độ trễ</b> (đánh trúng mọi quái liên tục từng khung hình, kể cả quái vô hạn máu).';
+})();
