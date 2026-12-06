@@ -230,7 +230,7 @@ async function sOff(){
    core.scale.setScalar(3.4-2*e);
    await wait(1)}
   Kt.m=core;Kt.t=KT_WIN;handed=true;
-  say(own('kt')?'Kiếm Lãnh Địa — giữ B 0,6 giây để Lãnh Địa Kiếm Trảm':'Kiếm Lãnh Địa — chưa mở khoá Lãnh Địa Kiếm Trảm',3000)
+  say(own('kt')?'Kiếm Lãnh Địa — giữ B 0,6 giây để Lãnh Địa Kiếm Trảm (bấm nhanh B = Phong Ấn mới)':'Kiếm Lãnh Địa — chưa mở khoá Lãnh Địa Kiếm Trảm',3000)
  }finally{
   if(Sl.on){endSeal();gAlive=false;handed=true}
   if(gAlive)drop(g);
@@ -302,10 +302,15 @@ function holdStart(id){
  if(!(P.sty==5&&Kt.m))return;
  holdId=id;
  holdT=setTimeout(()=>{holdT=0;holdId=null;ktTry()},KT_HOLD)}
+function holdRelease(id){
+ if(id!==undefined&&id!==holdId)return;
+ const pend=!!holdT;
+ holdStop();
+ if(pend&&P.sty==5&&Kt.m&&!Sl.on&&!paused)cast('b',true)}
 addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat)holdStart('key')});
-addEventListener('keyup',e=>{if(e.code=='KeyB')holdStop('key')});
+addEventListener('keyup',e=>{if(e.code=='KeyB')holdRelease('key')});
 document.addEventListener('pointerdown',e=>{const b=bt.B;if(b&&b.contains(e.target))holdStart(e.pointerId)},true);
-['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>holdStop(e.pointerId),true));
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>holdRelease(e.pointerId),true));
 
 const LOCKED='RTYUZXCVKL',LOCK_MSG='Phong Ấn đang bật: cấm R T Y U Z X C V K L';
 const lockedBtn=t=>{
@@ -321,10 +326,12 @@ document.addEventListener('pointerdown',e=>{if(sealLocked()&&lockedBtn(e.target)
 const baseRun=run;
 run=function(sp,k0){if(sp&&sp.sp=='cyB')return exec(sB);return baseRun(sp,k0)};
 const baseCast=cast;
-cast=function(k){
+cast=function(k,force){
+ const kb=P.sty==5&&String(k).toLowerCase()=='b';
  if(sealLocked()&&'zxcv'.includes(String(k).toLowerCase()))return toast(LOCK_MSG);
- if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on&&!paused&&!(P.lk>0)){exec(sOff);return}
- if(P.sty==5&&String(k).toLowerCase()=='b'&&!Sl.on&&!own('seal'))return toast('Chưa mở khoá Chung Yên Phong Ấn — cần chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm, rồi mở ở Thương Nhân Chung Yên');
+ if(kb&&Sl.on&&!paused&&!(P.lk>0)){exec(sOff);return}
+ if(kb&&!Sl.on&&!own('seal'))return toast('Chưa mở khoá Chung Yên Phong Ấn — cần chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm, rồi mở ở Thương Nhân Chung Yên');
+ if(kb&&!force&&!Sl.on&&Kt.m&&own('kt'))return;
  return baseCast(k)};
 const baseBuff=buff;
 buff=function(k){if(sealLocked())return toast(LOCK_MSG);return baseBuff(k)};
@@ -349,6 +356,6 @@ window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:OFF_CD*60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B (bật/tắt): cần mở khoá ở Thương Nhân Chung Yên (chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm của boss). Hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, chiêu không có hồi chiêu. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm (cần mở khoá riêng).';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm của boss (cộng chung, không mất số lần chết). Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm. Chiêu Phong Ấn không có hồi chiêu.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 1 lần bởi Chung Yên Trảm Địa của boss Dạng 2 (không mất số lần chết). Sau khi tắt phong ấn, Kiếm Lãnh Địa tồn tại <b>500 giây</b> rồi mới bị huỷ. Trong thời gian đó, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết, <b>kể cả quái vô hạn máu</b>. Không có hồi chiêu.';
+NOTE[5].b='Chiêu B (bật/tắt): cần mở khoá ở Thương Nhân Chung Yên (chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm của boss). Hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, người chơi bay theo kiếm lên trời, kiếm phi xuống quái và phong ấn toàn bản đồ. Bấm B lần nữa: người chơi rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm, chiêu không có hồi chiêu. Ngay sau đó giữ B 0,6 giây để dùng Lãnh Địa Kiếm Trảm (cần mở khoá riêng); bấm nhanh B (nhả trước 0,6 giây) thì mở Phong Ấn mới.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm của boss (cộng chung, không mất số lần chết). Bốn hình bóng Chung Yên dung hợp thành kiếm, người chơi bay theo kiếm lên trời rồi kiếm phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> cấm dùng R T Y U Z X C V K L, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được phản lại quái và <b>không bị mất máu</b>. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.<br><b>Tắt phong ấn:</b> bấm B, người chơi bay tới rút kiếm phong ấn, toàn bộ Lãnh Địa hợp nhất thành 1 thanh kiếm. Chiêu Phong Ấn không có hồi chiêu.<h3>Chung Yên Kiếm Pháp — Lãnh Địa Kiếm Trảm</h3>Mở khoá ở Thương Nhân Chung Yên: cần chết 1 lần bởi Chung Yên Trảm Địa của boss Dạng 2 (không mất số lần chết). Sau khi tắt phong ấn, Kiếm Lãnh Địa tồn tại <b>500 giây</b> rồi mới bị huỷ. Trong thời gian đó, <b>giữ B 0,6 giây</b> để dùng sức mạnh Kiếm Lãnh Địa chém một nhát tạo vụ nổ cực mạnh, quái trong tầm chắc chắn chết, <b>kể cả quái vô hạn máu</b>. Bấm nhanh B (nhả trước 0,6 giây) thì mở Phong Ấn mới. Không có hồi chiêu.';
 })();
