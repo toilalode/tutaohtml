@@ -1,8 +1,8 @@
 'use strict';
 (function(){
 const RED=0xff2a2a,DEEP=0xc01010,BLK=0x0a0a0c,ORG=0xff6a1a,hyp=Math.hypot,PI=Math.PI;
-const RADIUS=48,DURATION=30,HP_KEEP=.6,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3,CD_KEYS=['5z','5x','5c','5v'];
-const Sl={on:false,t:0,x:0,z:0,id:0,g:null,core:null};
+const VIS=60,HP_LOSS=.4,DMG_UP=1.4,DELAY_K=.95,SELF_COST=.005,STA_UP=3,DMG_DIV=3,CD_KEYS=['5z','5x','5c','5v'];
+const Sl={on:false,id:0,g:null,core:null};
 let hid=false,pose=null,lastT=performance.now()/1000,sealTx=null;
 const drop=g=>{scene.remove(g);freeObj(g)};
 const raised=()=>{PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
@@ -31,27 +31,27 @@ const sealTex=()=>sealTx||(sealTx=tex((g,r)=>{
  g.font='bold 120px sans-serif';g.fillText('封',0,0)},512));
 const piv=m=>{const q=new THREE.Group();q.add(m);return q};
 function buildZone(x,z){
- const g=new THREE.Group(),pl=plane(sealTex(),RADIUS*2,.85),
-  a1=new THREE.Mesh(G('CYSR1',()=>new THREE.TorusGeometry(RADIUS,.5,6,48,4.2)),mat(RED,.85)),
-  a2=new THREE.Mesh(G('CYSR2',()=>new THREE.TorusGeometry(RADIUS*.62,.4,6,40,3.4)),mat(BLK,.85)),
+ const g=new THREE.Group(),pl=plane(sealTex(),VIS*2,.85),
+  a1=new THREE.Mesh(G('CYSR1',()=>new THREE.TorusGeometry(VIS,.5,6,48,4.2)),mat(RED,.85)),
+  a2=new THREE.Mesh(G('CYSR2',()=>new THREE.TorusGeometry(VIS*.62,.4,6,40,3.4)),mat(BLK,.85)),
   wall=new THREE.Mesh(G('CYSW',()=>new THREE.CylinderGeometry(1,1,1,48,1,true)),mat(RED,.13));
  pl.rotation.x=-PI/2;pl.position.y=.12;
  a1.rotation.x=a2.rotation.x=PI/2;a1.position.y=a2.position.y=.2;
- wall.scale.set(RADIUS,32,RADIUS);wall.position.y=16;
+ wall.scale.set(VIS,32,VIS);wall.position.y=16;
  const p1=piv(a1),p2=piv(a2);
  g.add(pl,p1,p2,wall);
  const n=window.LOW?6:10;
  for(let i=0;i<n;i++){
   const a=i/n*PI*2,b=new THREE.Mesh(G('CYSP',()=>new THREE.BoxGeometry(1.2,30,1.2)),mat(i&1?DEEP:RED,.6));
-  b.position.set(Math.cos(a)*RADIUS,15,Math.sin(a)*RADIUS);g.add(b)}
+  b.position.set(Math.cos(a)*VIS,15,Math.sin(a)*VIS);g.add(b)}
  g.position.set(x,0,z);g.userData={pl,p1,p2,wall};g.scale.setScalar(.05);scene.add(g);return g}
 const mkMark=()=>{
  const m=new THREE.Mesh(G('CYMK',()=>new THREE.RingGeometry(.7,1,24)),mat(RED,.9));
  m.rotation.x=-PI/2;m.position.y=3.2;m.scale.setScalar(1.1);return m};
 const dropMark=e=>{if(e.cyMk){e.m.remove(e.cyMk);e.cyMk.material.dispose();e.cyMk=null}};
 
-function beginSeal(x,z,g,core){
- Sl.on=true;Sl.t=DURATION;Sl.x=x;Sl.z=z;Sl.id++;Sl.g=g;Sl.core=core;
+function beginSeal(g,core){
+ Sl.on=true;Sl.id++;Sl.g=g;Sl.core=core;
  CD_KEYS.forEach(k=>{P.cd[k]=0})}
 function endSeal(){
  if(!Sl.on)return;
@@ -59,22 +59,18 @@ function endSeal(){
  enemies.forEach(e=>{e.cyIn=0;dropMark(e)});
  if(Sl.g){drop(Sl.g);Sl.g=null}
  if(Sl.core){drop(Sl.core);Sl.core=null}
- say('Chung Yên Phong Ấn tan biến',1200)}
+ say('Chung Yên Phong Ấn — TẮT',1200)}
 function step(dt,T){
  if(!Sl.on||paused)return;
- Sl.t-=dt;
- if(Sl.t<=0)return endSeal();
  if(P.sty==5)CD_KEYS.forEach(k=>{if(P.cd[k]>0)P.cd[k]=0});
  enemies.forEach(e=>{
   if(e.hp<=0)return;
-  const p=e.m.position,inside=hyp(p.x-Sl.x,p.z-Sl.z)<RADIUS;
-  if(inside&&!e.cyIn){
+  if(!e.cyIn){
    e.cyIn=1;
-   if(e.cyId!==Sl.id){e.cyId=Sl.id;e.cyMax=isFinite(e.max)&&e.max>0?e.max:e.hp;e.hp*=HP_KEEP;e.hit=8}
+   if(e.cyId!==Sl.id){e.cyId=Sl.id;e.cyMax=isFinite(e.max)&&e.max>0?e.max:e.hp;e.hp-=e.cyMax*HP_LOSS;e.hit=8}
    if(!e.cyMk){e.cyMk=mkMark();e.m.add(e.cyMk)}}
-  else if(!inside&&e.cyIn){e.cyIn=0;dropMark(e)}
   if(e.cyMk)e.cyMk.rotation.z+=dt*3;
-  if(e.cyIn&&!e.dummy&&e.cd>0)e.cd-=dt*(1/DELAY_K-1)});
+  if(!e.dummy&&e.cd>0)e.cd-=dt*(1/DELAY_K-1)});
  const u=Sl.g&&Sl.g.userData;
  if(u){u.pl.rotation.z+=dt*.4;u.p1.rotation.y+=dt*.9;u.p2.rotation.y-=dt*1.3;u.wall.material.opacity=.12+.05*Math.sin(T*3)}}
 
@@ -125,8 +121,8 @@ async function sB(){
   FXK('boom',{x:ex,z:ez,r:22,col:RED});FXK('boom',{x:ex,z:ez,r:14,col:BLK});
   window.vfx.pillar(ex,ez,14,110,RED,BLK);flash(RED);shake=Math.max(shake,30);
   zone=buildZone(ex,ez);
-  beginSeal(ex,ez,zone,sw);handed=true;
-  say('Lãnh Địa Phong Ấn!',1600);
+  beginSeal(zone,sw);handed=true;
+  say('Phong Ấn — BẬT (bấm B để tắt)',1800);
   for(let f=0;f<24;f++){
    const k=(f+1)/24,e=1-(1-k)*(1-k);
    zone.scale.setScalar(.05+.95*e);shake=Math.max(shake,6);
@@ -142,7 +138,7 @@ const baseRun=run;
 run=function(sp,k0){if(sp&&sp.sp=='cyB')return exec(sB);return baseRun(sp,k0)};
 const baseCast=cast;
 cast=function(k){
- if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on)return toast('Phong Ấn đang hiệu lực');
+ if(P.sty==5&&String(k).toLowerCase()=='b'&&Sl.on&&!paused&&!(P.lk>0)){endSeal();return}
  return baseCast(k)};
 const baseCost=costMul;
 costMul=function(){const c=baseCost();return Sl.on&&P.sty==5?{cd:0,st:c.st*STA_UP}:c};
@@ -161,7 +157,7 @@ hurt=function(d){
  const back=dd*dmgMul();
  foes.forEach(e=>{e.hp-=back;e.hit=8});
  FXK('slash',{x:a.m.position.x,z:a.m.position.z,r:5,col:RED})};
-window.cyBossK=e=>Sl.on&&e.cyIn?1/DELAY_K:1;
+window.cyBossK=e=>Sl.on?1/DELAY_K:1;
 
 {const rd=ren.render.bind(ren);ren.render=function(s,c){
  try{
@@ -171,8 +167,8 @@ window.cyBossK=e=>Sl.on&&e.cyIn?1/DELAY_K:1;
   step(dt,T)}catch(e){console.error(e)}
  return rd(s,c)}}
 
-SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:3600,sta:80};
+SK[5].b={n:'Phong Ấn Chung Yên',sp:'cyB',cd:60,sta:80};
 NOTE[5]=NOTE[5]||{};
-NOTE[5].b='Chiêu B: hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, bay lên trời cao, phi kiếm xuống quái và mở Lãnh Địa Phong Ấn 30 giây.';
-GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, bay lên trời rồi phi xuống quái, tạo Lãnh Địa Phong Ấn kéo dài 30 giây. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được tự phản lại quái trong vùng. <b>Quái trong vùng:</b> mất 40% máu, sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu.';
+NOTE[5].b='Chiêu B (bật/tắt): hiện hình bóng 4 chiêu Chung Yên rồi dung hợp thành kiếm, bay lên trời cao, phi kiếm xuống quái và phong ấn toàn bản đồ (bán kính vô hạn) cho đến khi bấm B lần nữa.';
+GUIDE['Phó bản']+='<h3>Chung Yên Kiếm Pháp — Chiêu B: Chung Yên Phong Ấn</h3>Bốn hình bóng Chung Yên dung hợp thành kiếm, bay lên trời rồi phi xuống quái. Phong ấn bán kính vô hạn, bật/tắt bằng B. <b>Người chơi:</b> Z X C V không hồi chiêu, tiêu hao thể lực ×3, sát thương Chung Yên Kiếm Pháp ÷3, mọi sát thương nhận vào được tự phản lại quái. <b>Quái:</b> mất 40% máu gốc (máu tối đa), sát thương ×1,4, hồi chiêu nhanh hơn 5%, mỗi lần đánh trúng người chơi lại mất thêm 0,5% máu gốc.';
 })();
