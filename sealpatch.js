@@ -1,5 +1,5 @@
 PATCHES['dungeon.js'].push(["B.busy-=bdt;B.cd-=bdt;B.healCd-=bdt;B.ultCd-=bdt;","B.busy-=bdt;B.cd-=bdt*(window.cyBossK?window.cyBossK(e):1);B.healCd-=bdt;B.ultCd-=bdt;"],
-["extreme:0,eq:0};","extreme:0,eq:0,dWave:0,dSR:0,seal:0,kt:0};window.cyOwn=k=>!!DG[k];"],
+["extreme:0,eq:0};","extreme:0,eq:0,dWave:0,dSR:0,seal:0,kt:0};window.cyOwn=k=>!!DG[k];window.cyGrant=k=>{if(DG[k]===0){DG[k]=1;save()}};"],
 ["const harm=d=>{if(B&&P.hp>0)hurt(d*B.dm)};","const harm=(d,s)=>{if(B&&P.hp>0){B.src=s||'';hurt(d*B.dm)}};"],
 ["done=1;harm(26)","done=1;harm(26,'wave')"],
 ["if(inR(x,z,2.2))harm(14);","if(inR(x,z,2.2))harm(14,'sr');"],
