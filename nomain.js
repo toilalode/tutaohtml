@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-const L=[['test','Test (quái bù nhìn)'],['dungeon','Phó bản Chung Yên Hoàng Đế'],['pt','Phó bản Phượng Tước Kiếm']];
+const L=[['test','Test (quái bù nhìn)'],['dungeon','Phó bản Chung Yên Hoàng Đế'],['pt','Phó bản Phượng Tước Kiếm'],['dh','Phó bản Đông Hải Long Cung']];
 mapMenu=function(){if(castBusy())return;popup('Chọn map',L.map(x=>x[1]),L.findIndex(x=>x[0]===MAP),i=>setMap(L[i][0]))};
 const sm=setMap;
 setMap=function(m){return sm(m==='main'?'test':m)};
