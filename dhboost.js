@@ -34,7 +34,6 @@ cast=function(k){
 GUIDE['Mẹo']+='<h3>Định Hải Kiếm Pháp — Liên Hoàn Tuyệt Sát</h3>Dùng liên tiếp <b>Z → X → C</b>, mỗi chiêu bấm trong vòng 1,5 giây sau khi chiêu trước kết thúc: đến lúc vụ nổ của <b>C</b> (Đệ Tam Thức), toàn bộ quái bị giết không điều kiện.';
 })();
 (function(){
-/* Định Hải Trấn Áp: bỏ hình Kiếm Hồn Chung Yên phía sau; mỗi tia sát thương vô hạn, không delay (mỗi khung hình) */
 const ST=4,ORG=0xff8c1a;
 const on=()=>P.sty==ST&&P.form==2&&P.ap>0&&!paused;
 function zap(e){
