@@ -2,7 +2,7 @@
 (function(){
 const KEY='tm_donghai_v1',TEAL=0x3ad0c0,DEEP=0x0a5a8a,GLD=0xffd646,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=180,WAVE_GAP=11,ALIVE_CAP=22,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
-const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0};
+const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0},COMBO_NEED=2;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in DH)if(Number.isFinite(d[k])&&d[k]>=0)DH[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DH))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -183,13 +183,17 @@ const WIN={
  lvt(){DH.f1=1;if(!DH.dh)DH.core=1;save();say('Long Vương Tướng đã gục!'+(DH.dh?'':' Nhận Lõi Định Hải — gặp Hải Thần Thủ Vệ để đổi'),4200)},
  ga(){unlock('ga','Hậu Vệ A đã gục — mở khoá T')},
  gb(){unlock('gb','Hậu Vệ B đã gục — mở khoá Y và U')},
- lv(){unlock('lv','Long Vương đã gục — nhận skin Đại Thánh (V) và Cấm Kị (F)')},
+ lv(){DH.lvn++;unlock('lv','Long Vương đã gục — nhận skin Đại Thánh (V) và Cấm Kị (F)')},
  cy(){
   DH.cy=1;save();
   if(window.cyGrant){window.cyGrant('seal');window.cyGrant('kt');say('Chung Yên Hoàng Đế đã gục — mở khoá B bấm thường và B giữ của Chung Yên Kiếm Pháp',4600)}
   else{say('Chung Yên Hoàng Đế đã gục',3000);toast('Không mở được khoá B: thiếu cyGrant trong dungeon.js')}},
- ck(){unlock('ck','Cùng Kỳ đã gục — nhận skin Thần Châm (R) và M2 Trấn Áp')}
+ ck(){DH.ckn++;unlock('ck','Cùng Kỳ đã gục — nhận skin Thần Châm (R) và M2 Trấn Áp')}
 };
+window.dhComboOk=()=>{
+ if(DH.lvn>=COMBO_NEED&&DH.ckn>=COMBO_NEED)return true;
+ toast('Liên Hoàn Tuyệt Sát cần hạ Long Vương '+COMBO_NEED+' lần ('+Math.min(DH.lvn,COMBO_NEED)+'/'+COMBO_NEED+') và Cùng Kỳ '+COMBO_NEED+' lần ('+Math.min(DH.ckn,COMBO_NEED)+'/'+COMBO_NEED+')');
+ return false};
 function downBoss(b){
  const p=b.e.m.position;
  burst(p.x,p.z,30,b.col);flash(b.col);shake=Math.max(shake,18);
@@ -351,7 +355,7 @@ ren.render=function(s,c){
 NOTE[4].v+=' Mở khoá khi hạ Long Vương ở Tầng 2 Đông Hải Long Cung.';
 NOTE[4].f+=' Mở khoá cùng Đại Thánh khi hạ Long Vương ở Tầng 2.';
 NOTE[4].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá khi hạ Cùng Kỳ ở Tầng 3, kèm M2 Trấn Áp. T mở khi hạ Hậu Vệ A, Y và U mở khi hạ Hậu Vệ B (cần bật Thần Châm mới dùng được).';
-GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 3 phút trước sóng tôm tướng và cua binh, rồi hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1. Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.';
+GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 3 phút trước sóng tôm tướng và cua binh, rồi hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1. Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.<h3>Liên Hoàn Tuyệt Sát</h3>Chỉ hoạt động sau khi hạ Long Vương 2 lần và Cùng Kỳ 2 lần (tính cả lần đầu).';
 
 buildBtns();
 let last=now();
