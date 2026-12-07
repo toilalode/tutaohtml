@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const KEY='tm_donghai_v1',TEAL=0x3ad0c0,DEEP=0x0a5a8a,GLD=0xffd646,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
-const T1=180,WAVE_GAP=11,ALIVE_CAP=22,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
+const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
 const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0},COMBO_NEED=2;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in DH)if(Number.isFinite(d[k])&&d[k]>=0)DH[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DH))}catch(e){}};
@@ -24,6 +24,7 @@ let prev='test',world=null,npcs=[],near=null,dfx=[],origSky=null,skyTex=null,run
 
 const baseStyle=setStyle;
 setStyle=function(n){
+ if(MAP=='dh'&&run&&run.floor>=2&&run.phase!='done'&&n!=4)return toast('Tầng 2, 3 chỉ dùng Định Hải Kiếm Pháp');
  if(n==4&&!DH.dh)return toast('Chưa mở khoá Định Hải Kiếm Pháp — hạ Long Vương Tướng ở Phó bản Đông Hải Long Cung');
  return baseStyle(n)};
 
@@ -77,7 +78,7 @@ function addMinion(kind,x,z){
  if(run)run.mins.push(e);
  return e}
 function spawnWave(){
- const alive=run.mins.filter(e=>e.hp>0).length,n=Math.min(6+Math.floor(run.wn*1.5),14,ALIVE_CAP-alive),q=pl();
+ const alive=run.mins.filter(e=>e.hp>0).length,n=Math.min(3+Math.floor(run.wn*.25),7,ALIVE_CAP-alive),q=pl();
  for(let i=0;i<n;i++){const a=rnd()*6.283,r=26+rnd()*22;let x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r;const d=hyp(x,z);if(d>ARENA){x*=ARENA/d;z*=ARENA/d}addMinion(i%4==3?'crab':'shrimp',x,z)}
  run.wn++}
 
@@ -259,6 +260,7 @@ function startFloor1(){
  say('Tầng 1 — Thuỷ Tộc Trận: sống sót '+clock(T1)+'!',2800);flash(TEAL)}
 function startFloor(n){
  if(run&&run.phase!='done')return toast('Đang trong phó bản');
+ if(P.sty!=4)return toast('Tầng 2, 3 chỉ dùng Định Hải Kiếm Pháp — hãy chọn Định Hải Kiếm Pháp (phím 1) trước');
  clearRun();
  run={floor:n,stage:'',phase:'cs',t:0,waveT:0,wn:0,kills:0,mins:[],intro:0,cs:null,gap:0,next:'',pre:0};
  beginStage(n==2?'guards':'ck')}
@@ -266,6 +268,10 @@ function clearRun(){
  BS.forEach(b=>{scene.remove(b.e.m);freeObj(b.e.m)});BS=[];B=null;ui.innerHTML='';
  enemies=enemies.filter(e=>{if(e.dummy||(run&&run.mins.includes(e))){scene.remove(e.m);freeObj(e.m);return false}return true});
  fxClear();clearProps();csUnlock();csCam=null;run=null}
+function failRun(){
+ run.mins.forEach(m=>{m.hp=-1});
+ run.phase='done';
+ say('Quái chạm vào người — bạn đã thua Tầng 1!',3600);flash(0xff2a2a);shake=Math.max(shake,16)}
 function runStep(dt){
  if(!run||run.phase=='done')return;
  run.mins=run.mins.filter(e=>{if(enemies.includes(e)&&e.hp>0)return true;if(run.phase=='wave')run.kills++;return false});
@@ -273,6 +279,7 @@ function runStep(dt){
  if(ph=='wave'){
   run.t-=dt;run.waveT-=dt;
   if(run.waveT<=0){run.waveT=WAVE_GAP;spawnWave()}
+  {const q=pl();if(q.y<3.5&&run.mins.some(e=>e.hp>0&&hyp(e.m.position.x-q.x,e.m.position.z-q.z)<TOUCH))return failRun()}
   if(run.t<=0){
    run.phase='intro';run.intro=INTRO;
    run.mins.forEach(m=>{m.hp=-1});
@@ -355,7 +362,7 @@ ren.render=function(s,c){
 NOTE[4].v+=' Mở khoá khi hạ Long Vương ở Tầng 2 Đông Hải Long Cung.';
 NOTE[4].f+=' Mở khoá cùng Đại Thánh khi hạ Long Vương ở Tầng 2.';
 NOTE[4].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá khi hạ Cùng Kỳ ở Tầng 3, kèm M2 Trấn Áp. T mở khi hạ Hậu Vệ A, Y và U mở khi hạ Hậu Vệ B (cần bật Thần Châm mới dùng được).';
-GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 3 phút trước sóng tôm tướng và cua binh, rồi hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1. Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.<h3>Liên Hoàn Tuyệt Sát</h3>Chỉ hoạt động sau khi hạ Long Vương 2 lần và Cùng Kỳ 2 lần (tính cả lần đầu).';
+GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 1 phút trước tôm tướng và cua binh liên tục xuất hiện — để quái chạm vào người là thua. Sau đó hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1 và chỉ dùng được Định Hải Kiếm Pháp (Tầng 3 cũng vậy). Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.<h3>Liên Hoàn Tuyệt Sát</h3>Chỉ hoạt động sau khi hạ Long Vương 2 lần và Cùng Kỳ 2 lần (tính cả lần đầu).';
 
 buildBtns();
 let last=now();
