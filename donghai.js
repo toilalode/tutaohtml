@@ -4,7 +4,7 @@ const KEY='tm_donghai_v1',TEAL=0x3ad0c0,DEEP=0x0a5a8a,GLD=0xffd646,hyp=Math.hypo
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
 const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0,dsc:0,sw:0},COMBO_NEED=2;
 const SW={need:10,pow:1e5,dt:1e7,kcb:1e10,kcbX:1e20,yu:1e15,hb:1e8},SWN=addSword();
-function addSword(){SWORDS.push(['Kiếm Đại Thánh (Đại Thánh)',1]);SWC[SWORDS.length-1]=[0xff3a1a,0xffd646];return SWORDS.length-1}
+function addSword(){SWORDS.push(['Kiếm Đại Thánh (Đại Thánh)',1]);SWC[SWORDS.length-1]=[0xff8c1a,0xffd646];return SWORDS.length-1}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in DH)if(Number.isFinite(d[k])&&d[k]>=0)DH[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DH))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -37,6 +37,10 @@ setStyle=function(n){
 
 const baseDmgSw=dmgMul;
 dmgMul=function(){return baseDmgSw()*swK()};
+const baseLookSw=swordLook;
+swordLook=function(){
+ baseLookSw();
+ if(swOn()&&P.form==1){PA.sb.material.color.setHex(0xffd646);PA.sg.material.color.setHex(0xffd646)}};
 const baseCostSw=costMul;
 costMul=function(){return swOn()?{cd:0,st:0}:baseCostSw()};
 const baseHitSw=hit;
