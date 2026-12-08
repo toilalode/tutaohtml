@@ -1,6 +1,6 @@
 'use strict';
 (function(){
- const KEEP=8,BOSSKEEP=20,FAR=12,LIMIT=140,TICK=110,NPCX=-8,NPCZ=-7,NPCNAME='Chung Yên Tận Diệt',PTCONV=[-10,-8],PTWORK=[10,-8],PTSWAP=[0,-14],SHOP=[8,-7],PTORDER=['dinh','thi','tinh','viem','hon','xv','xv2'];
+ const KEEP=8,BOSSKEEP=20,FAR=12,LIMIT=140,TICK=110,NPCX=-8,NPCZ=-7,NPCNAME='Chung Yên Tận Diệt',PTCONV=[-10,-8],PTWORK=[10,-8],PTSWAP=[0,-14],SHOP=[8,-7],PTORDER=['dinh','thi','tinh','viem','hon','xv','xv2'],DHNPC=[0,-8],DHNEED=10;
  const NOCAST={dom4:1,dom5:1,counter:1,guard2:1};
  let on=false,timer=0,loadT=0,ptSel=0,ptLock=0,shopNext=0,swapNext=0,mapT=0,lsT=0,lsC={},strafe=1,strafeT=0,lastDash=0,talkT=0,wp=null,wpT=0;
  const busy=()=>P.busy>0||P.lk>0||P.cut>0;
@@ -21,7 +21,7 @@
   const t=performance.now();
   if(t-lsT>1000){
    lsT=t;lsC={};
-   ['tm_pt_v1','tm_dungeon_v1'].forEach(n=>{try{lsC[n]=JSON.parse(localStorage.getItem(n)||'{}')||{}}catch(_){lsC[n]={}}})}
+   ['tm_pt_v1','tm_dungeon_v1','tm_donghai_v1'].forEach(n=>{try{lsC[n]=JSON.parse(localStorage.getItem(n)||'{}')||{}}catch(_){lsC[n]={}}})}
   return lsC[k]||{}};
  const isBoss=e=>!!e.boss||(!!e.dummy&&e.max>=1e9);
  function useBuffs(){
@@ -47,8 +47,28 @@
    const sv=(sp.tot||0)+(sp.sp==='rewrite'&&!(P.nost>0)?1e9:0);
    if(sv>score){score=sv;best=k}}
   if(best)cast(best)}
+ function dhWant(){
+  const d=lsc('tm_donghai_v1');
+  return !d.dh||!d.f1||!d.ga||!d.gb||!d.lv||!d.cy||!d.ck||!d.sw||(d.lvn||0)<2||(d.ckn||0)<2}
+ const dhRun=()=>{const h=$('dhHud');return !!h&&h.style.display==='block'};
+ function dhPick(title,texts){
+  if(title!=='Hải Thần Thủ Vệ')return -1;
+  const d=lsc('tm_donghai_v1'),at=k=>texts.findIndex(x=>x.indexOf(k)===0);
+  if(!d.dh&&(d.core||0)>=1)return at('Đổi Lõi Định Hải');
+  if(!d.sw&&(d.dsc||0)>=DHNEED)return at('Đổi Kiếm Đại Thánh');
+  if(!d.f1||!d.dh)return at('Tầng 1');
+  if(!d.ga||!d.gb||!d.lv||!d.cy||!d.sw||(d.lvn||0)<2)return at('Tầng 2');
+  if(!d.ck||(d.ckn||0)<2)return at('Tầng 3');
+  return at('Rời phó bản')}
+ function dhQuest(pp){
+  if(dhRun()){steer(0,0);return}
+  if(!walkTo(pp,DHNPC))return;
+  talkVia('dhTalk',dhPick)}
  function plan(){
-  const pt=lsc('tm_pt_v1'),dg=lsc('tm_dungeon_v1');
+  const pt=lsc('tm_pt_v1'),dg=lsc('tm_dungeon_v1'),dh=lsc('tm_donghai_v1');
+  if(MAP==='dh'){
+   const b=pt.sword&&pt.beat&&pt.beat.dinh?{sw:4,sty:6}:dg.fused?{sw:3,sty:dg.style?5:0}:{sw:2,sty:0};
+   return{sw:dh.sw?SWORDS.length-1:b.sw,sty:dh.dh?4:b.sty}}
   if(pt.sword&&pt.beat&&pt.beat.dinh)return{sw:4,sty:6};
   if(dg.fused)return{sw:3,sty:dg.style?5:0};
   return{sw:2,sty:0}}
@@ -124,6 +144,7 @@
   talkVia('ptTalk',ptPick)}
  function mapPick(title,texts){
   if(title!=='Chọn map')return -1;
+  if(dhWant())return texts.findIndex(x=>x.indexOf('Đông Hải')>=0);
   const pt=lsc('tm_pt_v1'),b=pt.beat||{},want=(!pt.sword||PTORDER.some(k=>!b[k]))?'Phượng Tước':'Chung Yên';
   return texts.findIndex(x=>x.indexOf(want)>=0)}
  function switchMap(){
@@ -145,10 +166,11 @@
   if(!started()||paused||P.hp<=0){steer(0,0);blockOn(0);return}
   loadout();
   if(MAP!=='pt')ptSel=0;
-  if(MAP==='main'&&switchMap())return;
+  if((MAP==='main'||(MAP==='test'&&dhWant()))&&switchMap())return;
   const pp=player.position,foes=enemies.filter(e=>e.hp>0);
   if(!foes.length){
    if(MAP==='dungeon')goQuest(pp);
+   else if(MAP==='dh')dhQuest(pp);
    else if(MAP==='pt')ptQuest(pp);
    else wander(pp);
    return}
@@ -197,5 +219,6 @@
  row.style.cssText='display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:2px;pointer-events:auto';
  row.appendChild(ab);
  $('hudR').appendChild(row);
- try{GUIDE['Mẹo']+='<br>• <b>🤖 AI + Nhiệm vụ</b> (góc trên phải): AI tự di chuyển, giữ khoảng cách và né, đánh thường, bật buff, thi triển chiêu. AI tự chọn Kiếm Phượng Tước (khi đã mở khóa chiêu), Dung Hợp Chung Yên hoặc Thiên Mệnh Kiếm cùng kiếm pháp hợp. Trong phó bản Chung Yên AI tự nói chuyện NPC, khiêu chiến và đánh boss lặp lại; trong phó bản Phượng Tước AI tự đi qua Map 1, 3 để lấy kiếm và hạ lần lượt các boss. AI tự chuyển map từ map chính vào phó bản (Phượng Tước nếu chưa xong, ngược lại Chung Yên). AI cũng tự đổi đồ: mua đồ ở Thương Nhân Chung Yên khi đủ lõi và xương, đổi Ngọc Nguyên Phượng lấy skin Vàng Trắng ở Người Đổi Đồ. Bấm lại để tắt.'}catch(_){}
+ try{GUIDE['Mẹo']+='<br>• <b>🤖 AI + Nhiệm vụ</b> (góc trên phải): AI tự di chuyển, giữ khoảng cách và né, đánh thường, bật buff, thi triển chiêu. AI tự chọn Kiếm Phượng Tước (khi đã mở khóa chiêu), Dung Hợp Chung Yên hoặc Thiên Mệnh Kiếm cùng kiếm pháp hợp. Trong phó bản Chung Yên AI tự nói chuyện NPC, khiêu chiến và đánh boss lặp lại; trong phó bản Phượng Tước AI tự đi qua Map 1, 3 để lấy kiếm và hạ lần lượt các boss. AI tự chuyển map từ map chính vào phó bản (Phượng Tước nếu chưa xong, ngược lại Chung Yên). AI cũng tự đổi đồ: mua đồ ở Thương Nhân Chung Yên khi đủ lõi và xương, đổi Ngọc Nguyên Phượng lấy skin Vàng Trắng ở Người Đổi Đồ. Trong phó bản Đông Hải Long Cung AI tự nói chuyện Hải Thần Thủ Vệ, đổi Lõi Định Hải và Kiếm Đại Thánh, lần lượt chơi Tầng 1, 2, 3 và lặp lại đến khi lấy đủ mọi phần thưởng. Bấm lại để tắt.'}catch(_){}
 })();
+
