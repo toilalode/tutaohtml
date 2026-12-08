@@ -6,7 +6,7 @@ PATCHES['dinghai.js'].push(
 ["const stunV=(x,z,r,sec)=>{enemies.forEach(e=>{","const stunV=(x,z,r,sec)=>{r*=window.dhHb?window.dhHb():1;enemies.forEach(e=>{"],
 ["const d=P.dhAbs*1e25,p=player.position;","const d=P.dhAbs*1e25*(window.dhYU?window.dhYU():1),p=player.position;"]
 ,
-["  if(form==2){const u2=fig.userData;u2.aL.rotation.x=-.6-2.4*Math.min(1,k*1.6);fig.updateMatrixWorld(true);u2.aL.localToWorld(handP.set(0,-.72,0));","  if(form==2){hidSw=true;thX=-2.7-.4*Math.min(1,k*1.6);player.updateMatrixWorld(true);PA.aR.localToWorld(handP.set(0,-.72,0));"],
+["  if(form==2){const u2=fig.userData;u2.aL.rotation.x=-.6-2.4*Math.min(1,k*1.6);fig.updateMatrixWorld(true);u2.aL.localToWorld(handP.set(0,-.72,0));","  if(form==2){hidSw=true;thX=-2.7-.4*Math.min(1,k*1.6);fig.userData.aL.rotation.x=-.6-2.4*Math.min(1,k*1.6);player.updateMatrixWorld(true);PA.aR.localToWorld(handP.set(0,-.72,0));"],
 ["const handP=new THREE.Vector3();","const handP=new THREE.Vector3();let thX=-2.7;if(form==2)pose=()=>{armUp();PA.aR.rotation.x=thX};"],
-["if(form==2)fig.userData.aL.rotation.x=-3+2.4*Math.min(1,k*3);","if(form==2)thX=-3.1+1.9*Math.min(1,k*3);"]
+["if(form==2)fig.userData.aL.rotation.x=-3+2.4*Math.min(1,k*3);","if(form==2){thX=-3.1+1.9*Math.min(1,k*3);fig.userData.aL.rotation.x=-3+2.4*Math.min(1,k*3)}"]
 );
