@@ -2,7 +2,9 @@
 (function(){
 const KEY='tm_donghai_v1',TEAL=0x3ad0c0,DEEP=0x0a5a8a,GLD=0xffd646,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
-const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0},COMBO_NEED=2;
+const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0,dsc:0,sw:0},COMBO_NEED=2;
+const SW={need:10,pow:1e5,dt:1e7,kcb:1e10,kcbX:1e20,yu:1e15,hb:1e8},SWN=addSword();
+function addSword(){SWORDS.push(['Kiếm Đại Thánh (Đại Thánh)',1]);SWC[SWORDS.length-1]=[0xff3a1a,0xffd646];return SWORDS.length-1}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in DH)if(Number.isFinite(d[k])&&d[k]>=0)DH[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DH))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -20,6 +22,11 @@ const show=(el,on)=>{if(el._v!==on){el._v=on;el.style.display=on?'block':'none'}
 const fmtN=n=>n>=1e9?n.toExponential(2).replace('e+','e'):Math.ceil(n).toLocaleString('vi-VN');
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
+const swOn=()=>P.sty==4&&P.sw==SWN&&DH.sw>0;
+const swK=()=>{if(!swOn())return 1;let k=SW.pow;if(P.form==1)k*=SW.dt;else if(P.form==2)k*=SW.kcb*SW.kcbX;return k};
+window.dhHb=()=>swOn()?SW.hb:1;
+window.dhFoeK=swK;
+window.dhYU=()=>swOn()?SW.yu:1;
 let prev='test',world=null,npcs=[],near=null,dfx=[],origSky=null,skyTex=null,run=null,BS=[],B=null,propG=null,csCam=null,csLocked=0,fogCol=FOG0;
 
 const baseStyle=setStyle;
@@ -27,6 +34,13 @@ setStyle=function(n){
  if(MAP=='dh'&&run&&run.floor>=2&&run.phase!='done'&&n!=4)return toast('Tầng 2, 3 chỉ dùng Định Hải Kiếm Pháp');
  if(n==4&&!DH.dh)return toast('Chưa mở khoá Định Hải Kiếm Pháp — hạ Long Vương Tướng ở Phó bản Đông Hải Long Cung');
  return baseStyle(n)};
+
+const baseDmgSw=dmgMul;
+dmgMul=function(){return baseDmgSw()*swK()};
+const baseCostSw=costMul;
+costMul=function(){return swOn()?{cd:0,st:0}:baseCostSw()};
+const baseHitSw=hit;
+hit=function(x,z,r,d,kb){return baseHitSw(x,z,swOn()?r*SW.hb:r,d,kb)};
 
 const baseCastLock=cast;
 cast=function(k){
@@ -184,7 +198,7 @@ const WIN={
  lvt(){DH.f1=1;if(!DH.dh)DH.core=1;save();say('Long Vương Tướng đã gục!'+(DH.dh?'':' Nhận Lõi Định Hải — gặp Hải Thần Thủ Vệ để đổi'),4200)},
  ga(){unlock('ga','Hậu Vệ A đã gục — mở khoá T')},
  gb(){unlock('gb','Hậu Vệ B đã gục — mở khoá Y và U')},
- lv(){DH.lvn++;unlock('lv','Long Vương đã gục — nhận skin Đại Thánh (V) và Cấm Kị (F)')},
+ lv(){DH.lvn++;DH.dsc++;unlock('lv','Long Vương đã gục — Lõi Đại Thánh: '+DH.dsc+'/'+SW.need+(DH.lv?'':' — nhận skin Đại Thánh (V) và Cấm Kị (F)'))},
  cy(){
   DH.cy=1;save();
   if(window.cyGrant){window.cyGrant('seal');window.cyGrant('kt');say('Chung Yên Hoàng Đế đã gục — mở khoá B bấm thường và B giữ của Chung Yên Kiếm Pháp',4600)}
@@ -317,12 +331,17 @@ function exchange(){
  if(DH.dh)toast('Đã sở hữu Định Hải Kiếm Pháp');
  else if(DH.core<1)toast('Chưa có Lõi Định Hải — hạ Long Vương Tướng ở Tầng 1');
  else{DH.core--;DH.dh=1;save();say('Đã mở khoá Định Hải Kiếm Pháp — chọn ở menu Kiếm Pháp',3200);flash(GLD)}}
+function exchangeSword(){
+ if(DH.sw)toast('Đã sở hữu Kiếm Đại Thánh');
+ else if(DH.dsc<SW.need)toast('Chưa đủ Lõi Đại Thánh ('+DH.dsc+'/'+SW.need+') — hạ Long Vương thật ở Tầng 2');
+ else{DH.dsc-=SW.need;DH.sw=1;save();say('Đã nhận Kiếm Đại Thánh — chọn ở nút Kiếm (nút 2)',3600);flash(GLD)}}
 function guardNpc(){
- dialog('Hải Thần Thủ Vệ',['Tầng 1 — Thuỷ Tộc Trận'+(DH.f1?' [ĐÃ XONG]':''),'Tầng 2 — Hậu Vệ Long Cung'+(DH.cy?' [ĐÃ XONG]':DH.f1?'':' [CẦN XONG TẦNG 1]'),'Tầng 3 — Cùng Kỳ'+(DH.ck?' [ĐÃ XONG]':DH.cy?'':' [CẦN XONG TẦNG 2]'),'Đổi Lõi Định Hải ('+DH.core+')'+(DH.dh?' [ĐÃ CÓ]':''),'Rời phó bản'],i=>{
+ dialog('Hải Thần Thủ Vệ',['Tầng 1 — Thuỷ Tộc Trận'+(DH.f1?' [ĐÃ XONG]':''),'Tầng 2 — Hậu Vệ Long Cung'+(DH.cy?' [ĐÃ XONG]':DH.f1?'':' [CẦN XONG TẦNG 1]'),'Tầng 3 — Cùng Kỳ'+(DH.ck?' [ĐÃ XONG]':DH.cy?'':' [CẦN XONG TẦNG 2]'),'Đổi Lõi Định Hải ('+DH.core+')'+(DH.dh?' [ĐÃ CÓ]':''),'Đổi Kiếm Đại Thánh (Lõi Đại Thánh '+DH.dsc+'/'+SW.need+')'+(DH.sw?' [ĐÃ CÓ]':''),'Rời phó bản'],i=>{
   if(i==0)startFloor1();
   else if(i==1){if(DH.f1)startFloor(2);else toast('Cần hạ Long Vương Tướng ở Tầng 1 trước')}
   else if(i==2){if(DH.cy)startFloor(3);else toast('Cần hạ Chung Yên Hoàng Đế ở Tầng 2 trước')}
   else if(i==3)exchange();
+  else if(i==4)exchangeSword();
   else setMap(prev)})}
 function talk(){if(paused||MAP!='dh'||!near)return;near.fn()}
 talkBtn.addEventListener('click',e=>{e.preventDefault();talk()});
@@ -362,7 +381,7 @@ ren.render=function(s,c){
 NOTE[4].v+=' Mở khoá khi hạ Long Vương ở Tầng 2 Đông Hải Long Cung.';
 NOTE[4].f+=' Mở khoá cùng Đại Thánh khi hạ Long Vương ở Tầng 2.';
 NOTE[4].g='Bật/tắt Định Hải Thần Châm (nút R): sát thương ×6, kiếm cầm thành Kim Cô Bổng, hiện hình Đại Thánh phía sau. Mở khoá khi hạ Cùng Kỳ ở Tầng 3, kèm M2 Trấn Áp. T mở khi hạ Hậu Vệ A, Y và U mở khi hạ Hậu Vệ B (cần bật Thần Châm mới dùng được).';
-GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 1 phút trước tôm tướng và cua binh liên tục xuất hiện — để quái chạm vào người là thua. Sau đó hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1 và chỉ dùng được Định Hải Kiếm Pháp (Tầng 3 cũng vậy). Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.<h3>Liên Hoàn Tuyệt Sát</h3>Chỉ hoạt động sau khi hạ Long Vương 2 lần và Cùng Kỳ 2 lần (tính cả lần đầu).';
+GUIDE['Đông Hải']='<h3>Phó bản Đông Hải Long Cung</h3>Nút Map → Phó bản Đông Hải Long Cung. Nói chuyện với Hải Thần Thủ Vệ (phím I) để chọn tầng.<h3>Tầng 1 — Thuỷ Tộc Trận</h3>Sống sót 1 phút trước tôm tướng và cua binh liên tục xuất hiện — để quái chạm vào người là thua. Sau đó hạ Long Vương Tướng (Sóng Thần, Vòng Nước, Đinh Ba, triệu hồi thuỷ tộc; dưới 50% máu thì nổi giận). Hạ boss nhận Lõi Định Hải, đổi ở Hải Thần Thủ Vệ để mở Định Hải Kiếm Pháp.<h3>Tầng 2 — Hậu Vệ Long Cung</h3>Cần xong Tầng 1 và chỉ dùng được Định Hải Kiếm Pháp (Tầng 3 cũng vậy). Cutscene triệu hồi 2 Hậu Vệ: hạ Hậu Vệ A mở <b>T</b>, hạ Hậu Vệ B mở <b>Y</b> và <b>U</b>. Vào thẳng trong, cutscene triệu hồi Long Vương: hạ nó nhận skin <b>Đại Thánh (V)</b> và Định Hải Kiếm Pháp <b>Cấm Kị (F)</b>. Chung Yên Hoàng Đế xuất hiện ngăn cản: hạ nó mở <b>B bấm thường</b> và <b>B giữ</b> của Chung Yên Kiếm Pháp.<h3>Tầng 3 — Cùng Kỳ</h3>Cần xong Tầng 2. Hạ Cùng Kỳ nhận skin <b>Thần Châm (R)</b> kèm <b>M2 Trấn Áp</b>.<h3>Khoá nút Định Hải</h3>R, T, Y, U, V, F và M2 bị ẩn cho đến khi mở khoá. Chết trong phó bản thì trở về map cũ, phần thưởng đã nhận vẫn giữ.<h3>Liên Hoàn Tuyệt Sát</h3>Chỉ hoạt động sau khi hạ Long Vương 2 lần và Cùng Kỳ 2 lần (tính cả lần đầu).<h3>Kiếm Đại Thánh</h3>Mỗi lần hạ Long Vương thật ở Tầng 2 rơi 1 Lõi Đại Thánh. Đủ 10 lõi, đổi ở Hải Thần Thủ Vệ, rồi chọn ở nút Kiếm (nút 2). Chỉ có tác dụng với Định Hải Kiếm Pháp: sát thương ×100.000, không hồi chiêu, không tốn thể lực, mọi chiêu ×100 triệu vùng đánh. Hình thái Đại Thánh (V) thêm ×10 triệu. Thần Châm / Kim Cô Bổng (R) thêm ×10 tỷ và ×1e20. Y và U ×1e15.';
 
 buildBtns();
 let last=now();
@@ -372,6 +391,8 @@ let last=now();
  try{step(dt,t/1000)}catch(e){console.error(e)}})();
 function step(dt,T){
  if(P.sty==4&&!DH.dh)baseStyle(1);
+ if(P.sw==SWN&&!DH.sw){P.sw=2;syncRT();buildBtns();toast('Chưa có Kiếm Đại Thánh — cần 10 Lõi Đại Thánh từ Long Vương thật')}
+ if(swOn())P.nost=Math.max(P.nost,3);
  if(MAP!='dh'){show(ui,false);show(hud,false);show(talkBtn,false);return}
  if(!DC)scene.fog.color.setHex(fogCol);
  const q=pl(),d=hyp(q.x,q.z);if(d>ARENA+4){q.x*=(ARENA+4)/d;q.z*=(ARENA+4)/d}
