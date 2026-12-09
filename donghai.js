@@ -3,7 +3,7 @@
 const KEY='tm_donghai_v1',TEAL=0x3ad0c0,DEEP=0x0a5a8a,GLD=0xffd646,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0x0a3550,FLOOR0=0x2a8a9a;
 const DH={dh:0,f1:0,core:0,ga:0,gb:0,lv:0,cy:0,ck:0,lvn:0,ckn:0,dsc:0,sw:0},COMBO_NEED=2;
-const SW={need:10,pow:1e5,dt:1e7,kcb:1e10,kcbX:1e20,yu:1e15,hb:1e8},SWN=addSword();
+const SW={need:10,pow:1e5,dt:1e7,kcb:1e10,kcbX:1e20,yu:1e15,hb:1e8,m1:5e9},SWN=addSword();
 function addSword(){SWORDS.push(['Kiếm Đại Thánh (Đại Thánh)',1]);SWC[SWORDS.length-1]=[0xff8c1a,0xffd646];return SWORDS.length-1}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in DH)if(Number.isFinite(d[k])&&d[k]>=0)DH[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DH))}catch(e){}};
@@ -43,8 +43,15 @@ swordLook=function(){
  if(swOn()&&P.form==1){PA.sb.material.color.setHex(0xffd646);PA.sg.material.color.setHex(0xffd646)}};
 const baseCostSw=costMul;
 costMul=function(){return swOn()?{cd:0,st:0}:baseCostSw()};
+const baseAtkSw=atk;let m1Sw=false;
+atk=function(){m1Sw=true;try{baseAtkSw()}finally{m1Sw=false}};
 const baseHitSw=hit;
-hit=function(x,z,r,d,kb){return baseHitSw(x,z,swOn()?r*SW.hb:r,d,kb)};
+hit=function(x,z,r,d,kb){
+ if(swOn()&&m1Sw){
+  r=Math.max(r*SW.hb*hbMul(),12);kb=P.dom5>0?0:kb==null?.6:kb;
+  enemies.forEach(e=>{const p=e.m.position,dx=p.x-x,dz=p.z-z;if(e.hp>0&&hyp(dx,dz)<r+.8){e.hp-=SW.m1;e.hit=8;const l=hyp(dx,dz)||1;if(!e.dummy){p.x+=dx/l*kb;p.z+=dz/l*kb}if(P.td>0)P.hp=Math.min(100,P.hp+.3)}});
+  return}
+ return baseHitSw(x,z,swOn()?r*SW.hb:r,d,kb)};
 
 const baseCastLock=cast;
 cast=function(k){
