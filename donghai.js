@@ -89,7 +89,7 @@ const inR=(x,z,r)=>{const q=pl();return q.y<3.5&&hyp(q.x-x,q.z-z)<r};
 const laneHit=(x,z,a,len,w)=>{const q=pl(),dx=q.x-x,dz=q.z-z,pr=dx*Math.sin(a)+dz*Math.cos(a),pe=Math.abs(dx*Math.cos(a)-dz*Math.sin(a));return q.y<3.5&&pr>0&&pr<len&&pe<w/2+.8};
 const harm=d=>{if(P.hp>0)hurt(d)};
 
-const refDmg=()=>{const s=SK[P.sty]&&SK[P.sty].z,t=s&&Number.isFinite(s.tot)&&s.tot>0?s.tot:2500;return Math.max(1,t*dmgMul()/3)};
+const refDmg=()=>{const s=SK[P.sty]&&SK[P.sty].z,t=s&&Number.isFinite(s.tot)&&s.tot>0?s.tot:2500;return Math.max(1,t*dmgMul()/swK()/3)};
 const eyes=g=>{const ms=[];g.traverse(c=>{if(c.isMesh)(Array.isArray(c.material)?c.material:[c.material]).forEach(x=>{if(x.emissive&&!ms.includes(x))ms.push(x)})});return ms};
 
 function addMinion(kind,x,z){
