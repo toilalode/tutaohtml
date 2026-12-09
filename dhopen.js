@@ -12,6 +12,6 @@ PATCHES['dinghai.js'].push(
 ["sw.g.position.set(dx,11.6*3.6,dz);aim(sw.g,dx,-50,dz);","sw.g.position.set(dx,11.6*3.6,dz);aim(sw.g,dx,-50,dz);if(ps)ps.g.visible=false;"]
 ,
 ["foe(a.n*1e6*VQM*2*MKM*dt,a.x,a.z,90)","foe(1e50*dt/(window.dhFoeK?window.dhFoeK():1),a.x,a.z,90)"],
-["foe(a.n*1e8*VQM*MKM,a.x,a.z,140)","foe(1e50/(window.dhFoeK?window.dhFoeK():1),a.x,a.z,140)"]
+["foe(a.n*1e8*VQM*MKM,a.x,a.z,140)","foe(Infinity,a.x,a.z,140)"]
 );
 
