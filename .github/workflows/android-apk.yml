@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -40,8 +43,23 @@ jobs:
       - name: Build Debug APK
         run: gradle -p android assembleDebug --no-daemon
 
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk TongHopKiemPhap.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: tong-hop-kiem-phap-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: TongHopKiemPhap.apk
+
+      # Dang APK len trang Releases (tag "latest", ghi de moi lan build) de ai cung tai duoc, khong can dang nhap
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest TongHopKiemPhap.apk \
+            --title "Tổng Hợp Kiếm Pháp - APK mới nhất" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Tải file TongHopKiemPhap.apk bên dưới rồi cài lên điện thoại Android." \
+            --target "$GITHUB_SHA" \
+            --latest

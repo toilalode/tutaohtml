@@ -2,6 +2,25 @@
 
 Game chiến đấu kiếm pháp 3D chạy trên trình duyệt (three.js), tối ưu cho điện thoại xoay ngang và máy tính. Đã gói sẵn three.js trong `lib/` nên chạy được không cần Internet (trừ AI boss và chế độ `?debug`).
 
+## Tải và chơi
+
+| Cách chơi | Dành cho | Liên kết |
+|---|---|---|
+| **Tải APK** | Điện thoại Android | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/latest/download/TongHopKiemPhap.apk) |
+| **Chơi trên web** | Mọi thiết bị có trình duyệt | https://toilalode.github.io/tutaohtml |
+
+### Cài APK trên Android
+
+1. Mở liên kết **Tải APK** ở trên bằng điện thoại (hoặc vào trang [Releases](https://github.com/toilalode/tutaohtml/releases/latest) và chọn file `TongHopKiemPhap.apk`).
+2. Mở file vừa tải. Nếu máy hỏi, cho phép cài ứng dụng từ nguồn này ("Cài ứng dụng không rõ nguồn gốc").
+3. Bấm **Cài đặt**, rồi mở app **Tổng Hợp Kiếm Pháp**.
+
+Ghi chú:
+- Cần Android 7.0 trở lên. App tự xoay ngang và chạy toàn màn hình.
+- APK là bản debug, tự động build lại sau mỗi lần cập nhật code trên nhánh `main`. Nếu Play Protect cảnh báo, chọn "Vẫn cài đặt".
+- Game chạy offline trong app. Dữ liệu lưu nằm trong app, gỡ app là mất lưu.
+- Muốn cập nhật, tải APK mới và cài đè lên bản cũ.
+
 ## Chạy game
 
 **GitHub Pages:** https://toilalode.github.io/tutaohtml (thêm `?debug` vào cuối địa chỉ để bật Eruda, cần mạng).
@@ -16,13 +35,24 @@ npm start PORT=8000
 ```
 Lệnh phải chạy ngay trong thư mục gốc của repo (nơi có `index.html` và `lib/three.min.js`).
 
-**Cài như app:** mở bằng Chrome, menu ⋮ → "Thêm vào màn hình chính". Nhớ bật "Xoay tự động" của điện thoại.
+**Cài như app (không cần APK):** mở bằng Chrome, menu ⋮ → "Thêm vào màn hình chính". Nhớ bật "Xoay tự động" của điện thoại.
 
 **Nếu màn hình đen:**
 - Mở `index.html` trong thư mục có `lib/three.min.js`, đừng tách file ra.
 - Bật WebGL / tăng tốc phần cứng, thử Chrome mới nhất.
 - Ctrl+Shift+R để xóa cache, xem Console (F12) để biết file nào lỗi 404.
 - Trang sẽ hiện dòng chữ đỏ nếu thiếu `three.min.js`; lỗi script cũng hiện trong khung đỏ ở đầu màn hình.
+
+## Build APK
+
+APK do GitHub Actions tự build (`.github/workflows/android-apk.yml`) mỗi lần push lên `main` hoặc chạy tay ở tab Actions, rồi đăng lên [Releases](https://github.com/toilalode/tutaohtml/releases/tag/latest) với tên `TongHopKiemPhap.apk`.
+
+Build thủ công trên máy (cần Node 18+, JDK 17, Android SDK 34, Gradle 8.7):
+```
+npm run build
+gradle -p android assembleDebug
+```
+`npm run build` chép file web vào `android/app/src/main/assets/www` và tạo icon app. APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`. Kiểm tra cú pháp JS bằng `npm run lint`.
 
 ## Điều khiển
 
@@ -76,9 +106,12 @@ Thứ tự thẻ `<script>` trong `index.html` quyết định file nào ghi đ�
 | `sw.js`, `manifest.json` | Service worker và manifest để cài như app |
 | `server.js`, `package.json` | Server localhost |
 | `agents.md` | Quy tắc lập trình cho repo |
+| `android/` | Dự án Android (WebView bọc game), package `com.tutaohtml.kiemphap` |
+| `scripts/` | `sync-android-assets.js` (chép web vào app), `lint-js.js` (kiểm tra cú pháp) |
+| `.github/workflows/` | `pages.yml` (đăng web), `android-apk.yml` (build và đăng APK) |
 
-Khi thêm file `.js`/`.css` mới phải thêm vào danh sách `CORE` trong `sw.js` và tăng `V`.
+Khi thêm file `.js`/`.css` mới phải thêm vào danh sách `CORE` trong `sw.js` và tăng `V`. Bản APK tự lấy file mới khi build, không cần chỉnh gì thêm.
 
 ## Lưu game
 
-Dùng localStorage, tự lưu mỗi 2 giây (kiếm, kiếm pháp, quy luật, kỷ lục; Phượng Tước lưu riêng ở `tm_pt_v1`). Xóa lưu: mở Console gõ `resetSave()`. `localhost:8000` và `IP-máy:8000` là hai bộ lưu riêng.
+Dùng localStorage, tự lưu mỗi 2 giây (kiếm, kiếm pháp, quy luật, kỷ lục; Phượng Tước lưu riêng ở `tm_pt_v1`). Xóa lưu: mở Console gõ `resetSave()`. `localhost:8000` và `IP-máy:8000` là hai bộ lưu riêng. Bản APK có bộ lưu riêng, không dùng chung với bản web.
