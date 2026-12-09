@@ -4,7 +4,9 @@
   "private": true,
   "description": "Tổng Hợp Kiếm Pháp 3D - game three.js chạy offline",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node scripts/sync-android-assets.js",
+    "lint": "node scripts/lint-js.js"
   },
   "engines": {
     "node": ">=18"
