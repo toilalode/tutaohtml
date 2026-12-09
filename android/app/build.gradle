@@ -31,6 +31,9 @@ android {
 }
 
 dependencies {
+    // Dong bo phien ban Kotlin stdlib, tranh loi Duplicate class kotlin.* (stdlib 1.8.x vs jdk7/jdk8 1.6.x)
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.11.0'
