@@ -1,0 +1,76 @@
+name: Build iOS IPA (khong ky)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync Web Assets to iOS
+        run: npm run build:ios
+
+      # Tao icon 1024x1024 (khong alpha) tu icons/icon-512.png
+      - name: Generate App Icon
+        run: |
+          ICON_DIR=ios/App/Assets.xcassets/AppIcon.appiconset
+          sips -z 1024 1024 icons/icon-512.png --out "$RUNNER_TEMP/icon.png"
+          sips -s format jpeg "$RUNNER_TEMP/icon.png" --out "$RUNNER_TEMP/icon.jpg"
+          sips -s format png "$RUNNER_TEMP/icon.jpg" --out "$ICON_DIR/icon-1024.png"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          cd ios
+          xcodegen generate --spec project.yml
+
+      - name: Build (khong ky)
+        run: |
+          xcodebuild \
+            -project ios/TongHopKiemPhap.xcodeproj \
+            -scheme TongHopKiemPhap \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Dong goi IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/TongHopKiemPhap.app Payload/
+          zip -qry TongHopKiemPhap.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tong-hop-kiem-phap-ios-unsigned
+          path: TongHopKiemPhap.ipa
+
+      # Dang IPA len Releases (tag "ios-latest", ghi de moi lan build) de tai ve ky bang KSign
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ios-latest --cleanup-tag --yes || true
+          gh release create ios-latest TongHopKiemPhap.ipa \
+            --title "Tổng Hợp Kiếm Pháp - IPA mới nhất (chưa ký)" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Tải TongHopKiemPhap.ipa rồi ký bằng KSign trước khi cài." \
+            --target "$GITHUB_SHA"
