@@ -1,9 +1,21 @@
 name: Build Android APK
 
+# Chi build khi doi file game/android; bo qua khi chi sua tai lieu hoac phan iOS
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'ios/**'
+      - 'scripts/sync-ios-assets.js'
+      - '.github/workflows/ios-ipa.yml'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -52,7 +64,27 @@ jobs:
           name: tong-hop-kiem-phap-android-debug
           path: TongHopKiemPhap.apk
 
-      # Dang APK len trang Releases (tag "latest", ghi de moi lan build) de ai cung tai duoc, khong can dang nhap
+      # Giu lai tung phien ban: tag android-v<so lan build>, chi giu 10 ban moi nhat
+      - name: Publish versioned APK release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="android-v${{ github.run_number }}"
+          cp TongHopKiemPhap.apk "TongHopKiemPhap-${TAG}.apk"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" "TongHopKiemPhap-${TAG}.apk" \
+            --title "APK v${{ github.run_number }}" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}." \
+            --target "$GITHUB_SHA" \
+            --latest=false
+          # Xoa cac ban cu, chi giu 10 ban moi nhat
+          gh release list --limit 100 --json tagName \
+            --jq '[.[] | select(.tagName | startswith("android-v"))] | .[10:] | .[].tagName' |
+          while read -r OLD; do
+            [ -n "$OLD" ] && gh release delete "$OLD" --cleanup-tag --yes || true
+          done
+
+      # Dang APK len trang Releases (tag "latest", ghi de moi lan build) de co link tai co dinh
       - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
