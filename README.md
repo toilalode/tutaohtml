@@ -7,6 +7,7 @@ Game chiến đấu kiếm pháp 3D chạy trên trình duyệt (three.js), tố
 | Cách chơi | Dành cho | Liên kết |
 |---|---|---|
 | **Tải APK** | Điện thoại Android | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/latest/download/TongHopKiemPhap.apk) |
+| **Tải IPA (chưa ký)** | iPhone / iPad | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/download/ios-latest/TongHopKiemPhap.ipa) |
 | **Chơi trên web** | Mọi thiết bị có trình duyệt | https://toilalode.github.io/tutaohtml |
 
 ### Cài APK trên Android
@@ -20,6 +21,21 @@ Ghi chú:
 - APK là bản debug, tự động build lại sau mỗi lần cập nhật code trên nhánh `main`. Nếu Play Protect cảnh báo, chọn "Vẫn cài đặt".
 - Game chạy offline trong app. Dữ liệu lưu nằm trong app, gỡ app là mất lưu.
 - Muốn cập nhật, tải APK mới và cài đè lên bản cũ.
+
+### Cài IPA trên iPhone / iPad
+
+File IPA là bản **chưa ký**, không cài trực tiếp được và **không đưa lên App Store** (cần tài khoản Apple Developer 99 USD/năm). Cách miễn phí:
+
+1. Tải `TongHopKiemPhap.ipa` từ liên kết **Tải IPA** ở trên (hoặc trang [Releases](https://github.com/toilalode/tutaohtml/releases/tag/ios-latest)).
+2. Dùng **Sideloadly** (máy tính) hoặc **AltStore** để ký bằng Apple ID thường rồi cài lên máy. Có thể ký bằng công cụ khác như KSign.
+3. Vào **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, tin cậy hồ sơ của bạn rồi mở app.
+
+Ghi chú:
+- Cần iOS 14.0 trở lên. App tự chạy toàn màn hình, hỗ trợ xoay ngang.
+- Ký bằng Apple ID miễn phí chỉ có hạn **7 ngày**, hết hạn phải ký và cài lại.
+- Bản IPA tự động build lại sau mỗi lần push lên `main`, ghi đè vào Release `ios-latest`.
+- Cách đơn giản nhất không cần IPA: mở web bằng Safari → Chia sẻ → **Thêm vào Màn hình chính**.
+- Dữ liệu lưu nằm trong app, gỡ app là mất lưu và không dùng chung với bản web.
 
 ## Chạy game
 
@@ -35,7 +51,7 @@ npm start PORT=8000
 ```
 Lệnh phải chạy ngay trong thư mục gốc của repo (nơi có `index.html` và `lib/three.min.js`).
 
-**Cài như app (không cần APK):** mở bằng Chrome, menu ⋮ → "Thêm vào màn hình chính". Nhớ bật "Xoay tự động" của điện thoại.
+**Cài như app (không cần APK/IPA):** Android mở bằng Chrome, menu ⋮ → "Thêm vào màn hình chính"; iPhone mở bằng Safari, Chia sẻ → "Thêm vào Màn hình chính". Nhớ bật "Xoay tự động" của điện thoại.
 
 **Nếu màn hình đen:**
 - Mở `index.html` trong thư mục có `lib/three.min.js`, đừng tách file ra.
@@ -53,6 +69,24 @@ npm run build
 gradle -p android assembleDebug
 ```
 `npm run build` chép file web vào `android/app/src/main/assets/www` và tạo icon app. APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`. Kiểm tra cú pháp JS bằng `npm run lint`.
+
+## Build IPA (iOS)
+
+IPA do GitHub Actions tự build (`.github/workflows/ios-ipa.yml`, runner `macos-15`) mỗi lần push lên `main` hoặc chạy tay ở tab Actions. Quy trình: chép file web vào app → tạo icon 1024x1024 → tạo project Xcode bằng XcodeGen → `xcodebuild` không ký → đóng gói `TongHopKiemPhap.ipa` → đăng lên [Releases](https://github.com/toilalode/tutaohtml/releases/tag/ios-latest) (tag `ios-latest`, ghi đè mỗi lần build) và lưu thêm dạng Artifact.
+
+Build thủ công trên máy Mac (cần Xcode và XcodeGen):
+```
+npm run build:ios
+cd ios
+xcodegen generate --spec project.yml
+cd ..
+xcodebuild -project ios/TongHopKiemPhap.xcodeproj -scheme TongHopKiemPhap \
+  -configuration Release -sdk iphoneos -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+```
+`npm run build:ios` chép file web vào `ios/App/www`. File `.app` nằm ở `build/Build/Products/Release-iphoneos/`; bỏ vào thư mục `Payload` rồi nén zip thành `.ipa`.
+
+Nếu build bị treo hoặc bị hủy không có log, thường là do hàng chờ runner macOS; bấm **Re-run** ở tab Actions.
 
 ## Điều khiển
 
@@ -107,11 +141,12 @@ Thứ tự thẻ `<script>` trong `index.html` quyết định file nào ghi đ�
 | `server.js`, `package.json` | Server localhost |
 | `agents.md` | Quy tắc lập trình cho repo |
 | `android/` | Dự án Android (WebView bọc game), package `com.tutaohtml.kiemphap` |
-| `scripts/` | `sync-android-assets.js` (chép web vào app), `lint-js.js` (kiểm tra cú pháp) |
-| `.github/workflows/` | `pages.yml` (đăng web), `android-apk.yml` (build và đăng APK) |
+| `ios/` | Dự án iOS (Swift, WKWebView bọc game), mô tả bằng `ios/project.yml` (XcodeGen), bundle `com.tutaohtml.kiemphap` |
+| `scripts/` | `sync-android-assets.js` và `sync-ios-assets.js` (chép web vào app), `lint-js.js` (kiểm tra cú pháp) |
+| `.github/workflows/` | `pages.yml` (đăng web), `android-apk.yml` (build và đăng APK), `ios-ipa.yml` (build và đăng IPA chưa ký) |
 
-Khi thêm file `.js`/`.css` mới phải thêm vào danh sách `CORE` trong `sw.js` và tăng `V`. Bản APK tự lấy file mới khi build, không cần chỉnh gì thêm.
+Khi thêm file `.js`/`.css` mới phải thêm vào danh sách `CORE` trong `sw.js` và tăng `V`. Bản APK và IPA tự lấy file mới khi build, không cần chỉnh gì thêm.
 
 ## Lưu game
 
-Dùng localStorage, tự lưu mỗi 2 giây (kiếm, kiếm pháp, quy luật, kỷ lục; Phượng Tước lưu riêng ở `tm_pt_v1`). Xóa lưu: mở Console gõ `resetSave()`. `localhost:8000` và `IP-máy:8000` là hai bộ lưu riêng. Bản APK có bộ lưu riêng, không dùng chung với bản web.
+Dùng localStorage, tự lưu mỗi 2 giây (kiếm, kiếm pháp, quy luật, kỷ lục; Phượng Tước lưu riêng ở `tm_pt_v1`). Xóa lưu: mở Console gõ `resetSave()`. `localhost:8000` và `IP-máy:8000` là hai bộ lưu riêng. Bản APK và bản IPA mỗi bản có bộ lưu riêng, không dùng chung với bản web.
