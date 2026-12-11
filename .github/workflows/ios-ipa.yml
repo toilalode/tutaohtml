@@ -1,9 +1,21 @@
 name: Build iOS IPA (khong ky)
 
+# Chi build khi doi file game/ios; bo qua khi chi sua tai lieu hoac phan Android
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'android/**'
+      - 'scripts/sync-android-assets.js'
+      - '.github/workflows/android-apk.yml'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -11,6 +23,7 @@ permissions:
 jobs:
   build-ipa:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -64,7 +77,27 @@ jobs:
           name: tong-hop-kiem-phap-ios-unsigned
           path: TongHopKiemPhap.ipa
 
-      # Dang IPA len Releases (tag "ios-latest", ghi de moi lan build) de tai ve ky bang KSign
+      # Giu lai tung phien ban: tag ios-v<so lan build>, chi giu 10 ban moi nhat
+      - name: Publish versioned IPA release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="ios-v${{ github.run_number }}"
+          cp TongHopKiemPhap.ipa "TongHopKiemPhap-${TAG}.ipa"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" "TongHopKiemPhap-${TAG}.ipa" \
+            --title "IPA v${{ github.run_number }} (chưa ký)" \
+            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Ký bằng Sideloadly/AltStore/KSign trước khi cài." \
+            --target "$GITHUB_SHA" \
+            --latest=false
+          # Xoa cac ban cu, chi giu 10 ban moi nhat
+          gh release list --limit 100 --json tagName \
+            --jq '[.[] | select(.tagName | startswith("ios-v"))] | .[10:] | .[].tagName' |
+          while read -r OLD; do
+            [ -n "$OLD" ] && gh release delete "$OLD" --cleanup-tag --yes || true
+          done
+
+      # Dang IPA len Releases (tag "ios-latest", ghi de moi lan build) de co link tai co dinh
       - name: Publish IPA to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -73,4 +106,5 @@ jobs:
           gh release create ios-latest TongHopKiemPhap.ipa \
             --title "Tổng Hợp Kiếm Pháp - IPA mới nhất (chưa ký)" \
             --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Tải TongHopKiemPhap.ipa rồi ký bằng KSign trước khi cài." \
-            --target "$GITHUB_SHA"
+            --target "$GITHUB_SHA" \
+            --latest=false
