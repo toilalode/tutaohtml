@@ -1,5 +1,5 @@
 ---
-name:Kẻ Bí Ẩn
+name: Kẻ Bí Ẩn
 description: Hắn là một người giúp ngươi khi chơi 
 ---
 
