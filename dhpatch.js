@@ -1,4 +1,4 @@
-/* Định Hải Thần Trảm: Ngộ Không 3D khổng lồ phi kiếm, bay lên cầm kiếm nghiêng lưng, bỏ đoạn kiếm lên trên, nổi bật người chơi, xuyên thủng 1 lần sát thương */
+
 PATCHES['dinghai.js']=[
 [
 "function ovDraw(){\n",
@@ -80,7 +80,7 @@ PATCHES['dinghai.js']=[
 " await go(24,(f,n,k)=>{\n  const e=k*k*(3-2*k),a=e*PI,x=px0+(dx-px0)*e,y=py0+(100-py0)*e,z=pz0+(dz-pz0)*e;\n  sw.g.position.set(x,y,z);aim(sw.g,x,y+Math.cos(a)*20,z+Math.sin(a)*20);\n  shake=Math.max(shake,4)});\n",
 " await go(18,(f,n,k)=>{\n  const e=k*k,x=px0+(dx-px0)*e,y=py0+(11.6*3.6-py0)*e,z=pz0+(dz-pz0)*e;\n  if(form==2)fig.userData.aL.rotation.x=-3+2.4*Math.min(1,k*3);\n  sw.g.position.set(x,y,z);aim(sw.g,dx,0,dz);trail(x,y,z,f&1?ORL:HOT,3.4);shake=Math.max(shake,4)});\n"
 ],
-/* ===== Cảnh 3D chính diện sau khi xuyên thủng ===== */
+
 [
 "anc.x=dx;anc.y=0;anc.z=dz;camCut(h0+.8,48,22,22,anc);",
 "camCut(h0,Math.max(40,hyp(dx-p.x,dz-p.z)+26),16,12);"
