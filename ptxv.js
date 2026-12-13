@@ -1,10 +1,10 @@
 'use strict';
-/* Xi Vưu Dạng 2 — chuỗi kết liễu.
-   1) Chung Chương (N): giữ 1,5s → hiện thanh 2,5s → bấm N lần nữa (phuongtuoc.js + patch.js).
-   2) Nhất Vương Tài Quyết Lục chỉ có 1,75s để ra chiêu:
-      - Chúng Sinh Bình Giới Điệu (X): cutscene kết liễu (cine).
-      - Khúc Chung Trảm (Z): trời tối, chém mạnh, giết Xi Vưu Dạng 2 (zVar).
-   3) Biến thể 2 Đệ Ngũ Thức: giữ B 1,25s (không cần điều kiện) → bay cao, xoay dọc như biến thể 1, chém đều x20, chém cuối x100, nổ cutscene (s5v2). */
+
+
+
+
+
+
 (function(){
 const WHT=0xfff4d0,GLD=0xffd646,BLK=0x111111,RED=0xff2a2a,ORG=0xff8a1a,hyp=Math.hypot,PI=Math.PI,rnd=Math.random;
 const own=()=>P.sw==4;
@@ -38,7 +38,7 @@ function dark(on){
  if(on&&!dk){dk={s:skyM.material.color.getHex(),g:gr.material.color.getHex(),f:scene.fog.color.getHex()};skyM.material.color.setHex(0x0c0c16);gr.material.color.setHex(0x34344a);scene.fog.color.setHex(0x0c0c16)}
  else if(!on&&dk){skyM.material.color.setHex(dk.s);gr.material.color.setHex(dk.g);scene.fog.color.setHex(dk.f);dk=null}}
 
-/* Camera điện ảnh: nhìn ngang (trái/phải), chính diện nhân vật, góc thấp, chính diện quái */
+
 function shots(B){
  const p=player.position,th=()=>Math.atan2(B.x-p.x,B.z-p.z);
  return{th,
@@ -47,7 +47,7 @@ function shots(B){
   pLow:()=>{const a=th()+.9;setCam(p.x+Math.sin(a)*4.5,p.y+.5,p.z+Math.cos(a)*4.5,p.x,p.y+2.6,p.z)},
   bFront:(R,h,d)=>()=>{const a=th()+.4,r=R-st()*d;setCam(B.x-Math.sin(a)*r,h,B.z-Math.cos(a)*r,B.x,7,B.z)}}}
 
-/* ===== X: Chúng Sinh Bình Giới Điệu — cutscene kết liễu ===== */
+
 async function cine(){
  const e=ptXv.begin();if(!e)return;
  const bp=e.m.position,p=player.position,S=shots(bp),th=S.th;
@@ -117,7 +117,7 @@ async function cine(){
   try{camYaw=player.rotation.y+PI}catch(err){}
   if(ptXv.stage()===3)ptXv.end()}}
 
-/* ===== Z: Khúc Chung Trảm trong 1,75s — trời tối, chém mạnh, giết Xi Vưu Dạng 2 ===== */
+
 async function zVar(){
  const be=window.ptXv?ptXv.begin():null,fe=be||nearFoe(),p=player.position,B=fe?fe.m.position:{x:p.x+Math.sin(yaw)*14,y:0,z:p.z+Math.cos(yaw)*14};
  const live=()=>[B.x,B.z],S=shots(B);
@@ -150,7 +150,7 @@ async function zVar(){
   P.flyH=0;
   if(window.ptXv){if(killed){if(window.ptXvI&&ptXvI.unlockV2())setTimeout(()=>say('Mở khóa Đệ Ngũ Thức biến thể 2 — giữ nút B 1,25 giây',4200),5600);if(ptXv.stage()===3)ptXv.end()}else if(ptXv.stage()===2||ptXv.stage()===3)ptXv.back()}}}
 
-/* ===== Lửa ===== */
+
 function mkFire(){
  const N=520,pos=new Float32Array(N*3),col=new Float32Array(N*3),sd=[];
  for(let i=0;i<N;i++){sd.push([rnd()*6.283,2+rnd()*10,rnd(),.6+rnd()*1.4]);col.set([[1,.16,.16],[1,.54,.1],[1,.84,.27]][i%3],i*3)}
@@ -162,7 +162,7 @@ function fireStep(F,T,cx,cy,cz){
  F.geo.attributes.position.needsUpdate=true}
 function dropFire(F){scene.remove(F.pts);F.geo.dispose();F.pts.material.dispose()}
 
-/* ===== B giữ 1,25s: Đệ Ngũ Thức biến thể 2 ===== */
+
 const crescent=(R,A,w)=>{
  const sh=new THREE.Shape(),N=24;
  for(let i=0;i<=N;i++){const t=-A/2+A*i/N,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
@@ -201,7 +201,7 @@ async function s5v2(){
   cut(S.wide(42,26,.2));
   P.flyH=30;
   for(let f=0;f<44;f++){toB(.1);upd();await wait(1)}
-  /* Xoay dọc như bánh xe, chém đều x20 */
+
   sw=mkSword(RED,.7);hid=true;flipOn=true;
   pose=()=>{pb.rotation.x=0;PA.aR.rotation.set(-1.45,0,-.2);PA.aL.rotation.set(-1.45,0,.2)};
   cut(()=>{const a=st()*.7;setCam(p.x+Math.sin(a)*30,p.y+8,p.z+Math.cos(a)*30,p.x,p.y+1,p.z)});
@@ -216,7 +216,7 @@ async function s5v2(){
    if(f%24==0){hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
    if(f%24==12){hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
    shake=Math.max(shake,6);await wait(1)}
-  /* Gom lửa, dồn lực cho nhát cuối x100 */
+
   unflip();face=B;dark(true);
   pose=()=>{pb.rotation.x=.05;PA.aR.rotation.set(-2.7,0,-.3);PA.aL.rotation.set(-2.7,0,.3)};
   cut(S.pFront(11,1,0));
@@ -233,7 +233,7 @@ async function s5v2(){
    sw.position.set(p.x+fx*.8,p.y+2,p.z+fz*.8);sw.lookAt(p.x+fx*10,p.y-8,p.z+fz*10);await wait(1)}
   P.flyH=0;p.y=0;
   const[ex,ez]=live();
-  /* Nhát chém cuối x100 + vụ nổ cutscene */
+
   let be=null;
   if(window.ptXv&&ptXv.stage()>=0&&ptXv.stage()<=2){be=ptXv.take();if(be)ptXv.kill()}
   dropFire(F);F.k=0;wh.forEach(w=>drop(w.g));wh.length=0;
@@ -264,7 +264,7 @@ run=function(sp,k0){
   if(sp.sp=='pt7')return exec(zVar)}
  return baseRun(sp,k0)};
 
-/* Giữ B 1,25s */
+
 const HB=1.25;
 let hb=null,kbB=false,lastPid=null,lt=performance.now();
 const hbEl=document.createElement('div');hbEl.style.cssText='position:fixed;top:38%;left:50%;transform:translateX(-50%);width:min(40%,260px);height:12px;border:2px solid #ffd646;border-radius:7px;background:rgba(10,5,25,.85);z-index:145;display:none;pointer-events:none';
