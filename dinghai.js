@@ -4,7 +4,7 @@ const ST=4,M=1e8,PI=Math.PI,hyp=Math.hypot,LOW=!!window.LOW;
 const RED=0xff2a2a,HOT=0xffe9c8,ORG=0xff8c1a,ORL=0xffc27a,ORD=0xff5a0a,GLD=0xffc928,VQM=1e11,MKM=500,STUN=3,GRY=0x6a6a72,YEL=0xf2c230;
 const Z={sw:420,dive:3000,land:4000},X={cut:2500,tick:250,brk:14000},C={cut:7000,blast:24000},F={cut:6000,bolt:450,thr:9000,drop:60000};
 const dm=d=>d*M;
-/* Kích thước thật của khung game (đã xoay ngang) — dùng cho lớp 2D để hình không bị méo */
+
 const vdim=()=>{const d=ren&&ren.domElement,w=d&&d.clientWidth,h=d&&d.clientHeight;return w&&h?[w,h]:[Math.max(innerWidth,innerHeight),Math.min(innerWidth,innerHeight)]};
 SK[ST].z.n='Đệ Nhất Thức: Đạp Long Cung';SK[ST].z.sp='dh1';SK[ST].z.tot=(8*Z.sw+Z.dive+Z.land)/3*M;
 SK[ST].x.n='Đệ Nhị Thức: Đoái Linh Tiêu';SK[ST].x.sp='dh2';SK[ST].x.tot=(X.cut+36*X.tick+X.brk)/3*M;
@@ -114,7 +114,7 @@ function flare(life,sx,sy){
  const p=player.position,m=plane(beamTex(),1,.95);
  m.material.depthTest=false;m.renderOrder=700;
  add(m,life,(f,t)=>{m.position.set(p.x,p.y+(p.y>.6?1.8:1.4),p.z);m.lookAt(cam.position);m.scale.set(sx*(.6+t*.4),sy,1);m.material.opacity=.95*(1-t*t)})}
-/* ===== Lớp vẽ 2D kiểu anime cho Đệ Tam Thức Cấm Kị ===== */
+
 const ov={c:null,g:null,m:null,k:0,f:0,t0:0,form:1,W:0,H:0,sl:0,cl:null,veins:null};
 function ovOn(m){
  if(!ov.c){
@@ -248,31 +248,31 @@ function ovGiant(g,cx,cy,u,al,T){
  [-1,1].forEach(s=>{g.beginPath();g.moveTo(s*u*.08,-u*.5);g.bezierCurveTo(s*u*.2,-u*.85,s*u*.5,-u*.95,s*u*.55,-u*.6);g.stroke()});
  g.restore();
  ovVeins(g,cx,cy,u*1.1,.4*al,'#ffb020')}
-/* ===== Kiếm hồn khổng lồ (Định Hải Thần Châm): thay hình Tôn Ngộ Không khổng lồ ===== */
+
 function ovSoul(g,cx,cy,u,al,T){
  g.save();g.globalAlpha=al;
  const bob=Math.sin(T*2.2)*u*.02;
- /* hào quang vàng đỏ quanh kiếm */
+
  const gl=g.createRadialGradient(cx,cy,0,cx,cy,u*1.15);gl.addColorStop(0,'rgba(255,230,140,.85)');gl.addColorStop(.5,'rgba(255,150,60,.5)');gl.addColorStop(1,'rgba(150,20,10,0)');
  g.fillStyle=gl;g.fillRect(cx-u*1.6,cy-u*1.2,u*3.2,u*2.4);
- /* vòng hào quang xoay */
+
  g.save();g.translate(cx,cy+bob);g.rotate(T*.5);g.strokeStyle='rgba(255,222,120,.75)';g.lineWidth=Math.max(2,u*.012);g.lineCap='round';
  for(let i=0;i<8;i++){g.beginPath();g.arc(0,0,u*.62,i*.785,i*.785+.45);g.stroke()}
  g.restore();
- /* thanh kiếm hồn thẳng đứng, mũi hướng lên, rất to */
+
  const len=u*2.1,w=u*.36;
  g.save();g.shadowColor='rgba(255,190,60,.9)';g.shadowBlur=u*.08;
  ovSword(g,cx,cy-u*.98+bob,len,w,0,1);
  g.restore();
- /* sọc sáng chạy dọc thân kiếm */
+
  const sy=((T*.8)%1);g.globalAlpha=al*.55;g.fillStyle='rgba(255,255,255,.9)';
  g.fillRect(cx-w*.08,cy-u*.98+bob+len*.1+sy*len*.5,w*.16,u*.12);
  g.globalAlpha=al;
- /* mũ Đại Thánh vàng gắn trên chuôi: hai sừng cong */
+
  g.strokeStyle='#ffc84a';g.lineWidth=u*.016;g.lineCap='round';
  const hy=cy-u*.98+bob+len*.68+len*.045;
  [-1,1].forEach(s=>{g.beginPath();g.moveTo(cx+s*w*.9,hy);g.bezierCurveTo(cx+s*w*1.5,hy-u*.18,cx+s*w*2.1,hy-u*.2,cx+s*w*2.0,hy-u*.42);g.stroke()});
- /* linh hồn bay lên */
+
  for(let i=0;i<14;i++){
   const ph=(T*.45+i*.137)%1,x=cx+Math.sin(T*1.3+i*1.9)*u*.55,y=cy+u*.9-ph*u*1.9,r=u*(.03+.025*((i*.37)%1)),a=al*(1-ph);
   const sg=g.createRadialGradient(x,y,0,x,y,r*2.5);sg.addColorStop(0,'rgba(255,240,170,'+a+')');sg.addColorStop(1,'rgba(255,190,60,0)');
@@ -600,7 +600,7 @@ async function than(){
   if(f%(form==2?2:4)==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,10)}
   if(f%12==0)flash(ORL)});
  scene.remove(cover.m);cover=null;
- /* Sau khi kiếm xuyên thủng: bỏ cảnh 2D, quay 3D chính diện người chơi, phi kiếm nhỏ trước rồi kiếm to */
+
  ovOff();
  unhide();tint(BG);
  vortexOff=true;
@@ -613,7 +613,7 @@ async function than(){
  const th=mkSword(1,[ORG,HOT]),thS=form==2?2.8:1.6;keep(th.g);
  const hx=p.x+Math.sin(h0)*1.3,hy=p.y+2.4,hz=p.z+Math.cos(h0)*1.3;
  th.g.scale.setScalar(.01);
- /* kiếm nhỏ hiện ra trước mặt người chơi */
+
  await go(30,(f,n,k)=>{
   if(f%10==0)flash(ORG);
   th.g.scale.setScalar(thS*(.1+.9*Math.min(1,k*1.6)));
@@ -621,7 +621,7 @@ async function than(){
   if(f%6==0)gring(p.x,p.z,12,ORL,14,p.y+.3);
   shake=Math.max(shake,4);spinA=h0});
  cap('Định Hải Thần Trảm',1400);
- /* phi kiếm nhỏ */
+
  await go(20,(f,n,k)=>{
   const x=hx+(ax-hx)*k,z=hz+(az-hz)*k,y=hy+(1-hy)*k*k;
   th.g.position.set(x,y,z);aim(th.g,ax,1,az);spinA=h0;
@@ -631,7 +631,7 @@ async function than(){
  th.g.visible=false;
  impact(ax,az,1.6,ORG,F.thr,false);
  await go(20,()=>{});
- /* kiếm to phi sau, vụ nổ phá vỡ như cũ */
+
  if(back)back.g.visible=false;
  const[dx,dz]=target();
  anc.x=dx;anc.y=0;anc.z=dz;camCut(h0+.8,48,22,22,anc);
