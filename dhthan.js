@@ -1,8 +1,8 @@
 'use strict';
-/* Định Hải Thần Trảm (Đệ Tam Thức Cấm Kị) — bản cutscene 3D thay cho lớp 2D trong dinghai.js
-   v3: đoạn thái cực dùng KIẾM HỒN khổng lồ thay Tôn Ngộ Không; hình tròn thái cực làm phông phía sau
-   v4: Thần Châm: kiếm xuyên mây không còn tia sét/sát thương sét, đoạn giữa là Tôn Ngộ Không khổng lồ cầm Kim Cô Bổng (Đại Thánh không có kiếm hồn);
-       đoạn cuối (cả 2 dạng): phi kiếm nhỏ gây sát thương → phi kiếm lớn sát thương mạnh, nổ tròn + cột đỏ dọc; bỏ đoạn kiếm bay lên */
+
+
+
+
 window.DHTHAN_VER=6;console.log('dhthan.js v6 loaded');
 (function(){
 const M=1e8,PI=Math.PI;
@@ -74,7 +74,7 @@ function trail(x,y,z,col,sz){
  const m=new THREE.Mesh(G('S16',()=>new THREE.SphereGeometry(1,16,12)),mat(col,.8));
  m.position.set(x,y,z);m.scale.setScalar(sz);
  add(m,12,(f,t)=>{m.scale.setScalar(sz*(1-t*.6));m.material.opacity=.8*(1-t)})}
-/* Sét: lõi trắng + vỏ cam dày */
+
 function boltPath(a,b,col,jit){
  const g=new THREE.Group(),n=9;let px=a[0],py=a[1],pz=a[2];
  for(let i=1;i<=n;i++){
@@ -95,7 +95,7 @@ function buildClouds(){
   m.material.depthTest=false;m.renderOrder=500;
   m.scale.set(s,s*.28,s);m.position.set(Math.cos(a)*r,50+Math.random()*3,Math.sin(a)*r);g.add(m);items.push({m,a})}
  return{g,items}}
-/* ===== Hình tròn thái cực (phông sau kiếm hồn) ===== */
+
 let vTx=null;
 const vortexTex=()=>vTx||(vTx=tex((g,r)=>{
  for(let arm=0;arm<4;arm++){
@@ -112,8 +112,8 @@ function emblem(r){
  vor.position.z=.02;r1.position.z=.03;r2.position.z=.03;tj.position.z=.05;
  g.add(disc,vor,r1,r2,tj);g.userData={vor,tj,r2};
  return g}
-/* ===== Kiếm hồn: Tôn Ngộ Không hoá thành thanh kiếm khổng lồ ===== */
-/* Định Hải Thần Châm: cột sắt đỏ, hai đầu và các đai vàng (trục dọc theo +Z như mkSword) */
+
+
 function mkStaff(sc){
  const g=new THREE.Group(),ms=[];
  const part=(geo,c,z)=>{const m=mat(c,.9),k=new THREE.Mesh(geo,m);k.position.set(0,0,z);g.add(k);ms.push(m);return k};
@@ -134,7 +134,7 @@ function mkSoul(sc,staff){
  au.scale.set(sc*1.6,sc*1.6,sc*7);au.position.z=sc*5;
  g.add(sw.g,fg,au);
  return g}
-/* ===== Camera ===== */
+
 const cs={a:0,d:16,h:4,ly:2,ta:0,td:16,th:4,tly:2,an:null};
 function camInit(){cs.a=cs.ta=camYaw;cs.d=cs.td=Math.min(camDist,18);cs.h=cs.th=3;cs.ly=cs.tly=2;cs.an=null}
 function camCut(a,d,h,ly,an){cs.a=cs.ta=a;cs.d=cs.td=d;cs.h=cs.th=h;cs.ly=cs.tly=ly;cs.an=an||null}
@@ -170,15 +170,15 @@ async function than2(){
  const anc={x:0,y:0,z:0};
  camInit();CAM=camRender;SPIN=true;spinA=H0;POSE=armH;
  if(!f2){const o=findFm();if(o){o.visible=false;hidX.push(o)}emb=keep(emblem(2.2));embK=0;embB=1;emb.visible=false}
- /* A: chém đỏ cận cảnh */
+
  camCut(H0,9,2.6,2.4);
  await go(D.A1,()=>{spinA=H0});
  vcut(tx,tz,RED,3);vcut(tx,tz,ORG,2.4);sweepH(H0,2.4,HOT);hit(tx,tz,16,dm(F.cut),.6);flash(RED);shake=Math.max(shake,18);
  await go(D.A2,()=>{spinA=H0});
- /* B: bay lên */
+
  POSE=armUp;up(30);flash(HOT);camCut(H0,6,2,2.4);tint(YEL);FXK('aura',{life:40,col:GLD});
  await go(D.B,f=>{spinA=H0;if(f%10==0)gring(p.x,p.z,26,ORG,18)});
- /* C1: kiếm lớn xuyên mây */
+
  clouds=buildClouds();pierced=false;
  const sw=mkSword(3.6,[ORG,HOT]),bx=p.x-Math.sin(H0)*10,bz=p.z-Math.cos(H0)*10;
  clouds.g.position.set(bx,0,bz);keep(clouds.g);keep(sw.g);
@@ -194,7 +194,7 @@ async function than2(){
    }
   if(pierced&&!f2&&f%4==0){boltFrom([bx,50,bz],ORL)}});
  sw.g.visible=false;
- /* C2: tia sét (chỉ Đại Thánh; Thần Châm bỏ hẳn tia sét và sát thương sét, sang thẳng đoạn D) */
+
  if(!f2){
   anc.x=bx;anc.y=50;anc.z=bz;camCut(H0+1.2,46,-6,0,anc);
   await go(D.C2,f=>{
@@ -202,12 +202,12 @@ async function than2(){
    if(f%4==0){const[a,b]=target();hit(a,b,12,dm(F.bolt*2),.2);shake=Math.max(shake,8)}
    if(f%15==0)flash(ORL)})}
 
- /* D: thái cực — KIẾM HỒN khổng lồ (cả hai dạng); Đại Thánh có thêm hình tròn thái cực làm phông */
+
  const tipS=11.9*3.4,sx0=p.x-Math.sin(H0)*8,sz0=p.z-Math.cos(H0)*8,sy0=p.y+8;
  const fg0=findFig();if(fg0){fg0.visible=false;hidX.push(fg0)}
  big=null;
  if(!f2){
-  /* người chơi bị ẩn (isolate không cho phép), chỉ còn kiếm hồn + hình tròn */
+
   emb.visible=true;embFree=true;embK=0;embB=5;
   isolate([emb],BG);
   anc.x=sx0;anc.y=sy0+10;anc.z=sz0;camCut(H0+.5,62,4,4,anc);flash(HOT);
@@ -217,7 +217,7 @@ async function than2(){
    emb.position.set(sx0-cx*10,sy0+10,sz0-cz*10);
    if(f%20==0)flash(ORG);shake=Math.max(shake,3)})}
  else{
-  /* Thần Châm: Tôn Ngộ Không khổng lồ cầm Kim Cô Bổng, y hệt hình Đại Thánh phía sau khi bật Thần Châm */
+
   if(fg0){big=fg0.clone(true);big.visible=true;scene.add(big)}
   isolate(big?[player,big]:[player],BG);
   anc.x=p.x;anc.y=18;anc.z=p.z;camCut(H0+.5,64,8,10,anc);flash(HOT);
@@ -225,7 +225,7 @@ async function than2(){
    spinA=H0;const e=k*k*(3-2*k);
    if(big){const sc=4.6*(1+2.4*e),kk=sc/4.6;big.scale.setScalar(sc);big.position.set(p.x-Math.sin(H0)*7*kk*.5,p.y,p.z-Math.cos(H0)*7*kk*.5);big.rotation.y=H0}
    if(f%8==0)gring(sx0,sz0,24,GLD,20);shake=Math.max(shake,4)})}
- /* Phi kiếm nhỏ gây sát thương (cả 2 dạng, bay thẳng, không bay lên) */
+
  unhide();tint(BG);if(emb)emb.visible=false;embFree=false;
  clouds.g.visible=true;clouds.items.forEach(it=>{it.m.depthTest=true;it.m.renderOrder=0});
  const[ax,az]=target();
@@ -241,13 +241,13 @@ async function than2(){
   th.g.visible=false;vcut(ax,az,ORG,f2?3:2.4);impact(ax,az,f2?2.6:1.6,ORG,F.thr,false);
   if(f2)window.vfx.orb(ax,az,50,ORG,HOT)}
  await go(D.S3);
- /* Phi kiếm lớn: bay thẳng tới, sát thương mạnh, nổ tròn + cột đỏ thẳng dọc */
+
  const[dx,dz]=target();
  anc.x=dx;anc.y=0;anc.z=dz;camCut(H0+.8,48,22,22,anc);
  sw.g.visible=true;
  let px0=bx,py0=swY,pz0=bz,arm=null;const tipE=11.6*3.6;
  if(big&&fg0){
-  /* Tôn Ngộ Không khổng lồ tự tay phi kiếm lớn: giơ tay, kiếm hiện trong tay, rồi vung phi ra */
+
   const al=[],bl=[];fg0.traverse(o=>al.push(o));big.traverse(o=>bl.push(o));
   const i=al.indexOf(fg0.userData.aR);if(i>=0)arm=bl[i];
   const bs=big.scale.x;
