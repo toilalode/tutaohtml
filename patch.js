@@ -1,5 +1,5 @@
 'use strict';
-/* Nạp file gốc, thay các đoạn bên dưới rồi mới chạy. Sửa file gốc thì nhớ kiểm tra lại các chuỗi này. */
+
 const PATCHES={
 'dungeon.js':[
  ['HPX=1e14,','HPX=750,'],
@@ -24,7 +24,7 @@ const PATCHES={
  ['function toggleKH(){',"function toggleKH(){if(xvSeal)return toast('Xi Vưu phong ấn: cấm Kiếm Hồn Nhất Vương');"],
  ['function ttMenu(){',"function ttMenu(){if(xvSeal)return toast('Xi Vưu phong ấn: cấm Thiên Tướng');"],
  ['function endAll(){xvFree();','function endAll(){xvSeal=false;xvFree();'],
- /* Xi Vưu Dạng 2 — Chung Chương: giữ N 1,5s → hiện thanh còn 2,5s → bấm N lần nữa → Nhất Vương Tài Quyết Lục chỉ còn 1,75s để ra chiêu. Không có lời nhắc. */
+
  ['const XVH=4;let xh=null,xvFly=false;','const XVH=4,XG=1.5,XW=2.5,XP=1.75;let xh=null,xvFly=false,xvSeal=false;'],
  ["if(key=='xv2')setTimeout(()=>{if(PB&&PB.e===e&&PB.stage===0)say('Bất tử! Giữ nút Chung Chương (N) '+XVH+' giây để kết liễu',4200)},2600)}","}"],
  ["say('Chung Chương — giữ nút '+XVH+' giây',1400);",""],
