@@ -5,7 +5,7 @@ const NPHP=1e14;
 const goldSkin=()=>{try{const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return !!(d.up&&d.skin)}catch(e){return false}};
 const drop=g=>{scene.remove(g);freeObj(g)};
 const mkSword=(col,sc)=>{const g=new THREE.Group(),b=new THREE.Mesh(G('PTSB',()=>new THREE.BoxGeometry(.5,.15,7)),mat(col,.95)),gd=new THREE.Mesh(G('PTSG',()=>new THREE.BoxGeometry(2,.22,.3)),mat(GLD,.95));b.position.z=3.6;gd.position.z=.2;g.add(b,gd);g.scale.setScalar(sc);scene.add(g);return g};
-/* Nhát chém cong (vầng trăng khuyết dựng đứng) như hiệu ứng slash; luôn cùng một hướng, bay thẳng từ người chơi về phía quái */
+
 const crescent=(R,A,w)=>{
  const sh=new THREE.Shape(),N=24;
  for(let i=0;i<=N;i++){const t=-A/2+A*i/N,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
@@ -209,7 +209,7 @@ atk=function(){m1p=P.sw==4;try{baseAtk()}finally{m1p=false}};
 const baseMul=dmgMul;
 dmgMul=function(){const m=baseMul();return m1p?m*M1P/M1BASE:m};
 
-/* Áp Chế chỉ diệt được quái vô hạn máu khi là Áp Chế Nhất Vương (Phượng Tước/Nhất Vương + Kiếm Hồn Nhất Vương). Các Áp Chế khác vẫn gây sát thương nhưng không giết được. */
+
 {const baseKillInf=killInf;killInf=function(e){if(P.sw==4&&P.sty>=6&&P.kh>0)baseKillInf(e)}}
 
 try{GUIDE['Phượng Tước']=GUIDE['Phượng Tước'].replace('100 tỷ máu','100.000 tỷ máu')}catch(e){}
