@@ -3,13 +3,14 @@
 const ST=3,INK=0x16161c,PAPER=0xffffff,B=1e9,rnd=Math.random,hyp=Math.hypot;
 const Z_SPIN=450*B,Z_FIN=300*B,X_A=250*B,X_B=500*B,X_FIN=500*B,C_SLASH=600*B,C_FIN=400*B,V_MERGE=300*B,V_SLASH=400*B,V_BOOM=800*B,N_TAP=2000*B,N_SPIN=2500*B,N_FIN=5000*B;
 const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8,CLONE_BACK=14,CLONE_R=2,CLONE_SHOULDER=6.9,C_PAUSE=36;
+const XV_HOLD=1.25,XV_A=150*B,XV_B=1000*B,XV_FIN=1550*B;
 SK[ST].z={n:'Đệ Nhất Thức (1)',cd:360,sta:25,cdk:'t1',sp:'tcz',tot:Z_SPIN+Z_FIN};
 SK[ST].x={n:'Đệ Nhất Thức (2)',cd:420,sta:35,cdk:'t1',sp:'tcx',tot:X_A+X_B+X_FIN};
 SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp:'tcc',tot:C_SLASH+C_FIN};
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 Thái Cực nở quanh quái, rồi Thái Cực khổng lồ xoay dưới chân quái, cầm kiếm xoay dồn dập và chém Thái Cực Vạn Tượng Trảm. Tổng 3000 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh, dừng 0,6 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân khổng lồ nửa âm nửa dương (một nửa trắng, một nửa đen) hiện sau lưng, xoay kiếm liên tục như Đệ Nhất Thức (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
@@ -59,6 +60,27 @@ async function runX(){
  const[tx,tz]=target();
  finalSlash(tx,tz,X_FIN,20,30);FXK('boom',{x:tx,z:tz,r:26,col:INK});FXK('ring',{r:26,life:30,col:PAPER});
  await wait(20)}
+async function runXv(){
+ const L=['Thái Cực Sinh Lưỡng Nghi','Lưỡng Nghi Sinh Tứ Tượng','Tứ Tượng Sinh Bát Quái'];
+ FXK('back',{tex:texBagua,size:9,life:100});
+ for(let i=0;i<L.length;i++){
+  const n=2<<i,[sx,sz]=target();
+  say(L[i],700);flash(i&1?INK:PAPER);clones(n,i&1?INK:PURP);
+  for(let j=0;j<n;j++){const a=j/n*6.283+i,d=9+i*5;flatDisc(sx+Math.cos(a)*d,sz+Math.sin(a)*d,texTaiji,22+i*10,40,(j&1?-1:1)*.12)}
+  await spin(24,1+i*.4,XV_A,4)}
+ say('Bát Quái Định Càn Khôn',900);flash(PAPER);
+ const[hx,hz]=target();
+ flatDisc(hx,hz,texTaiji,320,70,.1);flatDisc(hx,hz,texBagua,240,70,-.12);flatDisc(hx,hz,texBaguaP,160,70,.16);
+ FXK('bagua',{r:20,life:150,col:PURP});FXK('back',{tex:texBagua,size:20,life:150});
+ pose=readyPose;await wait(24);pose=null;
+ say('Càn Khôn Hình Hóa Kiếm',900);flash(PURP);
+ await spin(110,2.5,XV_B,2);
+ say('Thái Cực Vạn Tượng Trảm',1400);
+ const[tx,tz]=target();
+ FXK('sky',{col:PAPER});FXK('sky',{col:INK});
+ finalSlash(tx,tz,XV_FIN,28,44);FXK('boom',{x:tx,z:tz,r:34,col:INK});FXK('ring',{r:34,life:30,col:PAPER});
+ flatDisc(tx,tz,texTaiji,360,50,.12);
+ await wait(24)}
 async function runC(sp){
  P.inv=Math.max(P.inv,70);say(sp.n,1000);
  const FR=72,per=C_SLASH/FR;
@@ -158,7 +180,32 @@ async function runN(sp){
 const HANDLERS={tcz:runZ,tcx:runX,tcc:runC,tcv:runV,tcn:runN};
 async function exec(h,sp){P.busy++;P.lk++;try{await h(sp)}catch(e){console.error(e)}finally{pose=null;hide=false;P.busy--;P.lk--}}
 const baseRun=run;
-run=function(sp,k0){const h=sp&&sp.sp&&HANDLERS[sp.sp];if(!h)return baseRun(sp,k0);return exec(h,sp)};
+let xvGo=false;
+run=function(sp,k0){const h=sp&&sp.sp&&HANDLERS[sp.sp];if(!h)return baseRun(sp,k0);if(xvGo&&h===runX){xvGo=false;return exec(runXv,sp)}return exec(h,sp)};
+let xv=null,xvKey=false,xvPid=-1,xvLast=performance.now();
+const xvEnd=()=>{xv=null;barHide()};
+const xvReady=()=>{const x=SK[ST].x;return P.sty==ST&&!paused&&P.hp>0&&!P.busy&&!P.lk&&!P.block&&!(P.dom5>0)&&!(P.cd[ST+x.cdk]>0)&&(P.nost>0||P.st>=x.sta*costMul().st)};
+const baseCast=cast;
+cast=function(k){
+ if(String(k).toLowerCase()=='x'&&!xv&&xvReady()){xv={t:0,pid:xvKey?null:xvPid};xvKey=false;return}
+ xvKey=false;
+ return baseCast(k)};
+const xvRelease=()=>{if(!xv)return;xvEnd();baseCast('X')};
+addEventListener('keydown',e=>{if(e.code=='KeyX'&&!e.repeat)xvKey=true},true);
+addEventListener('pointerdown',e=>{xvPid=e.pointerId},true);
+addEventListener('keyup',e=>{if(e.code=='KeyX'&&xv&&xv.pid===null)xvRelease()});
+addEventListener('pointerup',e=>{if(xv&&xv.pid!==null&&e.pointerId===xv.pid)xvRelease()});
+addEventListener('pointercancel',e=>{if(xv&&xv.pid!==null&&e.pointerId===xv.pid)xvRelease()});
+addEventListener('blur',()=>{if(xv&&xv.pid===null)xvEnd()});
+const launchXv=()=>{xvGo=true;baseCast('X');xvGo=false};
+(function xvTick(){
+ requestAnimationFrame(xvTick);
+ const n=performance.now(),dt=Math.min(.05,(n-xvLast)/1000);xvLast=n;
+ if(!xv)return;
+ if(paused||P.hp<=0||P.busy>0||P.lk>0)return xvEnd();
+ xv.t+=dt;
+ if(xv.t>.25)barShow(Math.min(1,xv.t/XV_HOLD));
+ if(xv.t>=XV_HOLD){xvEnd();launchXv()}})();
 const baseBuild=buildBtns;
 buildBtns=function(){baseBuild();const b=bt.N;if(b)b.addEventListener('pointerdown',e=>{nPid=e.pointerId;nTouch=true})};
 buildBtns();
