@@ -3,14 +3,14 @@
 const ST=3,INK=0x16161c,PAPER=0xffffff,B=1e9,rnd=Math.random,hyp=Math.hypot;
 const Z_SPIN=450*B,Z_FIN=300*B,X_A=250*B,X_B=500*B,X_FIN=500*B,C_SLASH=600*B,C_FIN=400*B,V_MERGE=300*B,V_SLASH=400*B,V_BOOM=800*B,N_TAP=2000*B,N_SPIN=2500*B,N_FIN=5000*B;
 const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8,CLONE_BACK=14,CLONE_R=2,CLONE_SHOULDER=6.9,C_PAUSE=36;
-const XV_HOLD=1.25,XV_A=150*B,XV_B=1000*B,XV_FIN=1550*B;
+const XV_HOLD=1.25,XV_A=150*B,XV_B=550*B,XV_SLASH=500*B,XV_FIN=1500*B,XV_CHARGE=45;
 SK[ST].z={n:'Đệ Nhất Thức (1)',cd:360,sta:25,cdk:'t1',sp:'tcz',tot:Z_SPIN+Z_FIN};
 SK[ST].x={n:'Đệ Nhất Thức (2)',cd:420,sta:35,cdk:'t1',sp:'tcx',tot:X_A+X_B+X_FIN};
 SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp:'tcc',tot:C_SLASH+C_FIN};
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 phân thân đứng trên đĩa Thái Cực xoay kiếm quanh bạn, rồi vụ nổ chiếu dạng cutscene 2D toàn màn hình (Càn Khôn Hình Hóa Kiếm, Thái Cực Bát Quái Trảm). Tổng 3000 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 phân thân đứng trên đĩa Thái Cực xoay kiếm quanh bạn, rồi phân thân xoay nhanh hơn kèm chém đen, khựng lại gồng, chém mạnh và kết thúc bằng cutscene nổ trắng, lửa cam, mờ dần. Tổng 3000 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh, dừng 0,6 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân khổng lồ nửa âm nửa dương (một nửa trắng, một nửa đen) hiện sau lưng, xoay kiếm liên tục như Đệ Nhất Thức (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
@@ -27,7 +27,7 @@ const spinPose=k=>()=>{const t=performance.now()/1000*12*k;PA.aL.rotation.set(1.
 const readyPose=()=>{PA.aR.rotation.set(-1.5,0,-.25);PA.aL.rotation.set(-1.5,0,.25)};
 const flatDisc=(x,z,t,size,life,spin)=>{const m=plane(t,1,.9);m.rotation.x=-Math.PI/2;m.position.set(x,.3,z);add(m,life,(f,k)=>{m.scale.setScalar(6+k*size);m.rotation.z+=spin;m.material.opacity=.9*(1-k)});return m};
 const finalSlash=(tx,tz,d,r,sh)=>{FXK('slash',{x:tx,z:tz,r,col:PAPER});FXK('slash',{x:tx,z:tz,r:r*.7,col:INK});FXK('boom',{x:tx,z:tz,r:r*.9,col:PURP});flash(PAPER);shake=Math.max(shake,sh);hit(tx,tz,r,d*3,3)};
-async function spin(frames,rate,total,every,tick){
+async function spin(frames,rate,total,every,tick,col){
  const p=player.position,R=ringT(SPIN_R),sw=mkSword(PAPER,.45),n=Math.ceil(frames/every),per=total/n;
  hide=true;pose=spinPose(rate);
  try{
@@ -37,7 +37,7 @@ async function spin(frames,rate,total,every,tick){
    R.arcs.forEach((m,i)=>{m.rotation.z+=(i&1?-1:1)*.42*rate});
    orbit(sw,cx,cy,cz,fx,fz,SPIN_R,f*.55*rate);
    if(tick)tick(f);
-   if(f%every==0){hit(ex,ez,12,per*3,.3);FXK('slash',{x:ex,z:ez,r:6,col:(f/every)&1?PAPER:INK});shake=Math.max(shake,3)}
+   if(f%every==0){hit(ex,ez,12,per*3,.3);FXK('slash',{x:ex,z:ez,r:6,col:col??((f/every)&1?PAPER:INK)});shake=Math.max(shake,3)}
    await wait(1)}
  }finally{hide=false;pose=null;drop(R.g);drop(sw)}}
 async function runZ(){
@@ -61,95 +61,13 @@ async function runX(){
  finalSlash(tx,tz,X_FIN,20,30);FXK('boom',{x:tx,z:tz,r:26,col:INK});FXK('ring',{r:26,life:30,col:PAPER});
  await wait(20)}
 const rn=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const CINE_F=250,CINE_HITS=31,CFONT='"Songti SC","Noto Serif CJK SC","PingFang SC","Heiti SC","Microsoft YaHei",serif',CTRI=[7,6,5,4,3,2,1,0];
-function cTaiji(g,x,y,r,rot){
- g.save();g.translate(x,y);g.rotate(rot);
- g.fillStyle='#f4f1ea';g.beginPath();g.arc(0,0,r,0,7);g.fill();
- g.fillStyle='#17171d';g.beginPath();g.arc(0,0,r,-1.5708,1.5708);g.arc(0,r/2,r/2,1.5708,-1.5708,true);g.arc(0,-r/2,r/2,1.5708,-1.5708,false);g.fill();
- g.beginPath();g.arc(0,r/2,r/6,0,7);g.fill();
- g.fillStyle='#f4f1ea';g.beginPath();g.arc(0,-r/2,r/6,0,7);g.fill();
- g.lineWidth=Math.max(2,r*.05);g.strokeStyle='#0a0a0e';g.beginPath();g.arc(0,0,r,0,7);g.stroke();
- g.restore()}
-function cTri(g,x,y,w,code,rot,col){
- g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;g.strokeStyle='#1a1405';g.lineWidth=Math.max(1,w*.02);
- const h=w*.15;
- for(let j=0;j<3;j++){
-  const yy=(j-1)*h*1.9-h/2;
-  if(code>>(2-j)&1){g.fillRect(-w/2,yy,w,h);g.strokeRect(-w/2,yy,w,h)}
-  else{g.fillRect(-w/2,yy,w*.42,h);g.strokeRect(-w/2,yy,w*.42,h);g.fillRect(w*.08,yy,w*.42,h);g.strokeRect(w*.08,yy,w*.42,h)}}
- g.restore()}
-function cChibi(g,x,y,s,rot,ang){
- g.save();g.translate(x,y);g.rotate(rot);g.lineJoin=g.lineCap='round';
- const lw=s*.07;
- g.lineWidth=lw;g.strokeStyle='#0d0d12';g.fillStyle='#f6f6f2';
- g.beginPath();g.moveTo(-s*.38,-s*.05);g.lineTo(s*.38,-s*.05);g.lineTo(s*.58,s*.95);g.lineTo(-s*.58,s*.95);g.closePath();g.fill();g.stroke();
- g.fillStyle='#17171d';g.fillRect(-s*.45,s*.38,s*.9,s*.1);
- g.fillStyle='#f1e8dc';g.beginPath();g.arc(0,-s*.5,s*.44,0,7);g.fill();g.stroke();
- g.fillStyle='#17171d';g.beginPath();
- for(let i=0;i<=8;i++){const a=Math.PI+i*Math.PI/8,r=s*.44*(i&1?1.35:1.05),px=Math.cos(a)*r,py=-s*.5+Math.sin(a)*r;i?g.lineTo(px,py):g.moveTo(px,py)}
- g.closePath();g.fill();g.stroke();
- for(let k=-1;k<=1;k+=2){
-  g.lineWidth=lw*1.2;g.beginPath();g.moveTo(k*s*.36,-s*.46);g.lineTo(k*s*.1,-s*.36);g.stroke();
-  g.fillStyle='#0d0d12';g.beginPath();g.arc(k*s*.2,-s*.28,s*.06,0,7);g.fill()}
- g.fillStyle='#fff';g.lineWidth=lw*.8;g.fillRect(-s*.2,-s*.18,s*.4,s*.1);g.strokeRect(-s*.2,-s*.18,s*.4,s*.1);
- g.beginPath();g.moveTo(0,-s*.18);g.lineTo(0,-s*.08);g.stroke();
- g.save();g.translate(0,s*.3);g.rotate(ang);
- g.lineWidth=lw*2;g.beginPath();g.moveTo(-s*1.7,0);g.lineTo(s*1.7,0);g.stroke();
- g.strokeStyle='#eceef5';g.lineWidth=lw*.8;g.stroke();
- g.fillStyle='#ffd646';g.fillRect(-s*.06,-s*.2,s*.12,s*.4);
- g.restore();
- g.fillStyle='#f1e8dc';g.strokeStyle='#0d0d12';g.lineWidth=lw*.8;
- g.beginPath();g.arc(-s*.14,s*.3,s*.1,0,7);g.fill();g.stroke();
- g.beginPath();g.arc(s*.14,s*.3,s*.1,0,7);g.fill();g.stroke();
- g.restore()}
-function cBg(g,W,H,c0,c1){
- const gr=g.createRadialGradient(W/2,H/2,H*.1,W/2,H/2,Math.hypot(W,H)*.6);gr.addColorStop(0,c0);gr.addColorStop(1,c1);
- g.fillStyle=gr;g.fillRect(0,0,W,H)}
+const CINE_F=50;
 function cLines(g,W,H,f,col,n,inner){
  g.save();g.strokeStyle=col;g.lineWidth=Math.max(1,H*.004);
  for(let i=0;i<n;i++){
   const a=rn(i)*6.283,r0=H*(inner+rn(i+9)*.2),r1=r0+H*(.3+rn(i+5)*.6)*(.6+.4*Math.sin(f*.5+i));
   g.globalAlpha=.25+rn(i+3)*.5;g.beginPath();g.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);g.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);g.stroke()}
  g.restore()}
-function cCap(g,W,H,zh,vi,a){
- g.save();g.globalAlpha=a;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- g.font='900 '+(H*.14)+'px '+CFONT;g.lineWidth=H*.014;g.strokeStyle='#0b0b10';g.fillStyle='#fff';
- g.strokeText(zh,W/2,H*.8);g.fillText(zh,W/2,H*.8);
- g.font='900 '+(H*.06)+'px '+CFONT;g.fillStyle='#ffd646';
- g.strokeText(vi,W/2,H*.91);g.fillText(vi,W/2,H*.91);
- g.restore()}
-function cB(g,W,H,f){
- cBg(g,W,H,'#6a1010','#0b0508');
- const z=1+.05*Math.sin(f*.2);
- g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);
- for(let i=0;i<8;i++){const a=i/8*6.283+f*.03;cTri(g,W/2+Math.cos(a)*W*.42,H/2+Math.sin(a)*H*.4,H*.16,CTRI[i],a+1.5708,'#e8e04a')}
- [[-.3,.06,.26,1],[0,0,.34,-1],[.3,.06,.26,1]].forEach(([dx,dy,rr,dir],i)=>{
-  const x=W/2+dx*W,y=H/2+dy*H,r=H*rr;
-  cTaiji(g,x,y,r,f*.04*dir+i);cChibi(g,x,y+r*.05,r*.5,0,f*.3*dir+i)});
- g.restore();
- cLines(g,W,H,f,'#fff',26,.45);
- cCap(g,W,H,'乾坤形化劍','Càn Khôn Hình Hóa Kiếm',Math.min(1,f/8))}
-function cD(g,W,H,f){
- cBg(g,W,H,'#2a0606','#050203');
- for(let i=0;i<10;i++){const y=rn(i+20)*H,h=H*(.03+rn(i+30)*.06);g.fillStyle=i&1?'#b01818':'#400a0a';g.fillRect(i&1?W*.6:0,y,W*.4,h)}
- cTaiji(g,W/2,H*.5,H*.92,f*.1);
- g.save();g.translate(W/2,H/2);g.rotate(f*.1);g.lineWidth=H*.012;
- for(let i=0;i<14;i++){
-  g.strokeStyle=i&1?'rgba(255,255,255,.55)':'rgba(10,10,14,.6)';
-  const r=H*(.12+i*.06),a0=rn(i)*6.283;g.beginPath();g.arc(0,0,r,a0,a0+1.6+rn(i+4)*1.8);g.stroke()}
- g.restore();
- for(let i=0;i<5;i++){
-  const t=(f*.02+i/5)%1,rx=W*(.08+t*.5);
-  g.strokeStyle='rgba(255,255,255,'+(.6*(1-t))+')';g.lineWidth=H*.006;g.beginPath();g.ellipse(W/2,H*.9,rx,rx*.12,0,0,7);g.stroke()}
- for(let i=0;i<5;i++){const a=i/5*6.283+f*.06;cChibi(g,W/2+Math.cos(a)*H*.5,H/2+Math.sin(a)*H*.28,H*.06,a,f*.4+i)}}
-function cE(g,W,H,f){
- cBg(g,W,H,'#d9d4c8','#6c675e');
- cLines(g,W,H,f,'#111',40,.3);
- for(let i=0;i<8;i++){const a=i/8*6.283-f*.05;cTri(g,W/2+Math.cos(a)*H*.5,H/2+Math.sin(a)*H*.5,H*.15,CTRI[i],a+1.5708,'#e2d640')}
- cTaiji(g,W/2,H*.5,H*.34,f*.03);
- cChibi(g,W/2,H*.52,H*.2,0,-1.3+Math.min(1,f/30)*2.6);
- cLines(g,W,H,f,'#fff',18,.2);
- cCap(g,W,H,'太極八卦斬','Thái Cực Bát Quái Trảm',Math.min(1,f/8))}
 function cF(g,W,H,f){
  const R=Math.hypot(W,H)*.7;
  g.save();g.globalAlpha=f>30?1-(f-30)/20:1;
@@ -164,23 +82,13 @@ function cF(g,W,H,f){
   gr.addColorStop(0,'#fffbe0');gr.addColorStop(.35,'#ffd23a');gr.addColorStop(.75,'#ff7a12');gr.addColorStop(1,'rgba(160,20,0,.85)');
   g.fillStyle=gr;g.beginPath();g.arc(W/2,H/2,r,0,7);g.fill()}
  g.restore()}
-function cineDraw(g,W,H,f){
- g.clearRect(0,0,W,H);
- if(f<18){g.fillStyle='#fff';g.beginPath();g.arc(W/2,H/2,Math.hypot(W,H)*.6*f/18,0,7);g.fill();return}
- if(f<84)cB(g,W,H,f-18);
- else if(f<94){g.fillStyle='#fff';g.fillRect(0,0,W,H);return}
- else if(f<150)cD(g,W,H,f-94);
- else if(f<200)cE(g,W,H,f-150);
- else{cF(g,W,H,f-200);return}
- const fade=f<24?1-(f-18)/6:f<100&&f>=94?1-(f-94)/6:f>=150&&f<156?1-(f-150)/6:0;
- if(fade>0){g.fillStyle='rgba(255,255,255,'+fade+')';g.fillRect(0,0,W,H)}}
 async function cine2d(onFrame){
  const c=document.createElement('canvas'),W=Math.round(VW()*.5),H=Math.round(VH()*.5);
  c.width=W;c.height=H;
  Object.assign(c.style,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%',zIndex:'120',pointerEvents:'none'});
  document.body.appendChild(c);
  const g=c.getContext('2d');
- try{for(let f=0;f<CINE_F;f++){cineDraw(g,W,H,f);onFrame(f);await wait(1)}}
+ try{for(let f=0;f<CINE_F;f++){g.clearRect(0,0,W,H);cF(g,W,H,f);onFrame(f);await wait(1)}}
  finally{c.remove()}}
 const mkSpinners=(n,rr,off)=>{
  const p=player.position;
@@ -207,13 +115,18 @@ async function runXv(){
    say(L[i],700);flash(i&1?INK:PAPER);FXK('ring',{r:12+i*6,life:26,col:PAPER});
    await spin(40,1+i*.4,XV_A,4,f=>stepSpinners(SP,f,1+i*.4))}
   say('Bát Quái Định Càn Khôn',900);flash(PAPER);FXK('bagua',{r:20,life:150,col:PURP});
-  await spin(30,2.6,0,4,f=>stepSpinners(SP,f,2.6));
-  say('Càn Khôn Hình Hóa Kiếm',900);flash(PURP);
+  await spin(90,4,XV_B,3,f=>{
+   stepSpinners(SP,f,4);
+   if(f%3==0){const[ex,ez]=target(),a=rnd()*6.283,d=rnd()*6;FXK('slash',{x:ex+Math.cos(a)*d,z:ez+Math.sin(a)*d,r:5+rnd()*5,col:INK})}},INK);
+  say('Càn Khôn Hình Hóa Kiếm',900);pose=readyPose;FXK('ring',{r:14,life:XV_CHARGE,col:INK});
+  for(let f=0;f<XV_CHARGE;f++){if(f%15==0){FXK('ring',{r:10-f/6,life:14,col:f%30?INK:PURP});shake=Math.max(shake,2+f/8)}await wait(1)}
+  pose=null;say('Thái Cực Bát Quái Trảm',1200);
+  const[sx,sz]=target();
+  finalSlash(sx,sz,XV_SLASH,24,36);FXK('slash',{x:sx,z:sz,r:30,col:INK});
+  await wait(18);
   dropSpinners(SP);
   await cine2d(f=>{
-   if(f>=18&&f<200&&f%6==0){const[ex,ez]=target();hit(ex,ez,16,XV_B/CINE_HITS*3,.3)}
-   if(f==84||f==150||f==200)flash(PAPER);
-   if(f==210){const[tx,tz]=target();FXK('sky',{col:PAPER});FXK('sky',{col:INK});finalSlash(tx,tz,XV_FIN,28,44);FXK('boom',{x:tx,z:tz,r:34,col:INK});FXK('ring',{r:34,life:30,col:PAPER})}});
+   if(f==8){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:34,col:PAPER});FXK('ring',{r:34,life:30,col:INK});hit(tx,tz,34,XV_FIN*3,5);shake=Math.max(shake,44)}});
   await wait(10)
  }finally{dropSpinners(SP)}}
 async function runC(sp){
