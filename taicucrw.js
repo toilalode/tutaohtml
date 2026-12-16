@@ -3,14 +3,14 @@
 const ST=3,INK=0x16161c,PAPER=0xffffff,B=1e9,rnd=Math.random,hyp=Math.hypot;
 const Z_SPIN=450*B,Z_FIN=300*B,X_A=250*B,X_B=500*B,X_FIN=500*B,C_SLASH=600*B,C_FIN=400*B,V_MERGE=300*B,V_SLASH=400*B,V_BOOM=800*B,N_TAP=2000*B,N_SPIN=2500*B,N_FIN=5000*B;
 const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8,CLONE_BACK=14,CLONE_R=2,CLONE_SHOULDER=6.9,C_PAUSE=36;
-const XV_HOLD=1.25,XV_A=150*B,XV_B=550*B,XV_SLASH=500*B,XV_FIN=1500*B,XV_CHARGE=45;
+const XV_HOLD=1.25,XV_A=150*B,XV_B=500*B,XV_SLASH=700*B,XV_FIN=1500*B,XV_CHARGE=45,XV_SPIN=360,XV_RAISE=60;
 SK[ST].z={n:'Đệ Nhất Thức (1)',cd:360,sta:25,cdk:'t1',sp:'tcz',tot:Z_SPIN+Z_FIN};
 SK[ST].x={n:'Đệ Nhất Thức (2)',cd:420,sta:35,cdk:'t1',sp:'tcx',tot:X_A+X_B+X_FIN};
 SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp:'tcc',tot:C_SLASH+C_FIN};
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
 NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 phân thân đứng trên đĩa Thái Cực xoay kiếm quanh bạn, rồi phân thân xoay nhanh hơn kèm chém đen, khựng lại gồng, chém mạnh và kết thúc bằng cutscene nổ trắng, lửa cam, mờ dần. Tổng 3000 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 phân thân đứng trên đĩa Thái Cực xoay kiếm quanh bạn, rồi bạn giơ kiếm dọc thẳng lên trời, phân thân xoay nhanh hơn kèm chém đen suốt 6 giây (500 tỷ), khựng lại gồng, Thái Cực Bát Quái Trảm (700 tỷ) và kết thúc bằng cutscene nổ trắng, nổ tròn cam, cột nổ cam thẳng đứng, mờ dần. Tổng 3150 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh, dừng 0,6 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân khổng lồ nửa âm nửa dương (một nửa trắng, một nửa đen) hiện sau lưng, xoay kiếm liên tục như Đệ Nhất Thức (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
@@ -61,7 +61,7 @@ async function runX(){
  finalSlash(tx,tz,X_FIN,20,30);FXK('boom',{x:tx,z:tz,r:26,col:INK});FXK('ring',{r:26,life:30,col:PAPER});
  await wait(20)}
 const rn=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const CINE_F=50;
+const CINE_F=85;
 function cLines(g,W,H,f,col,n,inner){
  g.save();g.strokeStyle=col;g.lineWidth=Math.max(1,H*.004);
  for(let i=0;i<n;i++){
@@ -69,18 +69,20 @@ function cLines(g,W,H,f,col,n,inner){
   g.globalAlpha=.25+rn(i+3)*.5;g.beginPath();g.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);g.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);g.stroke()}
  g.restore()}
 function cF(g,W,H,f){
- const R=Math.hypot(W,H)*.7;
- g.save();g.globalAlpha=f>30?1-(f-30)/20:1;
- g.fillStyle='#fff';g.fillRect(0,0,W,H);
- cLines(g,W,H,f,'#000',60,.05);
- if(f>=8){
-  const r=R*Math.min(1,(f-8)/26);
-  g.fillStyle='#ff9a1f';g.beginPath();
-  for(let i=0;i<=28;i++){const a=i/28*6.283+f*.05,rr=r*(i&1?1.12:.82);i?g.lineTo(W/2+Math.cos(a)*rr,H/2+Math.sin(a)*rr):g.moveTo(W/2+Math.cos(a)*rr,H/2+Math.sin(a)*rr)}
-  g.closePath();g.fill();
-  const gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,r);
-  gr.addColorStop(0,'#fffbe0');gr.addColorStop(.35,'#ffd23a');gr.addColorStop(.75,'#ff7a12');gr.addColorStop(1,'rgba(160,20,0,.85)');
+ g.save();
+ if(f<12){g.fillStyle='#fff';g.fillRect(0,0,W,H);cLines(g,W,H,f,'#000',60,.05);g.restore();return}
+ g.globalAlpha=f>66?Math.max(0,1-(f-66)/18):1;
+ g.fillStyle='#1c0600';g.fillRect(0,0,W,H);
+ if(f<40){
+  const r=H*.8*Math.min(1,(f-11)/18),gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,r);
+  gr.addColorStop(0,'#fffbe0');gr.addColorStop(.4,'#ffd23a');gr.addColorStop(.85,'#ff7a12');gr.addColorStop(1,'#a01400');
   g.fillStyle=gr;g.beginPath();g.arc(W/2,H/2,r,0,7);g.fill()}
+ else{
+  const w=W*.55*Math.min(1,(f-39)/10)*(1+.06*Math.sin(f*1.7)),gr=g.createLinearGradient(W/2-w/2,0,W/2+w/2,0);
+  gr.addColorStop(0,'rgba(160,20,0,0)');gr.addColorStop(.2,'#ff7a12');gr.addColorStop(.38,'#ffd23a');gr.addColorStop(.5,'#fffbe0');gr.addColorStop(.62,'#ffd23a');gr.addColorStop(.8,'#ff7a12');gr.addColorStop(1,'rgba(160,20,0,0)');
+  g.fillStyle=gr;g.fillRect(W/2-w/2,0,w,H);
+  g.fillStyle='#ff9a1f';g.beginPath();g.ellipse(W/2,H,w*.7,H*.12,0,0,7);g.fill()}
+ if(f<18){g.globalAlpha=(18-f)/6;g.fillStyle='#fff';g.fillRect(0,0,W,H)}
  g.restore()}
 async function cine2d(onFrame){
  const c=document.createElement('canvas'),W=Math.round(VW()*.5),H=Math.round(VH()*.5);
@@ -115,9 +117,13 @@ async function runXv(){
    say(L[i],700);flash(i&1?INK:PAPER);FXK('ring',{r:12+i*6,life:26,col:PAPER});
    await spin(40,1+i*.4,XV_A,4,f=>stepSpinners(SP,f,1+i*.4))}
   say('Bát Quái Định Càn Khôn',900);flash(PAPER);FXK('bagua',{r:20,life:150,col:PURP});
-  await spin(90,4,XV_B,3,f=>{
+  const up=mkSword(PAPER,.7),pp=player.position;
+  up.rotation.x=-Math.PI/2;hide=true;pose=()=>{PA.aR.rotation.set(-3.1,0,0);PA.aL.rotation.set(-3.1,0,0)};
+  try{for(let f=0;f<XV_RAISE;f++){up.position.set(pp.x,pp.y+2+Math.min(1,f/20)*1.8,pp.z);stepSpinners(SP,f,1);await wait(1)}}
+  finally{hide=false;pose=null;drop(up)}
+  await spin(XV_SPIN,4,XV_B,6,f=>{
    stepSpinners(SP,f,4);
-   if(f%3==0){const[ex,ez]=target(),a=rnd()*6.283,d=rnd()*6;FXK('slash',{x:ex+Math.cos(a)*d,z:ez+Math.sin(a)*d,r:5+rnd()*5,col:INK})}},INK);
+   if(f%4==0){const[ex,ez]=target(),a=rnd()*6.283,d=rnd()*6;FXK('slash',{x:ex+Math.cos(a)*d,z:ez+Math.sin(a)*d,r:5+rnd()*5,col:INK})}},INK);
   say('Càn Khôn Hình Hóa Kiếm',900);pose=readyPose;FXK('ring',{r:14,life:XV_CHARGE,col:INK});
   for(let f=0;f<XV_CHARGE;f++){if(f%15==0){FXK('ring',{r:10-f/6,life:14,col:f%30?INK:PURP});shake=Math.max(shake,2+f/8)}await wait(1)}
   pose=null;say('Thái Cực Bát Quái Trảm',1200);
@@ -126,7 +132,8 @@ async function runXv(){
   await wait(18);
   dropSpinners(SP);
   await cine2d(f=>{
-   if(f==8){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:34,col:PAPER});FXK('ring',{r:34,life:30,col:INK});hit(tx,tz,34,XV_FIN*3,5);shake=Math.max(shake,44)}});
+   if(f==40)flash(GOLD);
+   if(f==12){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:34,col:PAPER});FXK('ring',{r:34,life:30,col:INK});hit(tx,tz,34,XV_FIN*3,5);shake=Math.max(shake,44)}});
   await wait(10)
  }finally{dropSpinners(SP)}}
 async function runC(sp){
