@@ -3,20 +3,28 @@
 const ST=3,INK=0x16161c,PAPER=0xffffff,B=1e9,rnd=Math.random,hyp=Math.hypot;
 const Z_SPIN=450*B,Z_FIN=300*B,X_A=250*B,X_B=500*B,X_FIN=500*B,C_SLASH=600*B,C_FIN=400*B,V_MERGE=300*B,V_SLASH=400*B,V_BOOM=800*B,N_TAP=2000*B,N_SPIN=2500*B,N_FIN=5000*B;
 const SPIN_R=3.4,HOLD=30,CHARGE=240,CLONE_GAP=8,CLONE_BACK=14,CLONE_R=2,CLONE_SHOULDER=6.9,C_PAUSE=36;
-const XV_HOLD=1.25,XV_A=150*B,XV_B=500*B,XV_SLASH=700*B,XV_FIN=1500*B,XV_CHARGE=45,XV_SPIN=360,XV_RAISE=60;
+const XV_HOLD=1.25,XV_A=150*B,XV_B=500*B,XV_SLASH=700*B,XV_BOOM=[400*B,500*B,600*B],XV_CHARGE=45,XV_SPIN=360,XV_RAISE=60;
 SK[ST].z={n:'Đệ Nhất Thức (1)',cd:360,sta:25,cdk:'t1',sp:'tcz',tot:Z_SPIN+Z_FIN};
 SK[ST].x={n:'Đệ Nhất Thức (2)',cd:420,sta:35,cdk:'t1',sp:'tcx',tot:X_A+X_B+X_FIN};
 SK[ST].c={n:'Đệ Nhị Thức: Thái Cực Lộng Vân Thủ',cd:420,sta:30,sp:'tcc',tot:C_SLASH+C_FIN};
 SK[ST].v={n:'Đệ Tam Thức: Âm Dương Cửu Cung Trảm',cd:420,sta:30,sp:'tcv',tot:V_MERGE+V_SLASH+V_BOOM};
 SK[ST].n={n:'Đệ Tứ Thức: Âm Dương Bát Quái Trảm',cd:300,sta:20,need:'dom4',sp:'tcn',tot:N_SPIN+N_FIN};
-NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Tổng 750 tỷ sát thương gốc.';
-NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: lần lượt 2, 4, 8 phân thân đứng trên đĩa Thái Cực xoay kiếm quanh bạn, rồi bạn giơ kiếm dọc thẳng lên trời, phân thân xoay nhanh hơn kèm chém đen suốt 6 giây (500 tỷ), khựng lại gồng, Thái Cực Bát Quái Trảm (700 tỷ) và kết thúc bằng cutscene nổ trắng, nổ tròn cam, cột nổ cam thẳng đứng, mờ dần. Tổng 3150 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
+NOTE[ST].z='Niệm 4 câu chú, xoay kiếm liên tục bằng hai tay trên mặt đất rồi chém một nhát. Hình Thái Cực hiện sau lưng và dưới chân suốt chiêu cho đến khi chiêu kết thúc. Tổng 750 tỷ sát thương gốc.';
+NOTE[ST].x='Niệm tới Bát Quái Định Càn Khôn thì hình bát quái to gấp đôi, dừng 0,4 giây chuẩn bị cầm kiếm, sau đó cầm kiếm xoay mạnh và nhanh hơn rồi Thái Cực Bát Quái Trảm chém một nhát cực mạnh. Hình Thái Cực hiện sau lưng và dưới chân suốt chiêu cho đến khi chiêu kết thúc. Tổng 1250 tỷ sát thương gốc. Giữ X 1,25 giây (thanh tích luỹ hiện trên hàng chiêu) để dùng biến thể: Thái Cực khổng lồ hiện sau lưng và dưới chân suốt chiêu, Thái Cực nhỏ luôn ở sau lưng bạn và từng phân thân; lần lượt 2, 4, 8 phân thân xoay kiếm quanh bạn, rồi bạn giơ kiếm dọc thẳng lên trời, phân thân xoay nhanh hơn kèm chém đen suốt 6 giây (500 tỷ), khựng lại gồng, Thái Cực Bát Quái Trảm (700 tỷ) và kết thúc bằng cutscene 3 vụ nổ liên tiếp: nổ trắng 400 tỷ, nổ tròn cam 500 tỷ, nổ thẳng dọc 600 tỷ. Tổng 3150 tỷ sát thương gốc; bấm nhả sớm thì dùng bản thường.';
 NOTE[ST].c='Chém loạn xạ siêu nhanh, dừng 0,6 giây rồi đánh một đòn khá mạnh. Bất tử ~1.2 giây. Tổng 1000 tỷ sát thương gốc.';
 NOTE[ST].v='Hình Thái Cực khổng lồ gấp đôi dưới chân, 10 phân thân lần lượt hợp nhất rồi chém tạo vụ nổ âm dương. Tổng 1500 tỷ sát thương gốc.';
 NOTE[ST].n='Cần Vô Địch Chi Cảnh đang bật. Bấm nhẹ: 1 nhát chém 2000 tỷ. Giữ hơn 0,5 giây: phân thân khổng lồ nửa âm nửa dương (một nửa trắng, một nửa đen) hiện sau lưng, xoay kiếm liên tục như Đệ Nhất Thức (tổng 2500 tỷ khi giữ đủ 4 giây); nhả phím thì phân thân biến mất và chém 5000 tỷ.';
 let pose=null,hide=false,nTouch=false,nPid=-1;
-{const rd=ren.render.bind(ren);ren.render=function(s,c){try{if(hide){PA.sb.visible=false;PA.sg.visible=false;SWH.visible=false}if(pose)pose()}catch(e){}return rd(s,c)}}
+const live=new Set();
+{const rd=ren.render.bind(ren);ren.render=function(s,c){try{if(hide){PA.sb.visible=false;PA.sg.visible=false;SWH.visible=false}if(pose)pose();live.forEach(u=>u())}catch(e){}return rd(s,c)}}
 const drop=g=>{scene.remove(g);freeObj(g)};
+const deco=[],tNow=()=>performance.now()/1000;
+const pinned=(m,place)=>{const u=()=>place(m);live.add(u);scene.add(m);u();return()=>{live.delete(u);drop(m)}};
+const adorn=(m,place)=>{deco.push(pinned(m,place))};
+const clearDeco=()=>deco.splice(0).forEach(f=>f());
+const behindAt=(o,x,y,z,sp)=>{o.position.set(x,y,z);o.lookAt(cam.position);o.rotateZ(tNow()*sp)};
+const taijiFloor=(size,op)=>{const m=plane(texTaiji,size,op);m.rotation.x=-Math.PI/2;adorn(m,o=>{const p=player.position;o.position.set(p.x,p.y+.12,p.z);o.rotation.z=-tNow()*.5})};
+const taijiBack=(size,op,back,up)=>{const m=plane(texTaiji,size,op);adorn(m,o=>{const p=player.position;behindAt(o,p.x-Math.sin(yaw)*back,p.y+up,p.z-Math.cos(yaw)*back,.6)})};
 const mkSword=(col,sc)=>{const g=new THREE.Group(),b=new THREE.Mesh(G('TCSB',()=>new THREE.BoxGeometry(.5,.15,7)),mat(col,.95)),gd=new THREE.Mesh(G('TCSG',()=>new THREE.BoxGeometry(2,.22,.3)),mat(PURP,.95));b.position.z=3.6;gd.position.z=.2;g.add(b,gd);g.scale.setScalar(sc);scene.add(g);return g};
 function ringT(r){
  const g=new THREE.Group(),arcs=[];
@@ -42,14 +50,14 @@ async function spin(frames,rate,total,every,tick,col){
  }finally{hide=false;pose=null;drop(R.g);drop(sw)}}
 async function runZ(){
  const L=['Thái Cực Sinh Lưỡng Nghi','Lưỡng Nghi Sinh Tứ Tượng','Tứ Tượng Sinh Bát Quái','Bát Quái Định Càn Khôn'];
- clones(3,PURP);FXK('back',{tex:texBagua,size:9,life:100});
+ clones(3,PURP);taijiFloor(14,.8);taijiBack(9,.85,3.5,3.8);
  await spin(L.length*24+60,1,Z_SPIN,4,f=>{if(f%24==0&&f/24<L.length)say(L[f/24],700)});
  const[tx,tz]=target();
  finalSlash(tx,tz,Z_FIN,14,16);
  await wait(16)}
 async function runX(){
  const L=['Thái Cực Sinh Lưỡng Nghi','Lưỡng Nghi Sinh Tứ Tượng','Tứ Tượng Sinh Bát Quái'];
- clones(3,PURP);FXK('bagua',{r:8,life:100,col:PURP});FXK('back',{tex:texBagua,size:9,life:100});
+ clones(3,PURP);FXK('bagua',{r:8,life:100,col:PURP});taijiFloor(14,.8);taijiBack(9,.85,3.5,3.8);
  await spin(L.length*24,1,X_A,4,f=>{if(f%24==0)say(L[f/24],700)});
  say('Bát Quái Định Càn Khôn',900);FXK('ring',{r:10,life:24,col:PAPER});
  FXK('bagua',{r:16,life:150,col:PURP});FXK('back',{tex:texBagua,size:18,life:150});
@@ -92,26 +100,26 @@ async function cine2d(onFrame){
  const g=c.getContext('2d');
  try{for(let f=0;f<CINE_F;f++){g.clearRect(0,0,W,H);cF(g,W,H,f);onFrame(f);await wait(1)}}
  finally{c.remove()}}
+const blastColumn=(x,z)=>{const m=new THREE.Mesh(G('CYP',()=>new THREE.CylinderGeometry(1,1,1,20,1,true)),mat(0xff8a1e,.7));m.scale.set(9,140,9);m.position.set(x,70,z);add(m,34,(f,t)=>{m.scale.x=m.scale.z=9+t*16;m.material.opacity=.7*(1-t)})};
 const mkSpinners=(n,rr,off)=>{
  const p=player.position;
  return Array.from({length:n},(_,j)=>{
-  const a=j/n*6.283+off,g=roblox({mat:mat(j&1?INK:PAPER,.6),sword:1.2}),u=g.userData,disc=plane(texTaiji,7,.9);
+  const a=j/n*6.283+off,g=roblox({mat:mat(j&1?INK:PAPER,.6),sword:1.2}),u=g.userData,back=plane(texTaiji,2.6,.9);
   u.sb.visible=false;u.sg.visible=false;
   g.position.set(p.x+Math.cos(a)*rr,p.y,p.z+Math.sin(a)*rr);g.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));scene.add(g);
-  disc.rotation.x=-Math.PI/2;disc.position.set(g.position.x,.2,g.position.z);scene.add(disc);
-  return{g,u,a,disc,ring:ringT(2.4),blade:mkSword(PAPER,.45)}})};
+  const rm=pinned(back,o=>{const q=g.position;behindAt(o,q.x+Math.cos(a)*1.3,q.y+2.2,q.z+Math.sin(a)*1.3,.6)});
+  return{g,u,a,rm,ring:ringT(2.4),blade:mkSword(PAPER,.45)}})};
 const stepSpinners=(arr,f,rate)=>arr.forEach((s,j)=>{
  const t=performance.now()/1000*12*rate,fx=-Math.cos(s.a),fz=-Math.sin(s.a),q=s.g.position,cx=q.x+fx*2.4,cy=q.y+1.9,cz=q.z+fz*2.4;
  s.u.aL.rotation.set(1.9,0,.25);s.u.aR.rotation.set(-2.2+Math.sin(t+j)*.45,0,Math.cos(t+j)*.6);
  s.ring.g.position.set(cx,cy,cz);s.ring.g.rotation.y=Math.atan2(fx,fz);
  s.ring.arcs.forEach((m,i)=>{m.rotation.z+=(i&1?-1:1)*.42*rate});
- orbit(s.blade,cx,cy,cz,fx,fz,2.4,f*.55*rate+j);
- s.disc.rotation.z+=.05});
-const dropSpinners=arr=>arr.splice(0).forEach(s=>{drop(s.g);drop(s.disc);drop(s.ring.g);drop(s.blade)});
+ orbit(s.blade,cx,cy,cz,fx,fz,2.4,f*.55*rate+j)});
+const dropSpinners=arr=>arr.splice(0).forEach(s=>{s.rm();drop(s.g);drop(s.ring.g);drop(s.blade)});
 async function runXv(){
  const L=['Thái Cực Sinh Lưỡng Nghi','Lưỡng Nghi Sinh Tứ Tượng','Tứ Tượng Sinh Bát Quái'],SP=[];
  try{
-  FXK('back',{tex:texBagua,size:9,life:100});
+  taijiFloor(44,.85);taijiBack(22,.55,5,6);taijiBack(3,.9,1.5,2.2);
   for(let i=0;i<L.length;i++){
    dropSpinners(SP);SP.push(...mkSpinners(2<<i,8+i*2.5,i));
    say(L[i],700);flash(i&1?INK:PAPER);FXK('ring',{r:12+i*6,life:26,col:PAPER});
@@ -132,8 +140,9 @@ async function runXv(){
   await wait(18);
   dropSpinners(SP);
   await cine2d(f=>{
-   if(f==40)flash(GOLD);
-   if(f==12){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:34,col:PAPER});FXK('ring',{r:34,life:30,col:INK});hit(tx,tz,34,XV_FIN*3,5);shake=Math.max(shake,44)}});
+   if(f==0){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:30,col:PAPER});flash(PAPER);hit(tx,tz,34,XV_BOOM[0]*3,5);shake=Math.max(shake,30)}
+   if(f==12){const[tx,tz]=target();FXK('boom',{x:tx,z:tz,r:36,col:0xff8a1e});FXK('ring',{r:34,life:30,col:INK});hit(tx,tz,34,XV_BOOM[1]*3,5);shake=Math.max(shake,44)}
+   if(f==40){const[tx,tz]=target();flash(GOLD);blastColumn(tx,tz);hit(tx,tz,34,XV_BOOM[2]*3,5);shake=Math.max(shake,50)}});
   await wait(10)
  }finally{dropSpinners(SP)}}
 async function runC(sp){
@@ -233,7 +242,7 @@ async function runN(sp){
   await wait(20)
  }finally{barHide();if(clone)drop(clone);if(ring)drop(ring.g);if(blade)drop(blade)}}
 const HANDLERS={tcz:runZ,tcx:runX,tcc:runC,tcv:runV,tcn:runN};
-async function exec(h,sp){P.busy++;P.lk++;try{await h(sp)}catch(e){console.error(e)}finally{pose=null;hide=false;P.busy--;P.lk--}}
+async function exec(h,sp){P.busy++;P.lk++;try{await h(sp)}catch(e){console.error(e)}finally{clearDeco();pose=null;hide=false;P.busy--;P.lk--}}
 const baseRun=run;
 let xvGo=false;
 run=function(sp,k0){const h=sp&&sp.sp&&HANDLERS[sp.sp];if(!h)return baseRun(sp,k0);if(xvGo&&h===runX){xvGo=false;return exec(runXv,sp)}return exec(h,sp)};
