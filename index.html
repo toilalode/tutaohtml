@@ -5,8 +5,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
 (function(){function show(m){var d=document.getElementById('errbox');if(!d){d=document.createElement('pre');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;top:0;max-height:45%;overflow:auto;margin:0;padding:6px;background:rgba(150,0,0,.92);color:#fff;font:11px monospace;white-space:pre-wrap;z-index:99999;touch-action:auto;user-select:text';(document.body||document.documentElement).appendChild(d)}d.textContent+=m+'\n'}
-window.addEventListener('error',function(e){show('LỖI: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno+')')});
-window.addEventListener('unhandledrejection',function(e){show('LỖI PROMISE: '+(e.reason&&e.reason.message||e.reason))});})();
+var net=/failed to fetch|networkerror|network request|load failed|fetch/i;
+window.addEventListener('error',function(e){if(net.test(String(e.message)))return;show('LỖI: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno+')')});
+window.addEventListener('unhandledrejection',function(e){var m=e.reason&&e.reason.message||e.reason;if(net.test(String(m)))return;show('LỖI PROMISE: '+m)});})();
 </script>
 <script>
 (function(){var d=document.documentElement;function f(){d.style.setProperty('--ih',window.innerHeight+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,350)})})();
