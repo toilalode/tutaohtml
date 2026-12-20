@@ -135,6 +135,7 @@ Thứ tự thẻ `<script>` trong `index.html` quyết định file nào ghi đ�
 | `ptfix.js` | Nhất Vương Tài Quyết Lục, Nhất Vương Trấn Áp, phần đỏ của Kiếm Hồn, khóa chung R/Thiên Tướng |
 | `ptskill.js` | Đệ Nhị, Tam, Ngũ, Chung Chương |
 | `ptpalette.js` | Đổi màu chiêu theo skin |
+| `thuongvi.js` | Phó bản Thượng Vị Giới: map, nhiệm vụ, boss và phần vào/ra phó bản |
 | `nomain.js`, `fix.js` | Bỏ map chính (vào thẳng Test), vá hiển thị; nạp sau cùng |
 | `resetsave.js` | Hỗ trợ xóa lưu |
 | `sw.js`, `manifest.json` | Service worker và manifest để cài như app |
