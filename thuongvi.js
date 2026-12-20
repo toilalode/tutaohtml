@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const KEY='tm_thuongvi_v1',GLD=0xffd646,GRN=0x39e07a,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
-const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xfff1c8,EYE_Y=70,SUCK=3.6,FLY=3.4,LAND=2.2;
+const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,FALL=3;
 const TV={f1:0,f2:0,f3:0};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in TV)if(Number.isFinite(d[k])&&d[k]>=0)TV[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TV))}catch(e){}};
@@ -59,13 +59,13 @@ const BOSSES={
  h1:{n:'HỘ PHÁP KIM',cast:30,sc:3.4,sc2:3.8,sk:0xf0d070,sh:0xb8860b,pn:0x4a3408,sw:2,col:0xffc830,k:.8,spd:1.1,cdk:1,atk:['cross','slam','dash','summon'],rage:'Hộ Pháp Kim nổi điên!',decor:'wings',an:{cross:'Kim Giáp Thập Tự!',slam:'Kim Giáp Giáng!',dash:'Kim Giáp Xung!'}},
  h2:{n:'HỘ PHÁP NGÂN',cast:40,sc:3.4,sc2:3.8,sk:0xdde6ee,sh:0x8a9aaa,pn:0x2a3440,sw:2,col:0xc8e4ff,k:.9,spd:1.2,cdk:.95,atk:['rain','tide','pools','dash'],rage:'Hộ Pháp Ngân nổi điên!',decor:'wings',an:{rain:'Ngân Tinh Vũ!',dash:'Ngân Ảnh Xung!'}},
  ld:{n:'THIÊN ĐẾ',cast:80,sc:5.6,sc2:6.4,sk:0xfff0c0,sh:0xf0b020,pn:0x7a5a10,sw:3.2,col:0xfff0a0,k:1.2,spd:1,cdk:.9,atk:['tide','spear','pools','slam','cross','summon'],rage:'Thiên Đế nổi giận — Thiên Phạt!',decor:'crown',an:{tide:'Thiên Đế Quang Triều!',spear:'Thiên Đế Thần Thương!',pools:'Thiên Cung Lôi Vực!',slam:'Thiên Đế Chấn Địa!',cross:'Thiên Đế Thập Tự!'}},
- ey:{n:'THIÊN NHÃN CỔ THẦN',cast:100,sc:5.4,sc2:6,sk:0x7a5a10,sh:0x2a1a00,pn:0x1a1000,sw:3,col:GRN,k:1.3,spd:1.4,cdk:.8,atk:['dash','slam','rain','spear','summon'],rage:'Thiên Nhãn mở mắt — Hấp Lực Vô Biên!',decor:'eye',an:{dash:'Thiên Nhãn Phi Nhào!',slam:'Thiên Nhãn Giáng!',rain:'Mưa Kim Luân!',spear:'Nhãn Quang Xuyên Vân!',summon:'Triệu Thiên Binh!'}}
+ ey:{n:'THIÊN ĐẠO CỔ THẦN',cast:100,sc:5.4,sc2:6,sk:0x7a5a10,sh:0x2a1a00,pn:0x1a1000,sw:3,col:GRN,k:1.3,spd:1.4,cdk:.8,atk:['dash','slam','rain','spear','summon'],rage:'Thiên Đạo mở mắt — Hấp Lực Vô Biên!',decor:'eye',an:{dash:'Thiên Đạo Phi Nhào!',slam:'Thiên Đạo Giáng!',rain:'Mưa Kim Luân!',spear:'Nhãn Quang Xuyên Vân!',summon:'Triệu Thiên Binh!'}}
 };
 const STG={
  f1:{ids:['tt'],hud:'TẦNG 1 — THIÊN TƯỚNG',next:null},
  guards:{ids:['h1','h2'],pos:[[-26,-44],[26,-44]],len:6,hud:'TẦNG 2 — HỘ PHÁP THIÊN MÔN',title:'Tầng 2 — Hộ Pháp Thiên Môn',col:GLD,next:'ld'},
  ld:{ids:['ld'],pos:[[0,-48]],len:5.6,hud:'TẦNG 2 — THIÊN ĐẾ',title:'Thiên Đế giáng thế!',pre:'Tiến thẳng vào Thiên Cung...',col:0xfff0a0,fog:0xffe6a0,floor:0xffe9b0,prop:1,next:null},
- ey:{ids:['ey'],pos:[[0,-48]],len:5.4,hud:'TẦNG 3 — THIÊN NHÃN CỔ THẦN',title:'Tầng 3 — Thiên Nhãn Cổ Thần',col:GRN,fog:0xc8d89a,floor:0xd8e8b0,prop:1,next:null}
+ ey:{ids:['ey'],pos:[[0,-48]],len:5.4,hud:'TẦNG 3 — THIÊN ĐẠO CỔ THẦN',title:'Tầng 3 — Thiên Đạo Cổ Thần',col:GRN,fog:0xc8d89a,floor:0xd8e8b0,prop:1,next:null}
 };
 
 function decorate(g,c){
@@ -144,7 +144,7 @@ const WIN={
  h1(){say('Hộ Pháp Kim đã gục!',3000)},
  h2(){say('Hộ Pháp Ngân đã gục!',3000)},
  ld(){TV.f2=1;save();say('Thiên Đế đã gục — Tầng 2 hoàn thành!',4200)},
- ey(){TV.f3=1;save();say('Thiên Nhãn Cổ Thần đã gục — Tầng 3 hoàn thành!',4200)}
+ ey(){TV.f3=1;save();say('Thiên Đạo Cổ Thần đã gục — Tầng 3 hoàn thành!',4200)}
 };
 function downBoss(b){
  const p=b.e.m.position;
@@ -247,7 +247,7 @@ function runStep(dt){
 function cloudSky(){
  if(cloudTex)return cloudTex;
  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),gr2=g.createLinearGradient(0,0,0,512);
- gr2.addColorStop(0,'#2a6fd6');gr2.addColorStop(.35,'#7fc0ff');gr2.addColorStop(.5,'#ffe9a8');gr2.addColorStop(1,'#fff6dc');g.fillStyle=gr2;g.fillRect(0,0,1024,512);
+ gr2.addColorStop(0,'#1f62c8');gr2.addColorStop(.4,'#4f9be8');gr2.addColorStop(.7,'#8cc8ff');gr2.addColorStop(1,'#cfe8ff');g.fillStyle=gr2;g.fillRect(0,0,1024,512);
  for(let i=0;i<46;i++){const x=rnd()*1024,y=190+rnd()*260,r=30+rnd()*70,rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'rgba(255,255,255,.85)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
  return cloudTex=new THREE.CanvasTexture(c)}
 function groundTex(){
@@ -278,8 +278,6 @@ function buildWorld(){
  const top=new THREE.Mesh(new THREE.CircleGeometry(94,64),topM);top.rotation.x=-Math.PI/2;top.position.y=.02;w.add(top);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(94,70,10,64,1,true),new THREE.MeshLambertMaterial({color:0xe8d8a0,side:THREE.DoubleSide}));rim.position.y=-5;w.add(rim);
  const rock=new THREE.Mesh(new THREE.ConeGeometry(70,46,14),new THREE.MeshLambertMaterial({color:0xb9a77a}));rock.rotation.x=Math.PI;rock.position.y=-33;w.add(rock);
- const sea=new THREE.Mesh(new THREE.CircleGeometry(420,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,fog:false,depthWrite:false}));sea.rotation.x=-Math.PI/2;sea.position.y=-30;w.add(sea);
- for(let i=0;i<34;i++){const a=rnd()*6.283,r=100+rnd()*180;w.add(cloudPuff(Math.cos(a)*r,-26+rnd()*30,Math.sin(a)*r,10+rnd()*14,.92))}
  const pil=G('TVP',()=>new THREE.CylinderGeometry(2.2,2.8,28,10)),cap=G('TVK',()=>new THREE.BoxGeometry(3.6,1,3.6));
  for(let i=0;i<16;i++){const a=i/16*6.283,x=Math.cos(a)*92,z=Math.sin(a)*92,p=new THREE.Mesh(pil,new THREE.MeshLambertMaterial({color:0xf4efe0})),k=new THREE.Mesh(cap,new THREE.MeshBasicMaterial({color:i%2?GLD:0xffa21a}));p.position.set(x,14,z);k.position.set(x,28.5,z);w.add(p,k)}
  const h=new THREE.Mesh(G('TVD',()=>new THREE.CircleGeometry(1,40)),new THREE.MeshLambertMaterial({color:0xffe9a0}));h.rotation.x=-Math.PI/2;h.scale.setScalar(18);h.position.set(0,.08,-4);w.add(h);
@@ -293,11 +291,9 @@ function npc(label,shirt,x,z,fn){
 
 const dialog=(title,opts,fn)=>{popup(title,opts,-1,fn);const o=$('popts');o.lastChild.textContent='Hủy Popup';o.style.pointerEvents='none';setTimeout(()=>{o.style.pointerEvents=''},450)};
 function guardNpc(){
- dialog('Thiên Môn Thủ Vệ — Nhận nhiệm vụ',['Tầng 1 — Thiên Binh Trận'+(TV.f1?' [ĐÃ XONG]':''),'Tầng 2 — Hộ Pháp Thiên Môn'+(TV.f2?' [ĐÃ XONG]':TV.f1?'':' [CẦN XONG TẦNG 1]'),'Tầng 3 — Thiên Nhãn Cổ Thần'+(TV.f3?' [ĐÃ XONG]':TV.f2?'':' [CẦN XONG TẦNG 2]'),'Rời Thượng Vị Giới'],i=>{
-  if(i==0)startFloor1();
-  else if(i==1){if(TV.f1)startFloor(2);else toast('Cần xong Tầng 1 trước')}
-  else if(i==2){if(TV.f2)startFloor(3);else toast('Cần xong Tầng 2 trước')}
-  else setMap(prev)})}
+ dialog('Thiên Môn Thủ Vệ — Đang cập nhật',['Tầng 1 — Thiên Binh Trận','Tầng 2 — Hộ Pháp Thiên Môn','Tầng 3 — Thiên Đạo Cổ Thần','Rời Thượng Vị Giới'],()=>{});
+ [...$('popts').children].slice(0,-1).forEach(b=>{b.disabled=true;b.style.opacity='.4'});
+ toast('Phó bản đang cập nhật, chưa thể nhận nhiệm vụ')}
 function talk(){if(paused||MAP!='tv'||!near||ent)return;near.fn()}
 talkBtn.addEventListener('click',e=>{e.preventDefault();talk()});
 addEventListener('keydown',e=>{if(e.repeat||e.code!='KeyI')return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'))return;talk()});
@@ -318,7 +314,7 @@ function entClean(){
 function entStart(){
  ent={t:0,ph:0,ps:player.scale.x||1,eye:mkEye(),streaks:mkStreaks(70),orb:null,clouds:null};
  ent.eye.position.set(0,EYE_Y,0);ent.eye.rotation.x=Math.PI/2;ent.eye.scale.setScalar(.05);scene.add(ent.eye);scene.add(ent.streaks.g);
- csLock();flash(GLD);say('Thiên Nhãn mở ra...',2200)}
+ csLock();flash(GLD);say('Thiên Đạo mở ra...',2200)}
 function entFragments(p){
  for(let i=0;i<40;i++){
   const m=new THREE.Mesh(G('TVFR',()=>new THREE.BoxGeometry(.35,.35,.35)),mat(i%3?GLD:0xffffff,1)),v=new THREE.Vector3((rnd()-.5)*14,(rnd()-.2)*16,(rnd()-.5)*14);
@@ -347,7 +343,7 @@ function entStep(dt){
    entFragments(q);flash(0xffffff);shake=Math.max(shake,16);burst(q.x,q.z,24,GLD);
    player.visible=false;
    ent.streaks.g.visible=false;
-   skyM.material.map=cloudSky();skyM.material.color.setRGB(1,1,1);skyM.material.needsUpdate=true;fogCol=0xe8f4ff;
+   skyM.material.map=cloudSky();skyM.material.color.setRGB(1,1,1);skyM.material.needsUpdate=true;fogCol=0xa8d4ff;
    ent.orb=new THREE.Group();
    ent.orb.add(new THREE.Mesh(G('TVO1',()=>new THREE.SphereGeometry(1.1,14,10)),new THREE.MeshBasicMaterial({color:0xffffff,fog:false})),new THREE.Mesh(G('TVO2',()=>new THREE.SphereGeometry(2.2,14,10)),new THREE.MeshBasicMaterial({color:GLD,transparent:true,opacity:.45,fog:false,depthWrite:false})));
    ent.orb.position.set(0,16,0);scene.add(ent.orb);
@@ -366,26 +362,25 @@ function entStep(dt){
   csCam=[0,oy-14,20,0,oy+4,0];
   if(t>=FLY){
    flash(0xffffff);shake=Math.max(shake,18);
-   scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;scene.remove(ent.clouds);freeObj(ent.clouds);ent.clouds=null;
-   world.visible=true;gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
-   player.visible=true;player.scale.setScalar(ent.ps);q.set(0,46,30);
-   ent.t=0;ent.ph=2;say('Thượng Vị Giới',2600)}}
+   scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;
+   fogCol=FOG0;
+   player.visible=true;player.scale.setScalar(ent.ps);q.set(0,300,0);
+   ent.t=0;ent.ph=2;say('Rơi xuống...',2200)}}
  else{
-  const k=Math.min(1,t/LAND),y=46*(1-k)*(1-k);
-  q.set(0,y,30);P.fly=Math.max(P.fly,5);P.flyH=y;yaw=Math.PI;
-  csCam=[0,y+8+(1-k)*10,48+(1-k)*14,0,y+1.5,30];
-  if(t>=LAND){
-   q.y=0;P.vy=0;P.fly=0;P.flyH=0;
-   csCam=null;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
-   scene.remove(ent.streaks.g);freeObj(ent.streaks.g);ent.streaks.m.dispose();ent.streaks=null;
-   ent=null;
-   toast('Thượng Vị Giới: lại gần Thiên Môn Thủ Vệ rồi bấm Nói chuyện (phím I) để nhận nhiệm vụ')}}}
+  const k=Math.min(1,t/FALL),y=300*(1-k*k);
+  q.set(0,y,0);P.fly=Math.max(P.fly,5);P.flyH=y;yaw+=dt*3;
+  shake=Math.max(shake,5);
+  csCam=[0,y+12,16,0,y-3,0];
+  if(t>=FALL){
+   flash(0xffffff);shake=Math.max(shake,12);
+   setMap('test')}}}
 
 function tvEnter(){
  world=buildWorld();world.visible=false;scene.add(world);
  origSky=skyM.material.map;
  npcs=[npc('Thiên Môn Thủ Vệ',0xd4a017,0,-8,guardNpc)];
  fogCol=HOR;
+ $('tp').style.display='none';tpClose();
  entStart()}
 function tvLeave(){
  BS.forEach(b=>{scene.remove(b.e.m);freeObj(b.e.m)});BS=[];B=null;ui.innerHTML='';
@@ -415,7 +410,7 @@ ren.render=function(s,c){
   c.lookAt(csCam[3],csCam[4],csCam[5])}
  return baseRender(s,c)};
 
-GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Nút Map → Phó bản Thượng Vị Giới. Thiên Nhãn khổng lồ mở ra trên trời hút bạn vào, bạn tan thành ánh vàng rồi phi thẳng lên mây và hạ xuống đảo Thượng Vị Giới. Nói chuyện với Thiên Môn Thủ Vệ (phím I) để nhận nhiệm vụ theo tầng.<h3>Tầng 1 — Thiên Binh Trận</h3>Sống sót 1 phút trước thiên binh liên tục xuất hiện — để quái chạm vào người là thua. Sau đó hạ Thiên Tướng.<h3>Tầng 2 — Hộ Pháp Thiên Môn</h3>Cần xong Tầng 1. Hạ Hộ Pháp Kim và Hộ Pháp Ngân, rồi hạ Thiên Đế.<h3>Tầng 3 — Thiên Nhãn Cổ Thần</h3>Cần xong Tầng 2. Hạ Thiên Nhãn Cổ Thần. Chết trong phó bản thì trở về map cũ.';
+GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn rơi xuống và được đưa về map Test. Thiên Môn Thủ Vệ và đảo mây nhỏ sẽ được cập nhật sau.';
 
 let last=now();
 (function tick(){
