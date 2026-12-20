@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const KEY='tm_thuongvi_v1',GLD=0xffd646,GRN=0x39e07a,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
-const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,FALL=3;
+const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,LAND=2.2,FALL=3;
 const TV={f1:0,f2:0,f3:0};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in TV)if(Number.isFinite(d[k])&&d[k]>=0)TV[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TV))}catch(e){}};
@@ -20,7 +20,7 @@ const show=(el,on)=>{if(el._v!==on){el._v=on;el.style.display=on?'block':'none'}
 const fmtN=n=>n>=1e9?n.toExponential(2).replace('e+','e'):Math.ceil(n).toLocaleString('vi-VN');
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-let prev='test',world=null,topM=null,npcs=[],near=null,dfx=[],origSky=null,cloudTex=null,run=null,BS=[],B=null,propG=null,csCam=null,csLocked=0,fogCol=FOG0,ent=null,eyeDeco=null;
+let prev='test',world=null,topM=null,npcs=[],near=null,dfx=[],origSky=null,cloudTex=null,run=null,BS=[],B=null,propG=null,csCam=null,csLocked=0,fogCol=FOG0,ent=null,eyeDeco=null,lv=null,lvCl=null;
 
 const fxAdd=(m,sec,upd)=>{scene.add(m);dfx.push({m,t:0,max:sec,upd})};
 function fxStep(dt){dfx=dfx.filter(f=>{f.t+=dt;if(f.upd)f.upd(Math.min(1,f.t/f.max));if(f.t>=f.max){scene.remove(f.m);freeObj(f.m);return false}return true})}
@@ -294,7 +294,7 @@ function guardNpc(){
  dialog('Thiên Môn Thủ Vệ — Đang cập nhật',['Tầng 1 — Thiên Binh Trận','Tầng 2 — Hộ Pháp Thiên Môn','Tầng 3 — Thiên Đạo Cổ Thần','Rời Thượng Vị Giới'],()=>{});
  [...$('popts').children].slice(0,-1).forEach(b=>{b.disabled=true;b.style.opacity='.4'});
  toast('Phó bản đang cập nhật, chưa thể nhận nhiệm vụ')}
-function talk(){if(paused||MAP!='tv'||!near||ent)return;near.fn()}
+function talk(){if(paused||MAP!='tv'||!near||ent||lv)return;near.fn()}
 talkBtn.addEventListener('click',e=>{e.preventDefault();talk()});
 addEventListener('keydown',e=>{if(e.repeat||e.code!='KeyI')return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'))return;talk()});
 
@@ -362,18 +362,34 @@ function entStep(dt){
   csCam=[0,oy-14,20,0,oy+4,0];
   if(t>=FLY){
    flash(0xffffff);shake=Math.max(shake,18);
-   scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;
-   fogCol=FOG0;
-   player.visible=true;player.scale.setScalar(ent.ps);q.set(0,300,0);
-   ent.t=0;ent.ph=2;say('Rơi xuống...',2200)}}
+   scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;scene.remove(ent.clouds);freeObj(ent.clouds);ent.clouds=null;
+   world.visible=true;gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
+   player.visible=true;player.scale.setScalar(ent.ps);q.set(0,46,30);
+   ent.t=0;ent.ph=2;say('Thượng Vị Giới',2600)}}
  else{
-  const k=Math.min(1,t/FALL),y=300*(1-k*k);
-  q.set(0,y,0);P.fly=Math.max(P.fly,5);P.flyH=y;yaw+=dt*3;
-  shake=Math.max(shake,5);
-  csCam=[0,y+12,16,0,y-3,0];
-  if(t>=FALL){
-   flash(0xffffff);shake=Math.max(shake,12);
-   setMap('test')}}}
+  const k=Math.min(1,t/LAND),y=46*(1-k)*(1-k);
+  q.set(0,y,30);P.fly=Math.max(P.fly,5);P.flyH=y+.01;yaw=Math.PI;
+  csCam=[0,y+8+(1-k)*10,48+(1-k)*14,0,y+1.5,30];
+  if(t>=LAND){
+   q.y=0;P.vy=0;P.fly=0;P.flyH=0;
+   csCam=null;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
+   scene.remove(ent.streaks.g);freeObj(ent.streaks.g);ent.streaks.m.dispose();ent.streaks=null;
+   ent=null;
+   toast('Thượng Vị Giới đang cập nhật')}}}
+
+function lvStart(m){
+ lv={t:0,m};csLock();flash(0xffffff);shake=Math.max(shake,14);say('Đảo mây tan biến... rơi xuống!',2200);
+ if(world)world.visible=false;
+ lvCl=new THREE.Group();
+ for(let i=0;i<30;i++){const a=rnd()*6.283,r=10+rnd()*30;lvCl.add(cloudPuff(Math.cos(a)*r,-20-i*10-rnd()*8,Math.sin(a)*r,7+rnd()*9,.88))}
+ scene.add(lvCl)}
+function lvStep(dt){
+ const q=pl();lv.t+=dt;
+ const k=Math.min(1,lv.t/FALL),y=-1-300*k*k;
+ P.cut=Math.max(P.cut,2);P.inv=Math.max(P.inv,10);P.vy=0;P.fly=Math.max(P.fly,5);P.flyH=y;q.y=y;yaw+=dt*3;
+ shake=Math.max(shake,5);
+ csCam=[0,y+12,q.z+16,0,y-3,q.z];
+ if(lv.t>=FALL){const m=lv.m;lv=null;flash(0xffffff);shake=Math.max(shake,12);realSet(m)}}
 
 function tvEnter(){
  world=buildWorld();world.visible=false;scene.add(world);
@@ -384,7 +400,8 @@ function tvEnter(){
  entStart()}
 function tvLeave(){
  BS.forEach(b=>{scene.remove(b.e.m);freeObj(b.e.m)});BS=[];B=null;ui.innerHTML='';
- run=null;fxClear();clearProps();csUnlock();csCam=null;P.cut=0;fogCol=FOG0;
+ lv=null;if(lvCl){scene.remove(lvCl);freeObj(lvCl);lvCl=null}
+ run=null;fxClear();clearProps();csUnlock();csCam=null;P.cut=0;P.fly=0;P.flyH=0;fogCol=FOG0;
  entClean();
  npcs.forEach(n=>{scene.remove(n.g);n.sp.material.map.dispose();n.sp.material.dispose();freeObj(n.g)});npcs=[];near=null;
  if(world){scene.remove(world);freeObj(world);world=null;topM=null;eyeDeco=null}
@@ -394,11 +411,14 @@ function tvLeave(){
  scene.fog.color.set(HOR)}
 
 const baseSet=setMap;
-setMap=function(m){
+function realSet(m){
  const was=MAP;if(was=='tv')tvLeave();
  if(m!='tv')return baseSet(m);
  if(was!='tv')prev=was=='dungeon'||was=='pt'||was=='dh'?'test':was;
- baseSet('main');enemies.forEach(e=>{scene.remove(e.m);freeObj(e.m)});enemies=[];wave=0;MAP='tv';tvEnter()};
+ baseSet('main');enemies.forEach(e=>{scene.remove(e.m);freeObj(e.m)});enemies=[];wave=0;MAP='tv';tvEnter()}
+setMap=function(m){
+ if(MAP=='tv'&&m!='tv'){if(lv)return;if(!ent){lvStart(m);return}}
+ return realSet(m)};
 const baseResp=respawn;
 respawn=function(){if(MAP=='tv'){setMap(prev);return}baseResp()};
 
@@ -410,7 +430,7 @@ ren.render=function(s,c){
   c.lookAt(csCam[3],csCam[4],csCam[5])}
  return baseRender(s,c)};
 
-GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn rơi xuống và được đưa về map Test. Thiên Môn Thủ Vệ và đảo mây nhỏ sẽ được cập nhật sau.';
+GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Thiên Môn Thủ Vệ và đảo mây nhỏ sẽ được cập nhật sau.';
 
 let last=now();
 (function tick(){
@@ -420,6 +440,7 @@ let last=now();
 function step(dt,T){
  if(MAP!='tv'){show(ui,false);show(hud,false);show(talkBtn,false);return}
  if(!DC)scene.fog.color.setHex(fogCol);
+ if(lv){show(ui,false);show(hud,false);show(talkBtn,false);if(dt>0){lvStep(dt);fxStep(dt)}return}
  if(ent){show(ui,false);show(hud,false);show(talkBtn,false);if(dt>0){entStep(dt);fxStep(dt)}return}
  const q=pl(),d=hyp(q.x,q.z);if(d>ARENA+4){q.x*=(ARENA+4)/d;q.z*=(ARENA+4)/d}
  if(eyeDeco)spinEye(eyeDeco,dt);
