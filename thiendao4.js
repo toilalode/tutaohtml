@@ -15,10 +15,27 @@ function use(k){if(paused||P.sty!==N)return;
  if(k==='y'){say('Toái Thái Cực',900);const[x,z]=target();FXK('ring',{r:40,life:30,col:0xffffff});shake=20;hit(x,z,40,8.8e35,1);if(Math.random()<.5)enemies.forEach(e=>{if(!e.tdBoss&&!e.boss&&!e.dummy&&e.m.position.distanceTo(q)<40)e.hp=0})}
  if(k==='u'){say('Phản Thiên Đạo',900);FXK('ring',{r:80,life:30,col:GOLD});hit(q.x,q.z,80,Math.max(absorbed,100)*1e75,1);absorbed=0}}
 window.td4Key=use;
-function figure(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.65,fog:false});
- const part=(geo,x,y)=>{const p=new THREE.Mesh(geo,m);p.position.set(x,y,0);g.add(p)};
- part(new THREE.SphereGeometry(.9,16,12),0,3.6);part(new THREE.BoxGeometry(1.1,1.4,.6),0,2);
- for(const s of[-1,1]){part(new THREE.BoxGeometry(.3,1.5,.3),s*.8,2);part(new THREE.BoxGeometry(.35,1.3,.35),s*.3,.65)}
+function figure(){const g=new THREE.Group(),V=THREE.Vector3,
+ mk=(c,o,side)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,fog:false,depthWrite:false,side:side||THREE.FrontSide}),
+ m=mk(0xfff0c8,.7),hm=mk(0xfffaf0,.8),gm=mk(0xffd646,.35,THREE.BackSide),rm=mk(0xffc830,.95);
+ const put=(geo,mt,x,y,z,sx=1,sy=1,sz=1)=>{const p=new THREE.Mesh(geo,mt);p.position.set(x,y,z);p.scale.set(sx,sy,sz);g.add(p);return p};
+ const blob=(r,x,y,z,sx,sy,sz,mt=m)=>{const geo=new THREE.SphereGeometry(r,20,14);put(geo,mt,x,y,z,sx,sy,sz);put(geo,gm,x,y,z,sx*1.1,sy*1.1,sz*1.1)};
+ const limb=(a,b,r)=>{const d=new V().subVectors(b,a),l=d.length(),geo=new THREE.CylinderGeometry(r,r*.85,l,12);for(const[mt,k]of[[m,1],[gm,1.18]]){const p=new THREE.Mesh(geo,mt);p.position.copy(a).add(b).multiplyScalar(.5);p.quaternion.setFromUnitVectors(new V(0,1,0),d.clone().normalize());p.scale.set(k,1,k);g.add(p)}};
+ const ring=(r,x,y,z,rx)=>{const p=put(new THREE.TorusGeometry(r,r*.22,8,24),rm,x,y,z);p.rotation.x=rx};
+ blob(.88,0,3.72,0,1,1,1,hm);
+ limb(new V(0,2.75,0),new V(0,3,0),.2);
+ blob(.62,0,2.35,0,1,1,.62);blob(.42,0,1.75,0,1,1.1,.7);blob(.4,0,1.45,0,1.1,.7,.7);
+ ring(.2,0,2.4,.42,0);put(new THREE.CircleGeometry(.14,16),rm,0,2.4,.42);
+ for(const s of[-1,1]){
+  blob(.2,s*.7,2.5,0,1,1,1);
+  limb(new V(s*.7,2.5,0),new V(s*.82,1.9,.05),.17);
+  ring(.15,s*.82,1.9,.05,Math.PI/2);
+  limb(new V(s*.82,1.9,.05),new V(s*.72,1.3,.2),.15);
+  blob(.14,s*.72,1.22,.22,1,1,1);
+  limb(new V(s*.22,1.4,0),new V(s*.26,.75,.05),.22);
+  ring(.17,s*.26,.75,.08,Math.PI/2);
+  limb(new V(s*.26,.75,.05),new V(s*.22,.12,0),.17);
+  blob(.17,s*.22,.08,.1,1,.6,1.5)}
  return g}
 function call(){if(!S.k)return toast('Phân thân: xong tầng 1, 2 rồi nhặt 3 ấn ở Đảo Mây');
  if(clone){scene.remove(clone);clone=null;return toast('Đã thu phân thân')}
