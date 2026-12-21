@@ -357,7 +357,7 @@ function entStep(dt){
   P.fly=Math.max(P.fly,5);q.y=16*e;P.flyH=q.y;
   yaw+=dt*(2+10*ks);player.scale.setScalar(ent.ps*(1-.75*e));
   shake=Math.max(shake,3+ks*8);
-  orbit(0,q.y+(EYE_Y-q.y)*.35,0,30);
+  orbit(0,q.y+3,q.z+16,0,q.y+(EYE_Y-q.y)*.5,0);
   if(t>=SUCK){
    entFragments(q);flash(0xffffff);shake=Math.max(shake,16);burst(q.x,q.z,24,GLD);
    player.visible=false;
@@ -369,7 +369,7 @@ function entStep(dt){
    ent.clouds=new THREE.Group();
    for(let i=0;i<30;i++){const a=rnd()*6.283,r=12+rnd()*34;ent.clouds.add(cloudPuff(Math.cos(a)*r,45+i*9+rnd()*8,Math.sin(a)*r,7+rnd()*9,.88))}
    scene.add(ent.clouds);
-   ent.t=0;ent.ph=1;say('Phi thẳng lên mây...',2200)}}
+   ent.t=0;ent.ph=1;world.visible=true;gr.visible=false;say('Phi thẳng lên mây...',2200)}}
  else if(ent.ph==1){
   const k=Math.min(1,t/FLY),oy=16+300*k*k;
   ent.orb.position.y=oy;ent.orb.rotation.y+=dt*6;
@@ -378,38 +378,38 @@ function entStep(dt){
   if(ent.eye&&oy>=EYE_Y-4){flash(GLD);shake=Math.max(shake,20);scene.remove(ent.eye);freeObj(ent.eye);ent.eye=null;ent.streaks.g.visible=false}
   q.y=oy;P.fly=Math.max(P.fly,5);P.flyH=oy;
   shake=Math.max(shake,6);
-  orbit(0,oy,0,24);
+  orbit(0,oy-14,20,0,oy+4,0);
   if(t>=FLY){
    flash(0xffffff);shake=Math.max(shake,18);
    scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;scene.remove(ent.clouds);freeObj(ent.clouds);ent.clouds=null;
-   world.visible=true;gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
+   gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
    player.visible=true;player.scale.setScalar(ent.ps);q.set(0,46,30);
    ent.t=0;ent.ph=2;say('Thượng Vị Giới',2600)}}
  else{
   const k=Math.min(1,t/LAND),y=46*(1-k)*(1-k);
   q.set(0,y,30);P.fly=Math.max(P.fly,5);P.flyH=y+.01;yaw=Math.PI;
-  orbit(0,y+1.5,30,19+(1-k)*12);
+  orbit(0,y+8+(1-k)*10,48+(1-k)*14,0,y+1.5,30);
   if(t>=LAND){
    q.y=0;P.vy=0;P.fly=0;P.flyH=0;
-   csCam=null;camPitch=.427;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
+   csCam=null;camYaw=0;camPitch=.427;camDist=zm0;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
    scene.remove(ent.streaks.g);freeObj(ent.streaks.g);ent.streaks.m.dispose();ent.streaks=null;
    ent=null;
    toast('Thượng Vị Giới đang cập nhật')}}}
 
 function lvStart(m){
- camYaw=0;camPitch=.5;
- lv={t:0,m};csLock();flash(0xffffff);shake=Math.max(shake,14);say('Đảo mây tan biến... rơi xuống!',2200);
- if(world)world.visible=false;
+ camYaw=0;camPitch=0;zm0=camDist;
+ const I=ISL[cur],p=pl();lv={t:0,m,x:p.x,z:p.z,tx:I.x,tz:I.z+I.r+18};csLock();flash(0xffffff);shake=Math.max(shake,14);say('Rời đảo... rơi xuống!',2200);
  lvCl=new THREE.Group();
  for(let i=0;i<30;i++){const a=rnd()*6.283,r=10+rnd()*30;lvCl.add(cloudPuff(Math.cos(a)*r,-20-i*10-rnd()*8,Math.sin(a)*r,7+rnd()*9,.88))}
- lvCl.position.set(pl().x,0,pl().z);scene.add(lvCl)}
+ lvCl.position.set(lv.tx,0,lv.tz);scene.add(lvCl)}
 function lvStep(dt){
  const q=pl();lv.t+=dt;
  const k=Math.min(1,lv.t/FALL),y=-1-300*k*k;
  P.cut=Math.max(P.cut,2);P.inv=Math.max(P.inv,10);P.vy=0;P.fly=Math.max(P.fly,5);P.flyH=y;q.y=y;yaw+=dt*3;
+ const e=Math.min(1,k/.12);q.x=lv.x+(lv.tx-lv.x)*e;q.z=lv.z+(lv.tz-lv.z)*e;
  shake=Math.max(shake,5);
- orbit(q.x,y,q.z,20);
- if(lv.t>=FALL){const m=lv.m;lv=null;flash(0xffffff);shake=Math.max(shake,12);realSet(m)}}
+ orbit(q.x,y+12,q.z+16,q.x,y-3,q.z);
+ if(lv.t>=FALL){camDist=zm0;camPitch=.427;const m=lv.m;lv=null;flash(0xffffff);shake=Math.max(shake,12);realSet(m)}}
 
 const bas=(c,x,y,z,geo,g)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,fog:false,side:THREE.DoubleSide}));m.position.set(x,y,z);g.add(m);return m};
 const low=new THREE.Mesh(new THREE.CircleGeometry(750,48),new THREE.MeshBasicMaterial({map:gtex,fog:false}));low.rotation.x=-Math.PI/2;low.visible=false;scene.add(low);
@@ -420,12 +420,14 @@ for(let i=0;i<12;i++){const a=i/12*6.2832;bas(0xf4efe0,Math.cos(a)*64,12,Math.si
 for(let i=0;i<10;i++){const a=i/10*6.2832;far.add(cloudPuff(Math.cos(a)*76,-6,Math.sin(a)*76,9+rnd()*6,.9))}
 far.visible=false;scene.add(far);
 function views(){
+ npcs.forEach(n=>n.g.visible=!(ent||lv));
  const q=pl();far.visible=MAP!='tv';far.position.set(q.x,100,q.z-330);
  low.visible=MAP=='tv'&&(!ent||ent.ph>0);low.position.set(q.x,-320,q.z)}
-function orbit(x,y,z,D){const cp=Math.cos(camPitch),sn=Math.sin(camPitch);
- csCam=[x+Math.sin(camYaw)*cp*D,y+sn*D,z+Math.cos(camYaw)*cp*D,x,y,z,[-Math.sin(camYaw)*sn,cp,-Math.cos(camYaw)*sn]]}
+let zm0=12;
+function orbit(px,py,pz,x,y,z){const dx=px-x,dy=py-y,dz=pz-z,r=Math.hypot(dx,dy,dz),a=Math.atan2(dx,dz)+camYaw,p=Math.asin(dy/r)+camPitch,D=r*camDist/zm0,cp=Math.cos(p),sn=Math.sin(p);
+ csCam=[x+Math.sin(a)*cp*D,y+sn*D,z+Math.cos(a)*cp*D,x,y,z,[-Math.sin(a)*sn,cp,-Math.cos(a)*sn]]}
 function tvEnter(){
- low.material.color.copy(gr.material.color);camYaw=0;camPitch=.2;
+ low.material.color.copy(gr.material.color);camYaw=0;camPitch=0;zm0=camDist;
  world=buildWorld();world.visible=false;scene.add(world);
  origSky=skyM.material.map;
  cur=0;
