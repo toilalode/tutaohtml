@@ -1,4 +1,4 @@
-const V='thienmenh-v39';
+const V='thienmenh-v40';
 const CORE=['./','index.html','style.css','dungeon.css','fix.css','custom.css','skills.js','chungyen.js','ptpre.js','beasts.js','rule.js','patch.js','game.js','hp.js','zoom.js','cutscene.js','dungeon.js','taicuc.js','chungyen-rtyu.js','bossai.js','luongcuc.js','taicucrw.js','phuongtuoc.js','ptfix.js','vfx.js','ptskill.js','ptxv.js','ptkh.js','ptpalette.js','cyskill.js','dinghai.js','dhpatch.js','dhboost.js','donghai.js','dhthan.js','nomain.js','thuongvi.js','thiendao.js','fix.js','autoai.js','resetsave.js','manifest.json','lib/three.min.js','gl.js',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-48.png'];
 const STATIC=/\/(lib\/three\.min\.js|icons\/[^/]+)$/;

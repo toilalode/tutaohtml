@@ -74,6 +74,7 @@ function talk(){if(paused||P.busy>0)return;
  if(S.own&&!S.t2)add('Tầng 2: hạ Hậu Vệ Bầu Trời',()=>{if(!boss){boss=foe(0,-35,4,3e31,1);say('HẬU VỆ BẦU TRỜI giáng lâm!',2000);flash(G0)}});
  add('Rời Thượng Vị Giới',()=>setMap('main'));add('Đóng',()=>{});popup('Thiên Môn Thủ Vệ',o,0,i=>f[i]())}
 window.tdTalk=talk;
+if(P.sty===N){syncRT();buildBtns()}
 let last=performance.now();
 (function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
  if(!paused)for(const k in cd2)if(cd2[k]>0)cd2[k]-=dt;
