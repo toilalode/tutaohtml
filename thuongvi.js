@@ -3,7 +3,7 @@
 const KEY='tm_thuongvi_v1',GLD=0xffd646,GRN=0x39e07a,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,LAND=2.2,FALL=3;
 const TV={f1:0,f2:0,f3:0};
-const ISL=[{n:'Đảo Chính',x:0,z:0,r:ARENA},{n:'Đảo Mây Đông',x:320,z:-30,r:ARENA/2+3}];
+const ISL=[{n:'Đảo Chính',x:0,z:0,r:ARENA},{n:'Đảo Mây',x:320,z:-30,r:ARENA/2+3}];
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in TV)if(Number.isFinite(d[k])&&d[k]>=0)TV[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TV))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -287,8 +287,8 @@ function buildWorld(){
  const top=new THREE.Mesh(new THREE.CircleGeometry(94,64),topM);top.rotation.x=-Math.PI/2;top.position.y=.02;w.add(top);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(94,70,10,64,1,true),new THREE.MeshLambertMaterial({color:0xe8d8a0,side:THREE.DoubleSide}));rim.position.y=-5;w.add(rim);
  const rock=new THREE.Mesh(new THREE.ConeGeometry(70,46,14),new THREE.MeshLambertMaterial({color:0xb9a77a}));rock.rotation.x=Math.PI;rock.position.y=-33;w.add(rock);
- const sea=new THREE.Mesh(new THREE.CircleGeometry(800,64),new THREE.MeshBasicMaterial({color:0x3b8de0,fog:false}));sea.rotation.x=-Math.PI/2;sea.position.y=-30;w.add(sea);
- for(let i=0;i<46;i++){const a=rnd()*6.283,r=60+rnd()*320;w.add(cloudPuff(Math.cos(a)*r,-27+rnd()*3,Math.sin(a)*r,10+rnd()*16,.9))}
+ 
+ for(let i=0;i<18;i++){const a=rnd()*6.283,r=130+rnd()*250;w.add(cloudPuff(Math.cos(a)*r,-27+rnd()*3,Math.sin(a)*r,10+rnd()*16,.9))}
  for(let i=1;i<ISL.length;i++)w.add(mkIsle(ISL[i]));
  const pil=G('TVP',()=>new THREE.CylinderGeometry(2.2,2.8,28,10)),cap=G('TVK',()=>new THREE.BoxGeometry(3.6,1,3.6));
  for(let i=0;i<16;i++){const a=i/16*6.283,x=Math.cos(a)*92,z=Math.sin(a)*92,p=new THREE.Mesh(pil,new THREE.MeshLambertMaterial({color:0xf4efe0})),k=new THREE.Mesh(cap,new THREE.MeshBasicMaterial({color:i%2?GLD:0xffa21a}));p.position.set(x,14,z);k.position.set(x,28.5,z);w.add(p,k)}
@@ -357,7 +357,7 @@ function entStep(dt){
   P.fly=Math.max(P.fly,5);q.y=16*e;P.flyH=q.y;
   yaw+=dt*(2+10*ks);player.scale.setScalar(ent.ps*(1-.75*e));
   shake=Math.max(shake,3+ks*8);
-  csCam=[0,q.y+3,q.z+16,0,q.y+(EYE_Y-q.y)*.5,0];
+  orbit(0,q.y+(EYE_Y-q.y)*.35,0,30);
   if(t>=SUCK){
    entFragments(q);flash(0xffffff);shake=Math.max(shake,16);burst(q.x,q.z,24,GLD);
    player.visible=false;
@@ -378,7 +378,7 @@ function entStep(dt){
   if(ent.eye&&oy>=EYE_Y-4){flash(GLD);shake=Math.max(shake,20);scene.remove(ent.eye);freeObj(ent.eye);ent.eye=null;ent.streaks.g.visible=false}
   q.y=oy;P.fly=Math.max(P.fly,5);P.flyH=oy;
   shake=Math.max(shake,6);
-  csCam=[0,oy-14,20,0,oy+4,0];
+  orbit(0,oy,0,24);
   if(t>=FLY){
    flash(0xffffff);shake=Math.max(shake,18);
    scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;scene.remove(ent.clouds);freeObj(ent.clouds);ent.clouds=null;
@@ -388,15 +388,16 @@ function entStep(dt){
  else{
   const k=Math.min(1,t/LAND),y=46*(1-k)*(1-k);
   q.set(0,y,30);P.fly=Math.max(P.fly,5);P.flyH=y+.01;yaw=Math.PI;
-  csCam=[0,y+8+(1-k)*10,48+(1-k)*14,0,y+1.5,30];
+  orbit(0,y+1.5,30,19+(1-k)*12);
   if(t>=LAND){
    q.y=0;P.vy=0;P.fly=0;P.flyH=0;
-   csCam=null;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
+   csCam=null;camPitch=.427;csUnlock();P.cut=0;P.inv=Math.max(P.inv,30);
    scene.remove(ent.streaks.g);freeObj(ent.streaks.g);ent.streaks.m.dispose();ent.streaks=null;
    ent=null;
    toast('Thượng Vị Giới đang cập nhật')}}}
 
 function lvStart(m){
+ camYaw=0;camPitch=.5;
  lv={t:0,m};csLock();flash(0xffffff);shake=Math.max(shake,14);say('Đảo mây tan biến... rơi xuống!',2200);
  if(world)world.visible=false;
  lvCl=new THREE.Group();
@@ -407,10 +408,24 @@ function lvStep(dt){
  const k=Math.min(1,lv.t/FALL),y=-1-300*k*k;
  P.cut=Math.max(P.cut,2);P.inv=Math.max(P.inv,10);P.vy=0;P.fly=Math.max(P.fly,5);P.flyH=y;q.y=y;yaw+=dt*3;
  shake=Math.max(shake,5);
- csCam=[q.x,y+12,q.z+16,q.x,y-3,q.z];
+ orbit(q.x,y,q.z,20);
  if(lv.t>=FALL){const m=lv.m;lv=null;flash(0xffffff);shake=Math.max(shake,12);realSet(m)}}
 
+const bas=(c,x,y,z,geo,g)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,fog:false,side:THREE.DoubleSide}));m.position.set(x,y,z);g.add(m);return m};
+const low=new THREE.Mesh(new THREE.CircleGeometry(750,48),new THREE.MeshBasicMaterial({map:gtex,fog:false}));low.rotation.x=-Math.PI/2;low.visible=false;scene.add(low);
+const far=new THREE.Group();
+bas(0xfff0c0,0,0,0,new THREE.CylinderGeometry(70,70,3,40),far);
+bas(0xb9a77a,0,-19,0,new THREE.ConeGeometry(62,36,14),far).rotation.x=Math.PI;
+for(let i=0;i<12;i++){const a=i/12*6.2832;bas(0xf4efe0,Math.cos(a)*64,12,Math.sin(a)*64,new THREE.CylinderGeometry(2,2.6,22,8),far);bas(0xffd646,Math.cos(a)*64,24,Math.sin(a)*64,new THREE.BoxGeometry(4,1.4,4),far)}
+for(let i=0;i<10;i++){const a=i/10*6.2832;far.add(cloudPuff(Math.cos(a)*76,-6,Math.sin(a)*76,9+rnd()*6,.9))}
+far.visible=false;scene.add(far);
+function views(){
+ const q=pl();far.visible=MAP!='tv';far.position.set(q.x,100,q.z-330);
+ low.visible=MAP=='tv'&&(!ent||ent.ph>0);low.position.set(q.x,-320,q.z)}
+function orbit(x,y,z,D){const cp=Math.cos(camPitch),sn=Math.sin(camPitch);
+ csCam=[x+Math.sin(camYaw)*cp*D,y+sn*D,z+Math.cos(camYaw)*cp*D,x,y,z,[-Math.sin(camYaw)*sn,cp,-Math.cos(camYaw)*sn]]}
 function tvEnter(){
+ low.material.color.copy(gr.material.color);camYaw=0;camPitch=.2;
  world=buildWorld();world.visible=false;scene.add(world);
  origSky=skyM.material.map;
  cur=0;
@@ -445,14 +460,14 @@ respawn=function(){if(MAP=='tv'){setMap(prev);return}baseResp()};
 
 const baseRender=ren.render.bind(ren);
 ren.render=function(s,c){
- if(MAP=='tv'&&world&&world.visible)gr.visible=false;/* giấu cỏ map cũ, kể cả khi chiêu khác bật lại */
+ if(MAP=='tv'&&(world&&world.visible||ent&&ent.ph>0))gr.visible=false;/* giấu cỏ map cũ, kể cả khi chiêu khác bật lại */
  if(csCam&&MAP=='tv'){
-  c.up.set(0,1,0);
+  c.up.set(...(csCam[6]||[0,1,0]));
   c.position.set(csCam[0]+(rnd()-.5)*shake*.1,csCam[1],csCam[2]);
   c.lookAt(csCam[3],csCam[4],csCam[5])}
  return baseRender(s,c)};
 
-GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Có Đảo Mây Đông, đảo chính và đảo này đều có Dẫn Đường Mây giúp dịch chuyển qua lại (phím I). Thiên Môn Thủ Vệ sẽ được cập nhật sau.';
+GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Có Đảo Mây, đảo chính và đảo này đều có Dẫn Đường Mây giúp dịch chuyển qua lại (phím I). Thiên Môn Thủ Vệ sẽ được cập nhật sau.';
 
 let last=now();
 (function tick(){
@@ -460,6 +475,7 @@ let last=now();
  const t=now(),dt=paused?0:Math.min(.05,(t-last)/1000);last=t;
  try{step(dt,t/1000)}catch(e){console.error(e)}})();
 function step(dt,T){
+ views();
  if(MAP!='tv'){show(ui,false);show(hud,false);show(talkBtn,false);return}
  if(!DC)scene.fog.color.setHex(fogCol);
  if(lv){show(ui,false);show(hud,false);show(talkBtn,false);if(dt>0){lvStep(dt);fxStep(dt)}return}
