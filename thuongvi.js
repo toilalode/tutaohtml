@@ -455,6 +455,7 @@ function realSet(m){
  if(was!='tv')prev=was=='dungeon'||was=='pt'||was=='dh'?'test':was;
  baseSet('main');enemies.forEach(e=>{scene.remove(e.m);freeObj(e.m)});enemies=[];wave=0;MAP='tv';tvEnter()}
 setMap=function(m){
+ if(m=='tv'&&!open_)return toast('Chưa mở khoá: dùng Thái Cực Thần Trảm khi đấu Chung Yên Hoàng Đế Cực Hạn');
  if(MAP=='tv'&&m!='tv'){if(lv)return;if(!ent){lvStart(m);return}}
  return realSet(m)};
 const baseResp=respawn;
@@ -463,7 +464,7 @@ respawn=function(){if(MAP=='tv'){setMap(prev);return}baseResp()};
 const baseRender=ren.render.bind(ren);
 ren.render=function(s,c){
  if(MAP=='tv'&&(world&&world.visible||ent&&ent.ph>0))gr.visible=false;/* giấu cỏ map cũ, kể cả khi chiêu khác bật lại */
- if(csCam&&MAP=='tv'){
+ if(csCam&&(MAP=='tv'||tr)){
   c.up.set(...(csCam[6]||[0,1,0]));
   c.position.set(csCam[0]+(rnd()-.5)*shake*.1,csCam[1],csCam[2]);
   c.lookAt(csCam[3],csCam[4],csCam[5])}
@@ -476,7 +477,42 @@ let last=now();
  requestAnimationFrame(tick);
  const t=now(),dt=paused?0:Math.min(.05,(t-last)/1000);last=t;
  try{step(dt,t/1000)}catch(e){console.error(e)}})();
+const UK='tm_tvunlock_v1',ULT='Thái Cực Thần Trảm';
+let open_=false,pend=false,tr=null;try{open_=localStorage.getItem(UK)==='1'}catch(e){}
+const extBoss=()=>{try{return MAP=='dungeon'&&enemies.some(e=>e.boss&&e.hp>0)&&!!JSON.parse(localStorage.getItem('tm_dungeon_v1')).extreme}catch(e){return false}};
+for(const s of SK)if(s.j&&s.j.n.includes(ULT)){s.j.tot=1e300;if(s.j.seq)s.j.seq[0][1]=1e300}
+const sayTv=say;say=function(t,ms){if(t===ULT&&!open_&&!tr&&extBoss())pend=true;return sayTv(t,ms)};
+function trStart(){
+ const q=pl(),x=q.x,z=q.z,eye=mkEye(),box=document.createElement('div');
+ box.style.cssText='position:fixed;left:8%;right:8%;top:14%;z-index:500;text-align:center;pointer-events:none;color:#fff;font:bold 18px monospace;text-shadow:0 0 4px #000,0 0 8px #000';document.body.appendChild(box);
+ eye.position.set(x,EYE_Y,z);eye.rotation.x=Math.PI/2;scene.add(eye);
+ const man=c=>{const g=roblox({skin:0xf6e2a0,shirt:c,pants:0x222233,sword:1.4});g.visible=false;scene.add(g);return g};
+ const bua=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.3),new THREE.MeshBasicMaterial({color:0xffd646,side:THREE.DoubleSide,fog:false}));bua.visible=false;scene.add(bua);
+ tr={t:0,x,z,eye,box,a:man(0x2a6fdb),b:man(0x2aa84a),bua};csLock();flash(GLD);shake=14}
+function trEnd(){
+ [tr.eye,tr.a,tr.b,tr.bua].forEach(o=>{scene.remove(o);freeObj(o)});tr.box.remove();tr=null;csCam=null;csUnlock();P.fly=0;P.flyH=0}
+const lerp=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
+function trStep(dt){
+ if(MAP!='dungeon'){trEnd();return}
+ const q=pl(),{x,z,a,b,bua}=tr,t=(tr.t+=dt);
+ P.inv=Math.max(P.inv,30);P.vy=0;spinEye(tr.eye,dt);
+ const y=t<5?0:t<9?lerp(0,6,(t-5)/1.5):t<11?lerp(6,11,t-9):t<13.5?11:t<15?lerp(11,4,(t-13.5)/1.5):lerp(4,EYE_Y,((t-15)/2.5)**2);
+ q.x=x;q.z=z;q.y=y;if(y>0){P.fly=Math.max(P.fly,5);P.flyH=y}
+ a.visible=t>5.5&&t<11;
+ if(t<9)a.position.set(lerp(x-14,x-1.4,(t-5.5)/1),Math.max(0,y-2.2),z);else a.position.set(lerp(x-1.4,x-7,t-9),lerp(3.8,0,(t-9)/.8),z);
+ b.visible=t>10.5&&t<15.6;
+ b.position.set(lerp(x+14,x+3,t-10.5),t<13.5?0:lerp(0,EYE_Y*.6,(t-13.5)/2),z);
+ bua.visible=t>12&&t<15;bua.position.set(lerp(x+3,x,(t-12)/1),lerp(3,y+2,(t-12)/1),z+1);
+ tr.box.textContent=t<1.8?'THIÊN ĐẠO xuất hiện!':t<5?'THIÊN ĐẠO: "Sức mạnh tổng thể ngươi quá mạnh - ta sẽ phải xoá sổ ngươi!"':t<9?'Đồng đạo: "Nắm chặt! Đừng buông tay!"':t<10.8?'Đồng đạo: "Không... không giữ được nữa!"':t<13.5?'Đạo hữu: "Bùa Thế Mạng! Ta đổi mạng cho ngươi!"':t<15?'Đạo hữu thí mạng...':'Sự cố! Bùa phản phệ, ngươi bị hút đi!';
+ if(t>5)shake=Math.max(shake,4);
+ if(t>15&&t-dt<=15){flash(0xffffff);shake=18;burst(x,z,24,GLD)}
+ csCam=[x,7+y*.4,z+26,x,3+y*.8,z];
+ if(t>=17.5){trEnd();open_=true;try{localStorage.setItem(UK,'1')}catch(e){}
+  flash(0xffffff);setMap('tv');if(ent)ent.t=SUCK;toast('Đã mở khoá Thượng Vị Giới')}}
 function step(dt,T){
+ if(pend&&MAP!='dungeon')pend=false;
+ if(pend&&!(P.busy>0)&&!(P.cut>0)&&P.hp>0){pend=false;trStart()}
+ if(tr){if(dt>0)trStep(dt);return}
  views();
  if(MAP!='tv'){show(ui,false);show(hud,false);show(talkBtn,false);return}
  if(!DC)scene.fog.color.setHex(fogCol);
