@@ -98,7 +98,7 @@ function add(m,life,upd){scene.add(m);fx.push({m,life,max:life,upd});if(fx.lengt
 const cnSty=()=>P.sty==0||P.sty==1;
 const rtyuOk=()=>P.sw==2&&cnSty();
 function syncRT(){if(!rtyuOk()){P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0}if(P.sty!=0){P.kh=0;P.ap=0}}
-function dmgMul(){const sw=P.sw,s=P.sty;let m=SWORDS[sw][1]*(P.pwr>0?2:1)*(P.rule[2]?2:1);
+function dmgMul(){const sw=P.sw,s=P.sty;let m=(SWORDS[sw]||SWORDS[2])[1]*(P.pwr>0?2:1)*(P.rule[2]?2:1);
  if(sw==2&&cnSty())m*=1.5;
  if(sw==1&&s==3)m*=3;
  if(P.kh&&s==0)m*=101;
@@ -372,7 +372,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const sx=(Math.random()-.5)*shake*.1,sz=(Math.random()-.5)*shake*.1;
  if(P.cut>0){const k=1-P.cut/(P.cutMax||100),d=3.4-k*1.6;cam.up.set(0,1,0);cam.position.set(pp.x+Math.sin(yaw)*d,pp.y+1.9,pp.z+Math.cos(yaw)*d);cam.lookAt(pp.x,pp.y+1.65,pp.z)}else{const cp=Math.cos(camPitch),sn=Math.sin(camPitch),D=camDist;cam.up.set(-Math.sin(camYaw)*sn,cp,-Math.cos(camYaw)*sn);cam.position.set(pp.x+Math.sin(camYaw)*cp*D+sx,pp.y+1.5+sn*D,pp.z+Math.cos(camYaw)*cp*D+sz);cam.lookAt(pp.x,pp.y+1.5,pp.z)}skyM.position.copy(cam.position);gr.position.set(pp.x,0,pp.z);gtex.offset.set(pp.x/10,-pp.z/10);
  sX('hp','scaleX('+(Math.max(0,Math.min(1,P.hp/100))).toFixed(3)+')');sX('st','scaleX('+(Math.max(0,Math.min(1,P.st/100))).toFixed(3)+')');sT('hpT',Math.max(0,Math.round(P.hp)));sT('stT',Math.round(P.st));
- sT('killT',kills+' | ĐỢT '+wave+' (kỷ lục '+Math.max(best,wave)+')');sT('bStyle','KIẾM PHÁP: '+STYLES[P.sty].toUpperCase());sT('bSword','KIẾM: '+SWORDS[P.sw][0].toUpperCase());
+ sT('killT',kills+' | ĐỢT '+wave+' (kỷ lục '+Math.max(best,wave)+')');sT('bStyle','KIẾM PHÁP: '+STYLES[P.sty].toUpperCase());sT('bSword','KIẾM: '+(SWORDS[P.sw]||SWORDS[2])[0].toUpperCase());
  const tg=[['Kiếm Hồn',P.kh],['Thiên Địa',P.td],['Xích Giáp',P.xich],['Đệ Tứ',P.dom4>0],['Đệ Ngũ: Ngưng Thời Gian',P.dom5>0],['Áp Chế',P.ap>0],['Lãnh Địa',P.lt>0],['Hình thái '+P.form,P.form],['Hấp thụ '+Math.round(P.absorb),P.absorb>0],['Đỡ đòn',P.block],['Bất Tử (không tốn thể lực)',P.nost>0]];
  {const bh=tg.filter(x=>x[1]).map(x=>`<span>${x[0]}</span>`).join('');if(bh!==bhC){bhC=bh;$('buffs').innerHTML=bh}}
  for(const k in bt){const sp=SK[P.sty][k.toLowerCase()];if(sp){const c=P.cd[P.sty+(sp.cdk||k.toLowerCase())]||0;bt[k].classList.toggle('cd',c>0);const be=bt[k].firstChild,tx=c>0?(c>=10?Math.ceil(c):c.toFixed(1)):k;if(be.textContent!==tx)be.textContent=tx}const on={R:P.kh,T:P.td,Y:P.xich,H:P.ap>0,E:P.block}[k];if(k in{R:1,T:1,Y:1,H:1,E:1})bt[k].classList.toggle('on',!!on)}

@@ -23,7 +23,7 @@ dmgMul=function(){let m=baseDmg();if(P.sty<6)m*=40;if(boosted()){m*=50;if(soulOn
 costMul=function(){const c=baseCost();return fusedOn()?{cd:c.cd*.01,st:c.st*.01}:c};
 const M1=[5e4,7.5e4,1.25e5],M1F=2e5,baseAtk=atk;let m1=false;
 atk=function(){m1=true;try{baseAtk()}finally{m1=false}};
-hit=function(x,z,r,d,kb){if(m1)d=3*(fusedOn()?M1F:M1[Math.max(0,Math.min(2,P.sw))])/SWORDS[P.sw][1];return baseHit(x,z,boosted()?r*15:r,d,kb)};
+hit=function(x,z,r,d,kb){if(m1)d=3*(fusedOn()?M1F:M1[Math.max(0,Math.min(2,P.sw))])/(SWORDS[P.sw]||SWORDS[2])[1];return baseHit(x,z,boosted()?r*15:r,d,kb)};
 mk=function(kind,o){if(fusedOn()&&o&&o.col!==undefined&&o.col!==0xffffff&&o.col!==0x9fd8ff){if(P.sty==5)o=Object.assign({},o,{col:RED});else if(P.sty<2){tw^=1;o=Object.assign({},o,{col:tw?GOLD:RED})}}return baseMk(kind,o)};
 cast=function(k){if(P.sty==5&&!fusedOn())return;const lk=k.toLowerCase(),sp=(SK[P.sty]||{})[lk],ck=sp&&P.sty+(sp.cdk||lk),was=ck?P.cd[ck]||0:0;baseCast(k);if(B&&B.ext&&ck&&!(was>0)&&P.cd[ck]>0)P.cd[ck]*=1.05};
 setStyle=function(n){if(n==5&&!fusedOn())return toast('Chung Yên Kiếm Pháp chỉ dùng với Thiên Mệnh Kiếm — Dung Hợp Chung Yên');baseStyle(n)};
@@ -287,7 +287,7 @@ function step(dt){
  if(P.sty==5&&!fusedOn()){setStyle(1);toast('Chung Yên Kiếm Pháp cần kiếm Dung Hợp Chung Yên')}
 
  if(!P.block&&st<MAXST)st=Math.min(MAXST,st+MAXST*.02*(P.td>0?2:1)*dt);
- if(realSw==3){sT0('KIẾM: '+SWORDS[3][0].toUpperCase());swOv=1}else if(swOv){swOv=0;sT0('KIẾM: '+SWORDS[P.sw][0].toUpperCase())}
+ if(realSw==3){sT0('KIẾM: '+SWORDS[3][0].toUpperCase());swOv=1}else if(swOv){swOv=0;sT0('KIẾM: '+(SWORDS[P.sw]||SWORDS[2])[0].toUpperCase())}
  if(lunge){const q=pl();q.x+=lunge.vx*dt;q.z+=lunge.vz*dt;lunge.t-=dt;if(lunge.t<=0)lunge=null}
  if(boneBanned()){endArmy(false);endGiant(false)}
  xbUpdate();stunStep(dt,T);armyStep(dt,T);giantStep(dt,T);
