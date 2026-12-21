@@ -1,0 +1,45 @@
+name: sua-thuongvi3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sua-thuongvi3.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/q.py <<'E'
+          def sub(a, b, f='thuongvi.js'):
+              s = open(f, encoding='utf-8').read()
+              assert s.count(a) == 1, (a, s.count(a))
+              open(f, 'w', encoding='utf-8').write(s.replace(a, b))
+          sub("function orbit(x,y,z,D){const cp=Math.cos(camPitch),sn=Math.sin(camPitch);\n csCam=[x+Math.sin(camYaw)*cp*D,y+sn*D,z+Math.cos(camYaw)*cp*D,x,y,z,[-Math.sin(camYaw)*sn,cp,-Math.cos(camYaw)*sn]]}",
+          """let zm0=12;
+          function orbit(px,py,pz,x,y,z){const dx=px-x,dy=py-y,dz=pz-z,r=Math.hypot(dx,dy,dz),a=Math.atan2(dx,dz)+camYaw,p=Math.asin(dy/r)+camPitch,D=r*camDist/zm0,cp=Math.cos(p),sn=Math.sin(p);
+           csCam=[x+Math.sin(a)*cp*D,y+sn*D,z+Math.cos(a)*cp*D,x,y,z,[-Math.sin(a)*sn,cp,-Math.cos(a)*sn]]}""")
+          sub("camYaw=0;camPitch=.2;\n world", "camYaw=0;camPitch=0;zm0=camDist;\n world")
+          sub("orbit(0,q.y+(EYE_Y-q.y)*.35,0,30);", "orbit(0,q.y+3,q.z+16,0,q.y+(EYE_Y-q.y)*.5,0);")
+          sub("orbit(0,oy,0,24);", "orbit(0,oy-14,20,0,oy+4,0);")
+          sub("orbit(0,y+1.5,30,19+(1-k)*12);", "orbit(0,y+8+(1-k)*10,48+(1-k)*14,0,y+1.5,30);")
+          sub("camPitch=.427;csUnlock();", "camYaw=0;camPitch=.427;camDist=zm0;csUnlock();")
+          sub("function lvStart(m){\n camYaw=0;camPitch=.5;\n lv={t:0,m};", "function lvStart(m){\n camYaw=0;camPitch=0;zm0=camDist;\n const I=ISL[cur],p=pl();lv={t:0,m,x:p.x,z:p.z,tx:I.x,tz:I.z+I.r+18};")
+          sub("Đảo mây tan biến... rơi xuống!", "Rời đảo... rơi xuống!")
+          sub("if(world)world.visible=false;\n lvCl", "lvCl")
+          sub("lvCl.position.set(pl().x,0,pl().z);", "lvCl.position.set(lv.tx,0,lv.tz);")
+          sub("yaw+=dt*3;\n shake=Math.max(shake,5);", "yaw+=dt*3;\n const e=Math.min(1,k/.12);q.x=lv.x+(lv.tx-lv.x)*e;q.z=lv.z+(lv.tz-lv.z)*e;\n shake=Math.max(shake,5);")
+          sub("orbit(q.x,y,q.z,20);", "orbit(q.x,y+12,q.z+16,q.x,y-3,q.z);")
+          sub("if(lv.t>=FALL){const m=lv.m;", "if(lv.t>=FALL){camDist=zm0;camPitch=.427;const m=lv.m;")
+          sub("world.visible=true;gr.visible=false;", "gr.visible=false;")
+          sub("ent.t=0;ent.ph=1;", "ent.t=0;ent.ph=1;world.visible=true;gr.visible=false;")
+          sub("function views(){\n", "function views(){\n npcs.forEach(n=>n.g.visible=!(ent||lv));\n")
+          sub("thienmenh-v32", "thienmenh-v33", f='sw.js')
+          E
+          python3 /tmp/q.py
+          node --check thuongvi.js
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Thượng Vị Giới: cam bay như cũ, vẫn xoay và thu phóng; ẩn NPC, giữ đảo khi bay lên/rơi" thuongvi.js sw.js
+          git push
