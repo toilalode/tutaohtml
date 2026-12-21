@@ -111,7 +111,7 @@ const baseBuild=buildBtns;
 buildBtns=function(){
  baseBuild();
  if(bt.H){bt.M2=bt.H;delete bt.H}
- const sp=SK[P.sty].h;
+ const sp=(SK[P.sty]||{}).h;
  if(sp){
   const bot=$('btns'),b=document.createElement('button'),first=bot.querySelector('.rt');
   b.innerHTML='<b>H</b><i>'+sp.n.slice(0,11)+'</i>';
