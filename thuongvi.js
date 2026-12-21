@@ -369,7 +369,7 @@ function entStep(dt){
    ent.clouds=new THREE.Group();
    for(let i=0;i<30;i++){const a=rnd()*6.283,r=12+rnd()*34;ent.clouds.add(cloudPuff(Math.cos(a)*r,45+i*9+rnd()*8,Math.sin(a)*r,7+rnd()*9,.88))}
    scene.add(ent.clouds);
-   ent.t=0;ent.ph=1;world.visible=true;gr.visible=false;say('Phi thẳng lên mây...',2200)}}
+   ent.t=0;ent.ph=1;say('Phi thẳng lên mây...',2200)}}
  else if(ent.ph==1){
   const k=Math.min(1,t/FLY),oy=16+300*k*k;
   ent.orb.position.y=oy;ent.orb.rotation.y+=dt*6;
@@ -382,7 +382,7 @@ function entStep(dt){
   if(t>=FLY){
    flash(0xffffff);shake=Math.max(shake,18);
    scene.remove(ent.orb);freeObj(ent.orb);ent.orb=null;scene.remove(ent.clouds);freeObj(ent.clouds);ent.clouds=null;
-   gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
+   world.visible=true;gr.visible=false;fogCol=FOG0;topM.color.setHex(0xffffff);
    player.visible=true;player.scale.setScalar(ent.ps);q.set(0,46,30);
    ent.t=0;ent.ph=2;say('Thượng Vị Giới',2600)}}
  else{
