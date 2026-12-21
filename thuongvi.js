@@ -3,6 +3,7 @@
 const KEY='tm_thuongvi_v1',GLD=0xffd646,GRN=0x39e07a,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,LAND=2.2,FALL=3;
 const TV={f1:0,f2:0,f3:0};
+const ISL=[{n:'Đảo Chính',x:0,z:0,r:ARENA},{n:'Đảo Mây Đông',x:150,z:-30,r:20},{n:'Đảo Mây Tây',x:-150,z:-30,r:20},{n:'Đảo Mây Bắc',x:0,z:-165,r:20}];
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in TV)if(Number.isFinite(d[k])&&d[k]>=0)TV[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TV))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -20,7 +21,7 @@ const show=(el,on)=>{if(el._v!==on){el._v=on;el.style.display=on?'block':'none'}
 const fmtN=n=>n>=1e9?n.toExponential(2).replace('e+','e'):Math.ceil(n).toLocaleString('vi-VN');
 const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-let prev='test',world=null,topM=null,npcs=[],near=null,dfx=[],origSky=null,cloudTex=null,run=null,BS=[],B=null,propG=null,csCam=null,csLocked=0,fogCol=FOG0,ent=null,eyeDeco=null,lv=null,lvCl=null;
+let prev='test',world=null,topM=null,npcs=[],near=null,dfx=[],origSky=null,cloudTex=null,run=null,BS=[],B=null,propG=null,csCam=null,csLocked=0,fogCol=FOG0,ent=null,eyeDeco=null,lv=null,lvCl=null,cur=0;
 
 const fxAdd=(m,sec,upd)=>{scene.add(m);dfx.push({m,t:0,max:sec,upd})};
 function fxStep(dt){dfx=dfx.filter(f=>{f.t+=dt;if(f.upd)f.upd(Math.min(1,f.t/f.max));if(f.t>=f.max){scene.remove(f.m);freeObj(f.m);return false}return true})}
@@ -272,12 +273,23 @@ function cloudPuff(x,y,z,s,o){
  const p=new THREE.Group();
  for(let i=0;i<4;i++){const m=new THREE.Mesh(G('TVCL',()=>new THREE.SphereGeometry(1,10,8)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,fog:false,depthWrite:false}));m.position.set((i-1.5)*s*.8,rnd()*s*.3,(rnd()-.5)*s*.6);m.scale.set(s*(.8+rnd()*.5),s*.6,s*.8);p.add(m)}
  p.position.set(x,y,z);return p}
+function mkIsle(I){
+ const g=new THREE.Group(),bm=(c,o)=>new THREE.MeshBasicMaterial({color:c,fog:false,transparent:o!=null,opacity:o==null?1:o}),r=I.r;
+ const top=new THREE.Mesh(new THREE.CircleGeometry(r,32),bm(0xf6fbff));top.rotation.x=-Math.PI/2;top.position.y=.02;g.add(top);
+ const rim=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,6,28,1,true),new THREE.MeshBasicMaterial({color:0xe4eefb,fog:false,side:THREE.DoubleSide}));rim.position.y=-3;g.add(rim);
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(r*.85,22,16),bm(0xd2e4f7));cone.rotation.x=Math.PI;cone.position.y=-17;g.add(cone);
+ const mk=new THREE.Mesh(new THREE.CircleGeometry(5,24),bm(GLD,.55));mk.rotation.x=-Math.PI/2;mk.position.y=.05;g.add(mk);
+ for(let i=0;i<9;i++){const a=i/9*6.2832;g.add(cloudPuff(Math.cos(a)*r*.95,-2+rnd()*2,Math.sin(a)*r*.95,5+rnd()*4,.95))}
+ g.position.set(I.x,0,I.z);return g}
 function buildWorld(){
  const w=new THREE.Group();
  topM=new THREE.MeshLambertMaterial({map:groundTex()});
  const top=new THREE.Mesh(new THREE.CircleGeometry(94,64),topM);top.rotation.x=-Math.PI/2;top.position.y=.02;w.add(top);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(94,70,10,64,1,true),new THREE.MeshLambertMaterial({color:0xe8d8a0,side:THREE.DoubleSide}));rim.position.y=-5;w.add(rim);
  const rock=new THREE.Mesh(new THREE.ConeGeometry(70,46,14),new THREE.MeshLambertMaterial({color:0xb9a77a}));rock.rotation.x=Math.PI;rock.position.y=-33;w.add(rock);
+ const sea=new THREE.Mesh(new THREE.CircleGeometry(420,48),new THREE.MeshBasicMaterial({color:0x3b8de0,fog:false}));sea.rotation.x=-Math.PI/2;sea.position.y=-30;w.add(sea);
+ for(let i=0;i<46;i++){const a=rnd()*6.283,r=60+rnd()*320;w.add(cloudPuff(Math.cos(a)*r,-27+rnd()*3,Math.sin(a)*r,10+rnd()*16,.9))}
+ for(let i=1;i<ISL.length;i++)w.add(mkIsle(ISL[i]));
  const pil=G('TVP',()=>new THREE.CylinderGeometry(2.2,2.8,28,10)),cap=G('TVK',()=>new THREE.BoxGeometry(3.6,1,3.6));
  for(let i=0;i<16;i++){const a=i/16*6.283,x=Math.cos(a)*92,z=Math.sin(a)*92,p=new THREE.Mesh(pil,new THREE.MeshLambertMaterial({color:0xf4efe0})),k=new THREE.Mesh(cap,new THREE.MeshBasicMaterial({color:i%2?GLD:0xffa21a}));p.position.set(x,14,z);k.position.set(x,28.5,z);w.add(p,k)}
  const h=new THREE.Mesh(G('TVD',()=>new THREE.CircleGeometry(1,40)),new THREE.MeshLambertMaterial({color:0xffe9a0}));h.rotation.x=-Math.PI/2;h.scale.setScalar(18);h.position.set(0,.08,-4);w.add(h);
@@ -294,6 +306,13 @@ function guardNpc(){
  dialog('Thiên Môn Thủ Vệ — Đang cập nhật',['Tầng 1 — Thiên Binh Trận','Tầng 2 — Hộ Pháp Thiên Môn','Tầng 3 — Thiên Đạo Cổ Thần','Rời Thượng Vị Giới'],()=>{});
  [...$('popts').children].slice(0,-1).forEach(b=>{b.disabled=true;b.style.opacity='.4'});
  toast('Phó bản đang cập nhật, chưa thể nhận nhiệm vụ')}
+function tpMenu(i){
+ const ids=[];ISL.forEach((o,j)=>{if(j!=i)ids.push(j)});
+ dialog('Dẫn Đường Mây — dịch chuyển',ids.map(j=>ISL[j].n),k=>tpTo(ids[k]))}
+function tpTo(j){
+ if(ent||lv||MAP!='tv')return;
+ const I=ISL[j],q=pl();cur=j;flash(0xffffff);shake=Math.max(shake,6);
+ q.set(I.x,0,I.z+6);P.vy=0;yaw=Math.PI;toast('Đã đến '+I.n)}
 function talk(){if(paused||MAP!='tv'||!near||ent||lv)return;near.fn()}
 talkBtn.addEventListener('click',e=>{e.preventDefault();talk()});
 addEventListener('keydown',e=>{if(e.repeat||e.code!='KeyI')return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'))return;talk()});
@@ -382,19 +401,21 @@ function lvStart(m){
  if(world)world.visible=false;
  lvCl=new THREE.Group();
  for(let i=0;i<30;i++){const a=rnd()*6.283,r=10+rnd()*30;lvCl.add(cloudPuff(Math.cos(a)*r,-20-i*10-rnd()*8,Math.sin(a)*r,7+rnd()*9,.88))}
- scene.add(lvCl)}
+ lvCl.position.set(pl().x,0,pl().z);scene.add(lvCl)}
 function lvStep(dt){
  const q=pl();lv.t+=dt;
  const k=Math.min(1,lv.t/FALL),y=-1-300*k*k;
  P.cut=Math.max(P.cut,2);P.inv=Math.max(P.inv,10);P.vy=0;P.fly=Math.max(P.fly,5);P.flyH=y;q.y=y;yaw+=dt*3;
  shake=Math.max(shake,5);
- csCam=[0,y+12,q.z+16,0,y-3,q.z];
+ csCam=[q.x,y+12,q.z+16,q.x,y-3,q.z];
  if(lv.t>=FALL){const m=lv.m;lv=null;flash(0xffffff);shake=Math.max(shake,12);realSet(m)}}
 
 function tvEnter(){
  world=buildWorld();world.visible=false;scene.add(world);
  origSky=skyM.material.map;
- npcs=[npc('Thiên Môn Thủ Vệ',0xd4a017,0,-8,guardNpc)];
+ cur=0;
+ npcs=[npc('Thiên Môn Thủ Vệ',0xd4a017,0,-8,guardNpc),npc('Dẫn Đường Mây',0x6ec6ff,-14,-8,()=>tpMenu(0))];
+ for(let i=1;i<ISL.length;i++)npcs.push(npc('Dẫn Đường Mây',0x6ec6ff,ISL[i].x,ISL[i].z,()=>tpMenu(i)));
  fogCol=HOR;
  $('tp').style.display='none';tpClose();
  entStart()}
@@ -430,7 +451,7 @@ ren.render=function(s,c){
   c.lookAt(csCam[3],csCam[4],csCam[5])}
  return baseRender(s,c)};
 
-GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Thiên Môn Thủ Vệ và đảo mây nhỏ sẽ được cập nhật sau.';
+GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Có 3 đảo mây nhỏ, mỗi đảo có Dẫn Đường Mây giúp dịch chuyển qua lại (phím I). Thiên Môn Thủ Vệ sẽ được cập nhật sau.';
 
 let last=now();
 (function tick(){
@@ -442,7 +463,7 @@ function step(dt,T){
  if(!DC)scene.fog.color.setHex(fogCol);
  if(lv){show(ui,false);show(hud,false);show(talkBtn,false);if(dt>0){lvStep(dt);fxStep(dt)}return}
  if(ent){show(ui,false);show(hud,false);show(talkBtn,false);if(dt>0){entStep(dt);fxStep(dt)}return}
- const q=pl(),d=hyp(q.x,q.z);if(d>ARENA+4){q.x*=(ARENA+4)/d;q.z*=(ARENA+4)/d}
+ const q=pl(),I=ISL[cur],R=I.r+4,d=hyp(q.x-I.x,q.z-I.z);if(d>R){q.x=I.x+(q.x-I.x)*R/d;q.z=I.z+(q.z-I.z)*R/d}
  if(eyeDeco)spinEye(eyeDeco,dt);
  near=null;npcs.forEach(n=>{n.g.rotation.y=Math.atan2(q.x-n.x,q.z-n.z);n.g.userData.aR.rotation.x=-.35+Math.sin(T*2+n.x)*.08;if(hyp(q.x-n.x,q.z-n.z)<9)near=n});
  show(talkBtn,!!near&&!paused);
