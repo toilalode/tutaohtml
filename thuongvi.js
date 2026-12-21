@@ -303,6 +303,7 @@ function npc(label,shirt,x,z,fn){
 
 const dialog=(title,opts,fn)=>{popup(title,opts,-1,fn);const o=$('popts');o.lastChild.textContent='Hủy Popup';o.style.pointerEvents='none';setTimeout(()=>{o.style.pointerEvents=''},450)};
 function guardNpc(){
+ if(window.tdTalk)return window.tdTalk();
  dialog('Thiên Môn Thủ Vệ — Đang cập nhật',['Tầng 1 — Thiên Binh Trận','Tầng 2 — Hộ Pháp Thiên Môn','Tầng 3 — Thiên Đạo Cổ Thần','Rời Thượng Vị Giới'],()=>{});
  [...$('popts').children].slice(0,-1).forEach(b=>{b.disabled=true;b.style.opacity='.4'});
  toast('Phó bản đang cập nhật, chưa thể nhận nhiệm vụ')}
