@@ -4,7 +4,7 @@ let S={k:0,orb:0};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 const godForm=()=>SK[N].z.cd===0;
-let absorbed=0,clone=null,orb=null,wait_=0,next=0;
+let absorbed=0,clone=null,orb=null,wait_=0,next=0,near_=null;
 const hurt0=hurt;hurt=function(d){if(P.sty===N)absorbed+=d;return hurt0(d)};
 const hit0=hit;hit=function(...a){if(P.sty===N&&godForm())a[2]=1000;return hit0(...a)};
 function use(k){if(paused||P.sty!==N)return;
@@ -41,8 +41,11 @@ function call(){if(!S.k)return toast('Phân thân: xong tầng 1, 2 rồi nhặt
  if(clone){scene.remove(clone);clone=null;return toast('Đã thu phân thân')}
  clone=figure();clone.position.copy(player.position);scene.add(clone);say('Thiên Đạo Cận Kiến',1500);flash(GOLD)}
 const MOVES=[['Trảm',1.5e30],['Phi Không Kiếm',8.5e30],['Trấn Nhạc',9.8e30],['Cấm Pháp',2.4e31],['Toàn Phong',7.5e31]];
-function strike(){let best=null,d=60;enemies.forEach(e=>{const l=e.m.position.distanceTo(clone.position);if(e.hp>0&&!e.dummy&&l<d){d=l;best=e}});if(!best)return;
- const[n,v]=MOVES[next++%MOVES.length],p=best.m.position;toast('Phân thân: '+n);FXK('slash',{x:p.x,z:p.z,r:14,col:GOLD});hit(p.x,p.z,14,v*2,.2)}
+function aim(q){near_=null;let bd=80;const c=clone.position;enemies.forEach(e=>{const d=e.m.position.distanceTo(c);if(e.hp>0&&d<bd){bd=d;near_=e}});
+ if(!near_)return new THREE.Vector3(q.x+3,q.y,q.z+2);
+ const p=near_.m.position,dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz)||1;clone.rotation.y=Math.atan2(dx,dz);
+ return new THREE.Vector3(p.x-dx/l*5,q.y,p.z-dz/l*5)}
+function strike(best){const[n,v]=MOVES[next++%MOVES.length],p=best.m.position;toast('Phân thân: '+n);FXK('slash',{x:p.x,z:p.z,r:14,col:GOLD});hit(p.x,p.z,14,v*2,.2)}
 function blink(){if(!godForm()||paused||P.sty!==N)return;const[x,z]=target();player.position.x=x;player.position.z=z+4;FXK('ring',{r:20,life:20,col:0xffffff});flash(GOLD);hit(x,z,30,5e36,1)}
 const old=[...document.body.children].find(d=>d.style.right==='12px'&&d.style.top==='38%');if(old)old.style.visibility='hidden';
 const bar=document.createElement('div');bar.style.cssText='position:fixed;right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);
@@ -59,6 +62,6 @@ let last=performance.now();
   if(!orb){orb=new THREE.Mesh(new THREE.OctahedronGeometry(1.5),new THREE.MeshBasicMaterial({color:0xff9a20,fog:false}));orb.position.set(320+(Math.random()-.5)*40,2,-30+(Math.random()-.5)*40);scene.add(orb)}
   orb.rotation.y+=dt*3;
   if(Math.hypot(q.x-orb.position.x,q.z-orb.position.z)<3.5){scene.remove(orb);orb=null;S.orb++;if(S.orb>=3){S.k=1;say('Nhận K: Thiên Đạo Cận Kiến!',2500)}else toast('Ấn phân thân '+S.orb+'/3');keep()}}
- if(clone){clone.position.lerp(new THREE.Vector3(q.x+3,q.y,q.z+2),Math.min(1,dt*4));wait_-=dt;if(wait_<=0){wait_=1.5;strike()}}
+ if(clone){clone.position.lerp(aim(q),Math.min(1,dt*4));wait_-=dt;if(wait_<=0&&near_){wait_=1.5;strike(near_)}}
 })();
 })();
