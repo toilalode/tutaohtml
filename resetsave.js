@@ -22,14 +22,14 @@ async function floor3(){if(playing)return;if(!S.skin||P.sw!==4)return toast('C�
  for(;won<3;won++){paused=true;if(!await play(won))break}
  paused=false;playing=0;
  if(won<3)return toast('Thua ở mini game '+(won+1)+', hãy thử lại');
- S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD);summon()}
+ S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xóa Sổ Vạn Vật!',3000);flash(GOLD);summon()}
 function swap(){const o=['Đổi 10 ngọc lấy skin Phượng Tước ('+S.gem+'/10)','Dùng Thiên Đạo Kiếm Pháp','Rời Thượng Vị Giới'];
  popup('Đổi',o,-1,i=>later(()=>{
   if(i===0){if(S.skin)return toast('Đã có skin');if(S.gem<10)return toast('Chưa đủ 10 ngọc');S.gem-=10;S.skin=1;keep();tune();say('Phượng Tước Thiên Đạo Gia Trì!',2000)}
   if(i===1)old('Dùng','Chưa có Thiên Đạo Kiếm Pháp');
   if(i===2)setMap('main')}))}
 window.td3Old=window.tdTalk;
-window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: giết 50 quái','Tầng 2: hạ Hậu Vệ Bầu Trời','Tầng 3: thử thách mini game','Đổi'],-1,i=>later(()=>{
+window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: giết 50 quái','Tầng 2: hạ Tướng Bầu Trời','Tầng 3: thử thách mini game','Đổi'],-1,i=>later(()=>{
  if(i===0)old('Tầng 1','Không mở được Tầng 1');
  if(i===1){if(!done('own'))return toast('Hãy xong Tầng 1 trước');old('Tầng 2','Không mở được Tầng 2')}
  if(i===2)floor3();

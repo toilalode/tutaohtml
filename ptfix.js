@@ -41,7 +41,7 @@ run=function(sp,k0){
 
 const baseSay=say;
 say=function(t,ms){
- if(t==='Phụng Tước Bát Điểu, Chung Chương!')t='Phượng Tước Kiếm Pháp Chung Chương!';
+ if(t==='Phượng Tước Bát Điểu, Chung Chương!')t='Phượng Tước Kiếm Pháp Chung Chương!';
  else if(t==='Phượng Tước Kiếm Pháp Chung Chương'&&ms===1200)return;
  return baseSay(t,ms)};
 
@@ -89,7 +89,7 @@ const followRed=(src,dst,on)=>{dst.visible=!!(on&&src.parent);if(dst.visible){ds
   if(w)enemies.forEach(e=>{if(e.ms&&!(e.hit>0))e.ms.forEach(m=>m.emissive.setHex(0))})}catch(e){}
  try{const k0=S.kh.children[0];followRed(S.kh,redKh,P.sty>=6&&P.kh>0&&k0&&k0.material.color.getHex()===0x060608);followRed(S.gap,redAp,gb&&P.ap>0)}catch(e){}
  const r=rd(s,c);
- try{if(own()){if(bt.M2)bt.M2.classList.toggle('on',P.ap>0);if(ttBtn)ttBtn.classList.toggle('on',ttOn()>0)}}catch(e){}
+ try{if(own()){if(bt.M2&&P.sty!==STYLES.indexOf('Thiên Đạo Kiếm Pháp'))bt.M2.classList.toggle('on',P.ap>0);if(ttBtn)ttBtn.classList.toggle('on',ttOn()>0)}}catch(e){}
  return r}}
 
 (function tick(){

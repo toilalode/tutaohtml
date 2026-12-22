@@ -23,7 +23,7 @@ function limb2(g,x1,y1,x2,y2,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round
 const TCT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),dot=(x,y,r,f,a=0,b=6.2832)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,a,b);g.fill()};dot(64,64,62,'#fff');dot(64,64,62,'#14102a',1.5708,4.7124);dot(64,32,31,'#fff');dot(64,96,31,'#14102a');dot(64,32,8,'#14102a');dot(64,96,8,'#fff');return new THREE.CanvasTexture(c)})();
 let cutT=0;
 function smash(){if(cutY||paused)return;cutY=1;cutT=performance.now();holdStop();
- ball=new THREE.Mesh(new THREE.SphereGeometry(.5,24,16),new THREE.MeshBasicMaterial({map:TCT,fog:false}));ball.visible=false;scene.add(ball)}
+ ball=new THREE.Mesh(new THREE.CircleGeometry(.55,32),new THREE.MeshBasicMaterial({map:TCT,transparent:true,side:THREE.DoubleSide,fog:false}));ball.visible=false;scene.add(ball)}
 const rdY=ren.render.bind(ren);
 ren.render=function(s,c){try{if(cutY)cutFrame()}catch(e){console.error(e)}return rdY(s,c)};
 function cutFrame(){const t=performance.now()-cutT,TOT=3400,raise=Math.max(0,Math.min(1,t/1000)),sq=Math.max(0,Math.min(1,(t-1500)/700));
@@ -31,7 +31,7 @@ function cutFrame(){const t=performance.now()-cutT,TOT=3400,raise=Math.max(0,Mat
  const aR=player.children[0]&&player.children[0].userData.aR;
  if(aR)aR.rotation.x=-2.3*raise;
  player.updateMatrixWorld(true);
- if(aR&&ball&&t<2200){const p=aR.localToWorld(new THREE.Vector3(0,-1.1,0));ball.visible=true;ball.position.set(p.x,p.y+.55,p.z);ball.rotation.y+=.1;ball.scale.setScalar((.35+.65*raise)*(1-.85*sq)*(1+Math.sin(t/25)*.06*sq))}
+ if(aR&&ball&&t<2200){const p=aR.localToWorld(new THREE.Vector3(0,-1.1,0));ball.visible=true;ball.position.set(p.x,p.y+.55,p.z);ball.lookAt(cam.position);ball.rotateZ(t*.006);ball.scale.setScalar((.35+.65*raise)*(1-.85*sq)*(1+Math.sin(t/25)*.06*sq))}
  if(t>=2200&&ball&&ball.visible){ball.visible=false;const p=ball.position;FXK('boom',{x:p.x,z:p.z,r:6,col:GOLD});flash(0xffffff);shake=Math.max(shake,16)}
  if(t>=TOT){scene.remove(ball);ball=null;cutY=0;P.cut=0;slash()}}
 function slash(){const q=player.position,[x,z]=target(),win=Math.random()<.5;say('Toái Thái Cực',900);FXK('ring',{r:40,life:30,col:0xffffff});shake=20;hit(x,z,40,8.8e35,1);
@@ -82,7 +82,7 @@ let last=performance.now();
  btns.forEach((b,i)=>b.style.display=on&&(i<3?t2:i===3?S.k:godForm())?'block':'none');
  if(orb&&MAP!=='tv'){scene.remove(orb);orb=null}
  if(P.sty!==N)holdStop();
- if(on&&bt.M2&&bt.M2.innerHTML.indexOf('Xoá Sổ')<0)bt.M2.innerHTML='<b>M2</b><i>Xoá Sổ</i>';
+ if(on&&bt.M2&&bt.M2.innerHTML.indexOf('Xóa Sổ')<0)bt.M2.innerHTML='<b>M2</b><i>Xóa Sổ</i>';
  if(hold&&!paused){hold.t+=dt;hold.tick-=dt;if(hold.tick<=0){hold.tick=.25;const h=player.position;let n=0;enemies.forEach(e=>{e.wind=0;e.cd=3;if(e.hp>0&&n++<8)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD})});const[tx,tz]=target();[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));hit(h.x,h.z,60,1.2e32,0)}if(hold.t>=15){holdStop();say('Thiên Đạo Tỏa Hồn: hết 15 giây',1200)}}
  if(P.sty!==N)pick=0;
  if(pick){pickT-=dt;if(pickT<=0){pick=0;toast('Hết thời gian chọn chỗ dịch chuyển')}}
