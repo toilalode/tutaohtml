@@ -67,7 +67,10 @@ function aim(q){near_=null;let bd=80;const c=clone.position;enemies.forEach(e=>{
  const p=near_.m.position,dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz)||1;clone.rotation.y=Math.atan2(dx,dz);
  return new THREE.Vector3(p.x-dx/l*5,q.y,p.z-dz/l*5)}
 function strike(best){const[n,v]=MOVES[next++%MOVES.length],p=best.m.position;hit(p.x,p.z,14,v*2,.2)}
-function blink(){if(!godForm()||paused||P.sty!==N)return;const[x,z]=target();player.position.x=x;player.position.z=z+4;FXK('ring',{r:20,life:20,col:0xffffff});flash(GOLD);hit(x,z,30,5e36,1)}
+let pick=0,pickT=0;
+function blink(){if(!godForm()||paused||P.sty!==N)return;if(pick){pick=0;return toast('Huỷ dịch chuyển')}pick=1;pickT=8;say('Chạm vào chỗ muốn dịch chuyển',3000)}
+function jump(x,z){player.position.x=x;player.position.z=z;FXK('ring',{r:20,life:20,col:0xffffff});flash(GOLD);hit(x,z,30,5e36,1)}
+addEventListener('pointerdown',e=>{if(!pick||paused||P.sty!==N)return;if(e.target.closest&&e.target.closest('button'))return;const rc=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height*2-1)),r=new THREE.Raycaster(),pt=new THREE.Vector3();r.setFromCamera(v,cam);if(!r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),pt))return toast('Không chọn được chỗ này');pick=0;e.stopImmediatePropagation();e.preventDefault();jump(pt.x,pt.z)},true);
 const old=[...document.body.children].find(d=>d.style.right==='12px'&&d.style.top==='38%');if(old)old.style.visibility='hidden';
 const bar=document.createElement('div');bar.style.cssText='position:fixed;right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);
 const btns=['T','Y','U','K','⚡'].map(t=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='width:52px;height:36px;border:2px solid #ffd646;border-radius:10px;background:#0d0a1a;color:#ffd646;font:bold 15px monospace';b.addEventListener('pointerdown',e=>{e.preventDefault();t==='⚡'?blink():use(t.toLowerCase())});if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));bar.appendChild(b);return b});
@@ -81,6 +84,8 @@ let last=performance.now();
  if(P.sty!==N)holdStop();
  if(on&&bt.M2&&bt.M2.innerHTML.indexOf('Xoá Sổ')<0)bt.M2.innerHTML='<b>M2</b><i>Xoá Sổ</i>';
  if(hold&&!paused){hold.t+=dt;hold.tick-=dt;if(hold.tick<=0){hold.tick=.25;const h=player.position;let n=0;enemies.forEach(e=>{e.wind=0;e.cd=3;if(e.hp>0&&n++<8)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD})});const[tx,tz]=target();[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));hit(h.x,h.z,60,1.2e32,0)}if(hold.t>=15){holdStop();say('Thiên Đạo Tỏa Hồn: hết 15 giây',1200)}}
+ if(P.sty!==N)pick=0;
+ if(pick){pickT-=dt;if(pickT<=0){pick=0;toast('Hết thời gian chọn chỗ dịch chuyển')}}
  if(paused)return;
  const q=player.position,tv=read('tm_thuongvi_v1');
  if(!S.k&&read('tm_thiendao_v1').k1>=120){S.k=1;keep();say('Nhận K: Thiên Đạo Cận Kiến!',2500)}
