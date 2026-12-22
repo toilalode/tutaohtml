@@ -23,20 +23,19 @@ async function floor3(){if(playing)return;if(S.r)return summon();playing=1;pause
  paused=false;playing=0;
  if(won<3)return toast('Thua ở mini game '+(won+1)+', hãy thử lại');
  S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD);summon()}
-function swap(){const o=['Đổi 8 mảnh lấy Thiên Đạo Kiếm Pháp','Đổi 10 ngọc lấy skin Phượng Tước ('+S.gem+'/10)','Dùng Thiên Đạo Kiếm Pháp','Rời Thượng Vị Giới'];
+function swap(){const o=['Đổi 10 ngọc lấy skin Phượng Tước ('+S.gem+'/10)','Dùng Thiên Đạo Kiếm Pháp','Rời Thượng Vị Giới'];
  popup('Đổi',o,-1,i=>later(()=>{
-  if(i===0)old('Đổi 8','Cần nhận Tầng 1 trước, hoặc bạn đã đổi rồi');
-  if(i===1){if(S.skin)return toast('Đã có skin');if(S.gem<10)return toast('Chưa đủ 10 ngọc');S.gem-=10;S.skin=1;keep();tune();say('Phượng Tước Thiên Đạo Gia Trì!',2000)}
-  if(i===2)old('Dùng','Chưa có Thiên Đạo Kiếm Pháp');
-  if(i===3)setMap('main')}))}
+  if(i===0){if(S.skin)return toast('Đã có skin');if(S.gem<10)return toast('Chưa đủ 10 ngọc');S.gem-=10;S.skin=1;keep();tune();say('Phượng Tước Thiên Đạo Gia Trì!',2000)}
+  if(i===1)old('Dùng','Chưa có Thiên Đạo Kiếm Pháp');
+  if(i===2)setMap('main')}))}
 window.td3Old=window.tdTalk;
-window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: tìm 8 mảnh vỡ','Tầng 2: hạ Hậu Vệ Bầu Trời','Tầng 3: thử thách mini game','Đổi'],-1,i=>later(()=>{
- if(i===0)old('Tầng 1','Tầng 1 đang làm hoặc đã xong');
- if(i===1){if(!done('own'))return toast('Hãy xong Tầng 1 trước');old('Tầng 2','Tầng 2 đã xong')}
+window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: giết 50 quái','Tầng 2: hạ Hậu Vệ Bầu Trời','Tầng 3: thử thách mini game','Đổi'],-1,i=>later(()=>{
+ if(i===0)old('Tầng 1','Không mở được Tầng 1');
+ if(i===1){if(!done('own'))return toast('Hãy xong Tầng 1 trước');old('Tầng 2','Không mở được Tầng 2')}
  if(i===2)floor3();
  if(i===3)swap()}));`;
 PATCHES['thiendao3.js']=[['window.td3Old=window.tdTalk;window.tdTalk=menu;',menuCode],['bt.forEach(([b,has])=>b.style.display=',"bt.forEach(([b])=>{if(b.textContent==='L')b.style.background=form?'#8a6a10':'#0d0a1a'});bt.forEach(([b,has])=>b.style.display="]];
-PATCHES['thiendao4.js']=[["!S.k&&MAP==='tv'&&tv.f1&&tv.f2","!S.k&&MAP==='tv'&&read('tm_thiendao_v1').own&&read('tm_thiendao_v1').t2"],['if(clone){clone.position',"btns[3].style.background=clone?'#8a6a10':'#0d0a1a';if(clone)clone.visible=on;if(clone&&on){clone.position"]];
+PATCHES['thiendao4.js']=[['if(clone){clone.position',"btns[3].style.background=clone?'#8a6a10':'#0d0a1a';if(clone)clone.visible=on;if(clone&&on){clone.position"]];
 loadPatched('thiendao3.js');
 window.td3Cd=()=>0;
 loadPatched('thiendao4.js');
