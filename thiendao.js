@@ -1,7 +1,7 @@
 // Thử thách Thượng Vị Giới: Tầng 1, Tầng 2 và Thiên Đạo Kiếm Pháp
 (function(){
 const KEY='tm_thiendao_v1',G0=0xffd646,W=0xffffff;
-let S={t1:0,shard:[],own:0,t2:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let S={t1:0,shard:[],own:0,t2:0,k1:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const N=STYLES.length;STYLES.push('Thiên Đạo Kiếm Pháp');STCOL.push(G0);
 // [phím, tên, hồi chiêu (giây), bán kính, các nhát chém]
@@ -87,7 +87,7 @@ let last=performance.now();
  if(f1){
   const dead=mobs.filter(e=>e.hp<=0).length;
   mobs=mobs.filter(e=>e.hp>0&&enemies.includes(e));
-  if(dead){f1.n+=dead;toast('Tầng 1: '+Math.min(50,f1.n)+'/50')}
+  if(dead){f1.n+=dead;const o=Math.floor(S.k1/40);S.k1=Math.min(120,S.k1+dead);const nw=Math.floor(S.k1/40);keep();if(nw>o)say('Nhận ấn phân thân '+nw+'/3',2500);toast('Tầng 1: '+Math.min(50,f1.n)+'/50 · K: '+S.k1+'/120')}
   if(f1.n>=50){clear();if(!S.own){S.own=1;keep();say('Hoàn thành Tầng 1 — nhận Thiên Đạo Kiếm Pháp!',3000)}else say('Hoàn thành lại Tầng 1!',2500);flash(G0)}
   else{wave-=dt;
   if(wave<=0&&mobs.length<6&&!busy&&Math.hypot(q.x,q.z+8)>15){wave=6;for(let i=0;i<3;i++){const a=Math.random()*6.28;mobs.push(foe(q.x+Math.cos(a)*16,q.z+Math.sin(a)*16,1.3,5e5))}}}}
