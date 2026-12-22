@@ -18,7 +18,7 @@ function play(i){return new Promise(end=>{
  if(i===1){move(btn('☯','0','0',b=>{move(b);ok()}));box.onpointerdown=()=>{P.hp=Math.max(1,P.hp-5000);toast('Bấm hụt! -5000 máu')}}
  if(i===2)for(let k=1;k<=12;k++)btn(k,8+((k*5)%4)*23+'%',20+((k*7)%3)*22+'%',b=>{if(k!==n+1)return;b.style.visibility='hidden';ok()});
  const timer=setInterval(()=>{show();if(performance.now()>stop)finish(false)},200);show()})}
-async function floor3(){if(playing)return;if(S.r)return summon();playing=1;paused=true;let won=0;
+async function floor3(){if(playing)return;if(!S.skin||P.sw!==4)return toast('Cần Kiếm Phượng Tước có skin Thiên Đạo để vào Tầng 3');if(S.r)return summon();playing=1;paused=true;let won=0;
  for(;won<3;won++){paused=true;if(!await play(won))break}
  paused=false;playing=0;
  if(won<3)return toast('Thua ở mini game '+(won+1)+', hãy thử lại');
