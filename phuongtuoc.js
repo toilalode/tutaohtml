@@ -185,7 +185,7 @@ async function s6(){
  const upd=()=>{md.g.position.set(p.x-dx*8,p.y+9,p.z-dz*8);md.g.lookAt(cam.position);md.g.scale.setScalar(Math.max(.01,k0));md.rs.forEach(([m,v])=>{m.rotation.z+=v})};
  try{
   for(let f=0;f<30;f++){k0=Math.sin((f+1)/30*Math.PI/2);upd();await wait(1)}
-  say('Phụng Tước Bát Điểu, Chung Chương!',2000);FXK('ring',{r:20,life:40,col:GLD});
+  say('Phượng Tước Bát Điểu, Chung Chương!',2000);FXK('ring',{r:20,life:40,col:GLD});
   for(let f=0;f<44;f++){const cx=p.x+dx*1.6,cy=p.y+2.3,cz=p.z+dz*1.6;sw.position.set(cx-rx*3,cy,cz-rz*3);sw.lookAt(cx+rx*10,cy,cz+rz*10);if(f%11==0)FXK('ring',{r:8+f/3,life:24,col:f&1?ORG:GLD});upd();await wait(1)}
   for(let f=0;f<18;f++){const k=(f+1)/18;sw.position.set(p.x+dx*1.6,p.y+2.3+k*2,p.z+dz*1.6);sw.lookAt(tx,0,tz);upd();await wait(1)}
   say('Nguyên Phượng Thiên Giáng — Vạn Quái Câu Tổn!',2000);

@@ -42,7 +42,7 @@ n:async(x,z,d)=>{const p=player.position;disc(p.x,.2,p.z,10,3);disc(x,.3,z,14,3)
  await W8(.4);const s=add(sword(9),.8,(o,t)=>{o.position.set(p.x,p.y+30*(1-ease(t/.5)),p.z)});s.position.set(p.x,p.y+30,p.z);await W8(.8);FXK('slash',{x,z,r:30,col:W});flash(W);await W8(.35);boom(x,2,z,34);d(1)},
 f:async(x,z,d)=>{const p=player.position,cx=p.x,cz=p.z;disc(cx,.2,cz,18,5);['☰','☷','☳','☴','☵','☲','☶','☱'].forEach((q,i)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#ffd646';g.font='bold 110px serif';g.textAlign='center';g.fillText(q,64,104);
   add(new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false})),4.5,(o,t)=>{const a=i*.785+t;o.position.set(cx+Math.cos(a)*14,6,cz+Math.sin(a)*14);o.scale.setScalar(4*ease(t*2-i*.15))})});
- await W8(1.4);[0x7affff,0xff3a1a,0xb27aff,0x50e696].forEach((c,i)=>{const a=i*1.57,s=add(sword(12,c),1.8,(o,t)=>{const k=ease((t-.8)/.5);o.position.set(cx+Math.cos(a)*10*(1-k),14*(1-k),cz+Math.sin(a)*10*(1-k))});s.position.set(cx+Math.cos(a)*10,14,cz+Math.sin(a)*10);say(['Áo Nghĩa Càn Khôn','Áo Nghĩa Chấn Tốn','Áo Nghĩa Khảm Ly','Áo Nghĩa Cấn Đoài'][i],600)});
+ await W8(1.4);[0x7affff,0xff3a1a,0xb27aff,0x50e696].forEach((c,i)=>{const a=i*1.57,s=add(sword(12,c),1.8,(o,t)=>{const k=ease((t-.8)/.5);o.position.set(cx+Math.cos(a)*10*(1-k),14*(1-k),cz+Math.sin(a)*10*(1-k))});s.position.set(cx+Math.cos(a)*10,14,cz+Math.sin(a)*10);say(['Ảo Nghĩa Càn Khôn','Ảo Nghĩa Chấn Tốn','Ảo Nghĩa Khảm Ly','Ảo Nghĩa Cấn Đoài'][i],600)});
  for(let i=0;i<4;i++){await W8(.45);boom(cx,1,cz,10+i*3);d(i)}drop_(cx,cz,30,40,.4);await W8(.4);const dx=x-cx,dz=z-cz,L=Math.hypot(dx,dz)||1;
  const ln=add(new THREE.Mesh(new THREE.BoxGeometry(3,.3,50),mat(G0,.9)),1.2,(o,t)=>{o.scale.z=ease(t*5)});ln.position.set(cx+dx/L*25,.3,cz+dz/L*25);ln.rotation.y=Math.atan2(dx,dz);
  await W8(.6);flash(W);for(let i=1;i<=4;i++)boom(cx+dx/L*i*11,2,cz+dz/L*i*11,16);shake=24;d(4)}};
@@ -62,7 +62,7 @@ addEventListener('keydown',e=>{const k=e.code.slice(3).toLowerCase();if(P.sty===
 const active=()=>MAP==='tv'&&!!boss&&skinOk();
 const sty=()=>{if(!skinOk())return toast('Thiên Đạo Kiếm Pháp chỉ dùng với Kiếm Phượng Tước có skin Thiên Đạo');P.sty=N;syncRT();buildBtns();toast('Đang dùng Thiên Đạo Kiếm Pháp')};
 let shards=[],mobs=[],boss=null,wave=0,f1=null;
-const skinOk=()=>{try{return P.sw===4&&!!JSON.parse(localStorage.getItem('tm_thiendao3_v1')).skin}catch(e){return false}};
+const skinOk=()=>{try{const d=JSON.parse(localStorage.getItem('tm_thiendao3_v1')||'{}');return P.sw===4&&!!d.skin&&d.skinOn!==0}catch(e){return false}};
 const POS=[[50,20],[-55,30],[30,-60],[-40,-55],[65,-25],[-10,70],[305,-50],[340,-10]];
 function foe(x,z,sc,hp,isBoss){const{m,ms}=mkEnemy();m.scale.setScalar(sc);m.position.set(x,0,z);scene.add(m);const e={m,ms,hp,lh:hp,hit:0,cd:1,wind:0,ph:Math.random()*6,tdBoss:isBoss};enemies.push(e);return e}
 function drop(e){if(!e)return;const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);scene.remove(e.m)}
@@ -71,7 +71,7 @@ function talk(){if(paused||P.busy>0)return;
  const o=[],f=[],add=(t,fn)=>{o.push(t);f.push(fn)};
  add('Tầng 1: giết 50 quái'+(S.own?' (làm lại)':''),()=>{if(f1||boss)return toast('Đang trong thử thách');clear();f1={n:0};say('Tầng 1: giết 50 quái, không dùng được kiếm pháp',2800);flash(G0)});
  if(S.own)add('Dùng Thiên Đạo Kiếm Pháp',sty);
- if(S.own)add('Tầng 2: hạ Hậu Vệ Bầu Trời'+(S.t2?' (làm lại)':''),()=>{if(f1||boss)return toast('Đang trong thử thách');if(!skinOk())return toast('Cần Kiếm Phượng Tước có skin Thiên Đạo');boss=foe(0,-35,4,3e31,1);say('HẬU VỆ BẦU TRỜI giáng lâm!',2000);flash(G0)});
+ if(S.own)add('Tầng 2: hạ Tướng Bầu Trời'+(S.t2?' (làm lại)':''),()=>{if(f1||boss)return toast('Đang trong thử thách');if(!skinOk())return toast('Cần Kiếm Phượng Tước có skin Thiên Đạo');boss=foe(0,-35,4,3e31,1);say('TƯỚNG BẦU TRỜI giáng lâm!',2000);flash(G0)});
  add('Rời Thượng Vị Giới',()=>setMap('main'));add('Đóng',()=>{});popup('Thiên Môn Thủ Vệ',o,0,i=>f[i]())}
 window.tdTalk=talk;
 if(P.sty===N){syncRT();buildBtns()}

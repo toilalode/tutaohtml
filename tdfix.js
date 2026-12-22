@@ -15,7 +15,7 @@ function f1step(dt,q,busy){if(paused)return;
   if(!(P.dom5>0||P.tf||P.ap>0)&&l>1.5){p.x+=dx/l*3.2*dt;p.z+=dz/l*3.2*dt}
   if(l<2.1&&q.y<3.5&&P.hp>0){P.hp=0;flash(0xff2a2a);shake=16;clear();say('Quái chạm vào người — bạn đã chết!',3000);return}}
  wave-=dt;
- if(wave<=0&&!busy){wave=1.8;const I=q.x>200?[320,-30,47]:[0,0,86];for(let i=0;i<5&&mobs.length<150;i++){const a=Math.random()*6.283,r=18+Math.random()*14;let x=q.x+Math.cos(a)*r-I[0],z=q.z+Math.sin(a)*r-I[1];const d=Math.hypot(x,z);if(d>I[2]){x*=I[2]/d;z*=I[2]/d}x+=I[0];z+=I[1];if(Math.hypot(x-q.x,z-q.z)>10)mobs.push(foe(x,z,1.3,5e5))}}}
+ if(wave<=0&&!busy){wave=1.8;const I=q.x>200?[320,-30,70.5]:[0,0,86];for(let i=0;i<5&&mobs.length<150;i++){const a=Math.random()*6.283,r=18+Math.random()*14;let x=q.x+Math.cos(a)*r-I[0],z=q.z+Math.sin(a)*r-I[1];const d=Math.hypot(x,z);if(d>I[2]){x*=I[2]/d;z*=I[2]/d}x+=I[0];z+=I[1];if(Math.hypot(x-q.x,z-q.z)>10)mobs.push(foe(x,z,1.3,5e5))}}}
 `;
 PATCHES['thiendao.js']=[
  ['function clear(){f1=null;',"function clear(){f1=null;f1hud.style.display='none';"],
@@ -30,14 +30,12 @@ window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;let n=0;
  enemies.slice().forEach(e=>{if(!(e.hp>0)||e.max===1e300||Math.hypot(e.m.position.x-x,e.m.position.z-z)>14)return;e.hit=8;n++;if(e.infOn)killInf(e);else e.hp=0});
  if(!n)return;
  if(!tag){tag=document.createElement('div');tag.style.cssText='position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:141;font:bold 26px monospace;color:#ffd646;text-shadow:0 0 4px #000;pointer-events:none';document.body.appendChild(tag)}
- tag.textContent='-1e+750';tag.style.display='block';clearTimeout(tagT);tagT=setTimeout(()=>tag.style.display='none',600)};
+ tag.textContent='-1e+5000';tag.style.display='block';clearTimeout(tagT);tagT=setTimeout(()=>tag.style.display='none',600)};
 
 const EXTRA={
-'thiendao3.js':[
- ["['M2',wipe,()=>false]","['M2',wipe,()=>S.r]"],
- ["if(!kh)return toast('Bật Kiếm Hồn (R) trước');",'if(!kh){kh=1;flash(GOLD)}']],
+'thiendao3.js':[],
 'thiendao4.js':[
- ['wait_=1.5;strike(near_)','wait_=.001;strike(near_)'],
+ ['wait_=1.5;strike(near_)','wait_=.0001;strike(near_)'],
  ['function strike(best){','function strike(best){window.tdK(best);return;'],
  ['const rc=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height*2-1)),','const port=VP(),v=new THREE.Vector2((port?e.clientY:e.clientX)/VW()*2-1,-((port?innerWidth-e.clientX:e.clientY)/VH()*2-1)),']]};
 const load=loadPatched;

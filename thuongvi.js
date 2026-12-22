@@ -3,7 +3,7 @@
 const KEY='tm_thuongvi_v1',GLD=0xffd646,GRN=0x39e07a,hyp=Math.hypot,now=()=>performance.now(),pl=()=>player.position,rnd=Math.random;
 const T1=60,WAVE_GAP=2.2,ALIVE_CAP=28,TOUCH=2.4,ARENA=88,INTRO=2.6,FOG0=0xa8d4ff,EYE_Y=70,SUCK=3.6,FLY=3.4,LAND=2.2,FALL=3;
 const TV={f1:0,f2:0,f3:0};
-const ISL=[{n:'Đảo Chính',x:0,z:0,r:ARENA},{n:'Đảo Mây',x:320,z:-30,r:ARENA/2+3}];
+const ISL=[{n:'Đảo Chính',x:0,z:0,r:ARENA},{n:'Đảo Mây',x:320,z:-30,r:(ARENA/2+3)*1.5}];
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in TV)if(Number.isFinite(d[k])&&d[k]>=0)TV[k]=d[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(TV))}catch(e){}};
 setInterval(save,3000);addEventListener('pagehide',save);
@@ -456,7 +456,7 @@ function realSet(m){
  if(was!='tv')prev=was=='dungeon'||was=='pt'||was=='dh'?'test':was;
  baseSet('main');enemies.forEach(e=>{scene.remove(e.m);freeObj(e.m)});enemies=[];wave=0;MAP='tv';tvEnter()}
 setMap=function(m){
- if(m=='tv'&&!open_)return toast('Chưa mở khoá: dùng Thái Cực Thần Trảm khi đấu Chung Yên Hoàng Đế Cực Hạn');
+ if(m=='tv'&&!open_)return toast('Chưa mở khóa: dùng Thái Cực Thần Trảm khi đấu Chung Yên Hoàng Đế Cực Hạn');
  if(MAP=='tv'&&m!='tv'){if(lv)return;if(!ent){lvStart(m);return}}
  return realSet(m)};
 const baseResp=respawn;
@@ -474,11 +474,6 @@ ren.render=function(s,c){
 
 GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Đang cập nhật. Nút Map → Phó bản Thượng Vị Giới: Thiên Đạo mở ra hút bạn lên mây, rồi bạn hạ xuống đảo. Khi rời map, đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Có Đảo Mây, đảo chính và đảo này đều có Dẫn Đường Mây giúp dịch chuyển qua lại (phím I). Thiên Môn Thủ Vệ sẽ được cập nhật sau.';
 
-let last=now();
-(function tick(){
- requestAnimationFrame(tick);
- const t=now(),dt=paused?0:Math.min(.05,(t-last)/1000);last=t;
- try{step(dt,t/1000)}catch(e){console.error(e)}})();
 const UK='tm_tvunlock_v1',ULT='Thái Cực Thần Trảm';
 let open_=false,pend=false,tr=null;try{open_=localStorage.getItem(UK)==='1'}catch(e){}
 const extBoss=()=>{try{return MAP=='dungeon'&&enemies.some(e=>e.boss&&e.hp>0)&&!!JSON.parse(localStorage.getItem('tm_dungeon_v1')).extreme}catch(e){return false}};
@@ -507,7 +502,7 @@ function trEnd(){
  const u=player.userData;if(u.aL){u.aL.rotation.set(0,0,0);u.aR.rotation.set(0,0,0)}
  tr=null;csCam=null;csUnlock();P.fly=0;P.flyH=0;player.position.y=0}
 const lerp=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k)),ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},TEND=21;
-const LINES=[[0,'','Bầu trời nứt ra...'],[2,'THIÊN ĐẠO','Sức mạnh tổng thể ngươi quá mạnh - ta sẽ phải xoá sổ ngươi!'],[7.2,'ĐỒNG ĐẠO','Nắm chặt tay ta! Đừng buông!'],[10.4,'ĐỒNG ĐẠO','Không... ta không giữ được nữa!'],[12.4,'ĐẠO HỮU','Bùa Thế Mạng! Lấy mạng ta đổi cho ngươi!'],[16.4,'','Bùa phản phệ!'],[18,'THIÊN ĐẠO','Không kẻ nào thoát khỏi Thiên Đạo.']];
+const LINES=[[0,'','Bầu trời nứt ra...'],[2,'THIÊN ĐẠO','Sức mạnh tổng thể ngươi quá mạnh - ta sẽ phải xóa sổ ngươi!'],[7.2,'ĐỒNG ĐẠO','Nắm chặt tay ta! Đừng buông!'],[10.4,'ĐỒNG ĐẠO','Không... ta không giữ được nữa!'],[12.4,'ĐẠO HỮU','Bùa Thế Mạng! Lấy mạng ta đổi cho ngươi!'],[16.4,'','Bùa phản phệ!'],[18,'THIÊN ĐẠO','Không kẻ nào thoát khỏi Thiên Đạo.']];
 function trStep(dt){
  if(MAP!='dungeon'){trEnd();return}
  const q=pl(),{x,z,a,b,bua,eye}=tr,t=(tr.t+=dt);
@@ -540,7 +535,7 @@ function trStep(dt){
  :[x+4,4,z+24,x,y+1,z];
  if(t>=TEND){const rp=tr.replay;trEnd();if(rp){toast('Hết kí ức');return}
   open_=true;try{localStorage.setItem(UK,'1')}catch(e){}
-  flash(0xffffff);setMap('tv');if(ent)ent.t=SUCK;toast('Đã mở khoá Thượng Vị Giới')}}
+  flash(0xffffff);setMap('tv');if(ent)ent.t=SUCK;toast('Đã mở khóa Thượng Vị Giới')}}
 let mem=null;const memBtn=document.createElement('button');memBtn.id='tvTalk';memBtn.textContent='Xem kí ức (I)';memBtn.style.display='none';document.body.appendChild(memBtn);
 const memPlay=()=>{if(tr||!mem||!mem.near||paused)return;if(P.busy>0||P.lk>0||enemies.some(e=>e.boss&&e.hp>0))return toast('Không thể xem kí ức lúc đang giao chiến');trStart(true)};
 memBtn.onclick=memPlay;addEventListener('keydown',e=>{if(e.code=='KeyI')memPlay()});
@@ -577,4 +572,9 @@ function step(dt,T){
  const top=(24+Math.max(0,live.length-1)*31)+'px';
  if(hud._t!==top){hud._t=top;hud.style.top=top}
  }
+let last=now();
+(function tick(){
+ requestAnimationFrame(tick);
+ const t=now(),dt=paused?0:Math.min(.05,(t-last)/1000);last=t;
+ try{step(dt,t/1000)}catch(e){console.error(e)}})();
 })();
