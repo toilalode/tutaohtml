@@ -47,7 +47,7 @@ f:async(x,z,d)=>{const p=player.position,cx=p.x,cz=p.z;disc(cx,.2,cz,18,5);['☰
  const ln=add(new THREE.Mesh(new THREE.BoxGeometry(3,.3,50),mat(G0,.9)),1.2,(o,t)=>{o.scale.z=ease(t*5)});ln.position.set(cx+dx/L*25,.3,cz+dz/L*25);ln.rotation.y=Math.atan2(dx,dz);
  await W8(.6);flash(W);for(let i=1;i<=4;i++)boom(cx+dx/L*i*11,2,cz+dz/L*i*11,16);shake=24;d(4)}};
 async function strike(m){P.busy++;P.lk++;try{say(m.n,1400);const[x,z]=target();await SHOW[m.k](x,z,i=>hit(x,z,m.r,m.d[i],.2))}finally{P.busy--;P.lk=Math.max(0,P.lk-1)}}
-const run0=run;run=function(sp,k0){const m=sp&&DEF[sp.sp];return m?strike(m):run0(sp,k0)};
+const run0=run;run=function(sp,k0){if(f1&&sp)return toast('Tầng 1: không dùng được kiếm pháp');if(P.sty===N&&sp&&!skinOk())return toast('Thiên Đạo Kiếm Pháp chỉ dùng với Kiếm Phượng Tước có skin Thiên Đạo');const m=sp&&DEF[sp.sp];return m?strike(m):run0(sp,k0)};
 const save0=save;save=function(){const s=P.sty;if(s===N)P.sty=1;save0();P.sty=s};
 let absorbed=0;const hurt0=hurt;hurt=function(d){if(P.sty===N){absorbed+=d;return}return hurt0(d)};
 const cd2={t:0,y:0,u:0};
@@ -59,19 +59,19 @@ const eb={};
 function useEx(k){if(P.sty!==N||!S.t2||paused||P.lk>0||P.busy>0||cd2[k]>0)return;cd2[k]=EX[k][1];say(EX[k][0],1200);P.busy++;EX[k][2]().finally(()=>P.busy--)}
 for(const k in EX){const b=eb[k]=document.createElement('button');b.style.cssText='width:52px;height:44px;border:2px solid #ffd646;border-radius:10px;background:#0d0a1a;color:#ffd646;font:bold 15px monospace';b.addEventListener('pointerdown',e=>{e.preventDefault();useEx(k)});bar.appendChild(b)}
 addEventListener('keydown',e=>{const k=e.code.slice(3).toLowerCase();if(P.sty===N&&'rtyukl'.includes(k)&&k.length===1){e.stopImmediatePropagation();if(EX[k])useEx(k)}},true);
-const active=()=>MAP==='tv'&&((S.t1&&!S.own)||!!boss);
-const sty=()=>{P.sty=N;syncRT();buildBtns();toast('Đang dùng Thiên Đạo Kiếm Pháp')};
-let shards=[],mobs=[],boss=null,wave=0;
+const active=()=>MAP==='tv'&&!!boss&&skinOk();
+const sty=()=>{if(!skinOk())return toast('Thiên Đạo Kiếm Pháp chỉ dùng với Kiếm Phượng Tước có skin Thiên Đạo');P.sty=N;syncRT();buildBtns();toast('Đang dùng Thiên Đạo Kiếm Pháp')};
+let shards=[],mobs=[],boss=null,wave=0,f1=null;
+const skinOk=()=>{try{return P.sw===4&&!!JSON.parse(localStorage.getItem('tm_thiendao3_v1')).skin}catch(e){return false}};
 const POS=[[50,20],[-55,30],[30,-60],[-40,-55],[65,-25],[-10,70],[305,-50],[340,-10]];
 function foe(x,z,sc,hp,isBoss){const{m,ms}=mkEnemy();m.scale.setScalar(sc);m.position.set(x,0,z);scene.add(m);const e={m,ms,hp,lh:hp,hit:0,cd:1,wind:0,ph:Math.random()*6,tdBoss:isBoss};enemies.push(e);return e}
 function drop(e){if(!e)return;const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);scene.remove(e.m)}
-function clear(){shards.forEach(s=>scene.remove(s));shards=[];mobs.forEach(drop);mobs=[];drop(boss);boss=null}
+function clear(){f1=null;shards.forEach(s=>scene.remove(s));shards=[];mobs.forEach(drop);mobs=[];drop(boss);boss=null}
 function talk(){if(paused||P.busy>0)return;
  const o=[],f=[],add=(t,fn)=>{o.push(t);f.push(fn)};
- if(!S.t1&&!S.own)add('Tầng 1: tìm 8 mảnh vỡ cổ đại',()=>{S.t1=1;keep();toast('Tìm 8 mảnh vỡ (6 ở đảo chính, 2 ở Đảo Mây)')});
- if(S.t1&&!S.own)add('Đổi 8 mảnh lấy Thiên Đạo Kiếm Pháp ('+S.shard.length+'/8)',()=>{if(S.shard.length<8)return toast('Chưa đủ 8 mảnh');S.own=1;keep();clear();sty()});
+ add('Tầng 1: giết 50 quái'+(S.own?' (làm lại)':''),()=>{if(f1||boss)return toast('Đang trong thử thách');clear();f1={n:0};say('Tầng 1: giết 50 quái, không dùng được kiếm pháp',2800);flash(G0)});
  if(S.own)add('Dùng Thiên Đạo Kiếm Pháp',sty);
- if(S.own&&!S.t2)add('Tầng 2: hạ Hậu Vệ Bầu Trời',()=>{if(!boss){boss=foe(0,-35,4,3e31,1);say('HẬU VỆ BẦU TRỜI giáng lâm!',2000);flash(G0)}});
+ if(S.own)add('Tầng 2: hạ Hậu Vệ Bầu Trời'+(S.t2?' (làm lại)':''),()=>{if(f1||boss)return toast('Đang trong thử thách');if(!skinOk())return toast('Cần Kiếm Phượng Tước có skin Thiên Đạo');boss=foe(0,-35,4,3e31,1);say('HẬU VỆ BẦU TRỜI giáng lâm!',2000);flash(G0)});
  add('Rời Thượng Vị Giới',()=>setMap('main'));add('Đóng',()=>{});popup('Thiên Môn Thủ Vệ',o,0,i=>f[i]())}
 window.tdTalk=talk;
 if(P.sty===N){syncRT();buildBtns()}
@@ -82,13 +82,15 @@ let last=performance.now();
  for(let i=FXS.length-1;i>=0&&!paused;i--){const e=FXS[i];e.t+=dt;if(e.up)e.up(e.o,e.t);if(e.t>=e.life){scene.remove(e.o);FXS.splice(i,1)}}
  if(active()){if(P.sty!==N){P.sty=N;syncRT();buildBtns()}}else if(P.sty===N&&!S.own){P.sty=1;syncRT();buildBtns()}
  if(P.sty===N)for(const el of $('btns').parentNode.querySelectorAll('#btns button,#colL button,#colR button')){const b=el.querySelector('b');if(b&&'RTYUKL'.includes(b.textContent)&&b.textContent.length===1)el.style.display='none'}
- if(MAP!=='tv'){if(shards.length||mobs.length||boss)clear();return}
+ if(MAP!=='tv'){if(shards.length||mobs.length||boss||f1)clear();return}
  const q=player.position,busy=P.lk>0||P.cut>0;
-  if(S.t1&&!S.own&&!busy){
-  if(!shards.length)POS.forEach(([x,z],i)=>{if(S.shard.includes(i))return;const s=new THREE.Mesh(new THREE.OctahedronGeometry(1.2),new THREE.MeshBasicMaterial({color:0x7affff,fog:false}));s.position.set(x,2,z);s.userData.i=i;scene.add(s);shards.push(s)});
-  shards=shards.filter(s=>{s.rotation.y+=dt*2;if(Math.hypot(q.x-s.position.x,q.z-s.position.z)>3.5)return true;S.shard.push(s.userData.i);keep();scene.remove(s);toast('Mảnh vỡ cổ đại '+S.shard.length+'/8');flash(G0);return false});
-  mobs=mobs.filter(e=>e.hp>0&&enemies.includes(e));wave-=dt;
-  if(wave<=0&&mobs.length<6&&Math.hypot(q.x,q.z+8)>15){wave=6;for(let i=0;i<3;i++){const a=Math.random()*6.28;mobs.push(foe(q.x+Math.cos(a)*16,q.z+Math.sin(a)*16,1.3,5e5))}}}
- if(boss){if(boss.hp<=0){boss=null;S.t2=1;keep();say('Nhận chiêu T, Y, U!',2500);flash(G0)}else if(!enemies.includes(boss))boss=null}
+ if(f1){
+  const dead=mobs.filter(e=>e.hp<=0).length;
+  mobs=mobs.filter(e=>e.hp>0&&enemies.includes(e));
+  if(dead){f1.n+=dead;toast('Tầng 1: '+Math.min(50,f1.n)+'/50')}
+  if(f1.n>=50){clear();if(!S.own){S.own=1;keep();say('Hoàn thành Tầng 1 — nhận Thiên Đạo Kiếm Pháp!',3000)}else say('Hoàn thành lại Tầng 1!',2500);flash(G0)}
+  else{wave-=dt;
+  if(wave<=0&&mobs.length<6&&!busy&&Math.hypot(q.x,q.z+8)>15){wave=6;for(let i=0;i<3;i++){const a=Math.random()*6.28;mobs.push(foe(q.x+Math.cos(a)*16,q.z+Math.sin(a)*16,1.3,5e5))}}}}
+ if(boss){if(boss.hp<=0){boss=null;if(!S.t2){S.t2=1;keep();say('Nhận chiêu T, Y, U!',2500)}flash(G0)}else if(!enemies.includes(boss))boss=null}
 })();
 })();
