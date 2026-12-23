@@ -41,6 +41,9 @@ const EXTRA={
  ["m.position.y=-1.2;piv.add(m);piv.position.set(0,2.15,-.34);return piv}","m.position.y=-.72;piv.add(m);piv.position.set(0,1.44,-.2);return piv}"]],
 'thiendao4.js':[
  ['wait_=1.5;strike(near_)','wait_=.0001;strike(near_)'],
+ ["if(!S.k&&(read('tm_thiendao3_v1').cam||0)>=10){S.k=1;keep();say('Nhận K: Thiên Đạo Cận Kiến!',2500)}",''],
+ ['function call(){','window.td4Give=()=>{if(!S.k){S.k=1;keep()}};function call(){'],
+ ['Phân thân: đổi 100 ngọc lấy 1 ấn cam, đủ 10 ấn cam để nhận K','Phân thân: đủ 10 ấn cam rồi parkour ở Đảo Mây để nhận K'],
  ['function strike(best){','function strike(best){window.tdK(best);return;'],
  ['const rc=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height*2-1)),','const port=VP(),v=new THREE.Vector2((port?e.clientY:e.clientX)/VW()*2-1,-((port?innerWidth-e.clientX:e.clientY)/VH()*2-1)),'],
  ["let last=performance.now();","addEventListener('pointerdown',e=>{if(P.sty!==N||paused)return;const mb=bt.M2||bt.H;if(!mb||!mb.contains(e.target))return;const st=window.td3State;if(!st||!st.wipe)return;e.preventDefault();e.stopImmediatePropagation();st.wipe()},true);let last=performance.now();"]]};

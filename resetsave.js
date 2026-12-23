@@ -22,11 +22,11 @@ async function floor3(){if(playing)return;if(!S.skin||P.sw!==4)return toast('C�
  for(;won<3;won++){paused=true;if(!await play(won))break}
  paused=false;playing=0;
  if(won<3)return toast('Thua ở mini game '+(won+1)+', hãy thử lại');
- S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD);summon()}
-function swap(){const cam=S.cam||0,o=['Đổi 150 ngọc lấy skin Phượng Tước ('+S.gem+'/150)','Đổi 100 ngọc lấy 1 ấn cam ('+cam+'/10, đủ 10 ấn nhận K)','Xem điều kiện L'];
+ playing=1;if(window.tdCS){const ok=await window.tdCS('soul',false);if(!ok){playing=0;return}}playing=0;S.r=1;keep();say('Nhận R Kiếm Hồn và M2 Xoá Sổ Vạn Vật!',3000);flash(GOLD);summon()}
+function swap(){const cam=S.cam||0,o=['Đổi 150 ngọc lấy skin Phượng Tước ('+S.gem+'/150)','Đổi 100 ngọc lấy 1 ấn cam ('+cam+'/10, đủ 10 thì parkour Đảo Mây nhận K)','Xem điều kiện L'];
  popup('Đổi',o,-1,i=>later(()=>{
   if(i===0){if(S.skin)return toast('Đã có skin');if(S.gem<150)return toast('Chưa đủ 150 ngọc');S.gem-=150;S.skin=1;S.skinOn=1;keep();tune();say('Phượng Tước Thiên Đạo Gia Trì!',2000)}
-  if(i===1){if(hasK())return toast('Đã có K');if(cam>=10)return toast('Đã đủ 10 ấn cam');if(S.gem<100)return toast('Chưa đủ 100 ngọc');S.gem-=100;S.cam=cam+1;keep();say('Nhận ấn cam '+S.cam+'/10',2000)}
+  if(i===1){if(hasK())return toast('Đã có K');if(cam>=10)return toast('Đã đủ 10 ấn cam: sang Đảo Mây, nói chuyện NPC Thử Thách Thiên Đạo để parkour nhận K');if(S.gem<100)return toast('Chưa đủ 100 ngọc');S.gem-=100;S.cam=cam+1;keep();say(S.cam>=10?'Đủ 10 ấn cam! Sang Đảo Mây parkour để nhận K':'Nhận ấn cam '+S.cam+'/10',3000)}
   if(i===2)toast('L: Thượng Đế Tướng '+Math.min(S.tot,1500)+'/1500 · Tướng Bầu Trời '+Math.min(S.sky,50)+'/50 · Thượng Đế '+Math.min(S.gk,25)+'/25')}))}
 window.td3Old=window.tdTalk;
 window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: giết 50 quái','Tầng 2: hạ Tướng Bầu Trời','Tầng 3: thử thách mini game','Đổi'],-1,i=>later(()=>{
@@ -39,4 +39,5 @@ PATCHES['thiendao4.js']=[['if(clone){clone.position',"btns[3].style.background=c
 loadPatched('thiendao3.js');
 window.td3Cd=()=>0;
 loadPatched('thiendao4.js');
+{const s=document.createElement('script');s.src='tdpark.js';document.body.appendChild(s)}
 })();
