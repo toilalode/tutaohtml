@@ -5,8 +5,7 @@ const F1=`
 const f1hud=document.createElement('div');f1hud.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:141;display:none;font:bold 12px monospace;color:#ffd646;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;white-space:nowrap';document.body.appendChild(f1hud);
 function f1start(){f1.got=0;f1.grace=3;wave=3;shards=POS.map(([x,z])=>{const g=new THREE.Group(),c=new THREE.Mesh(new THREE.OctahedronGeometry(1.1),mat(G0,.95)),b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,30,8,1,true),mat(W,.35));c.position.y=2;b.position.y=15;g.add(c,b);g.position.set(x,0,z);scene.add(g);return g})}
 function f1step(dt,q,busy){if(paused)return;
- const dead=mobs.filter(e=>e.hp<=0).length;mobs=mobs.filter(e=>e.hp>0&&enemies.includes(e));
- if(dead){const o=Math.floor(S.k1/40);S.k1=Math.min(120,S.k1+dead);const nw=Math.floor(S.k1/40);keep();if(nw>o)say('Nhận ấn phân thân '+nw+'/3',2500)}
+ mobs=mobs.filter(e=>e.hp>0&&enemies.includes(e));
  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.children[0].rotation.y+=dt*3;if(Math.hypot(q.x-s.position.x,q.z-s.position.z)<3){scene.remove(s);shards.splice(i,1);f1.got++;flash(G0);say('Mảnh Vỡ Cổ Đại '+f1.got+'/8',1800)}}
  if(!shards.length){clear();const first=!S.own;S.own=1;keep();say(first?'Đủ 8 mảnh — nhận Thiên Đạo Kiếm Pháp!':'Đủ 8 mảnh — hoàn thành lại Tầng 1!',3500);return}
  const far=shards.filter(s=>s.position.x>200).length;f1hud.style.display='block';f1hud.textContent='MẢNH VỠ '+f1.got+'/8 · Đảo Chính còn '+(shards.length-far)+' · Đảo Mây còn '+far;
@@ -22,7 +21,8 @@ PATCHES['thiendao.js']=[
  ['if(f1){','if(f1){f1step(dt,q,busy)}else if(0){'],
  ["'Tầng 1: giết 50 quái'+","'Tầng 1: tìm 8 Mảnh Vỡ Cổ Đại'+"],
  ["f1={n:0};say('Tầng 1: giết 50 quái, không dùng được kiếm pháp',2800)","f1={n:0};f1start();say('Tìm 8 Mảnh Vỡ Cổ Đại. Quái chạm vào là chết!',3200)"],
- ['function talk(){',F1+'function talk(){']];
+ ['function talk(){',F1+'function talk(){'],
+ ['function useEx(k){',"function useEx(k){if(k==='u'&&P.sty===N&&S.t2&&!(absorbed>0))return toast('Chưa nhận sát thương nào để phản');"]];
 
 // K: sát thương 1e+750, mỗi 0,001 giây (vượt giới hạn số của JS nên diệt ngay)
 window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;

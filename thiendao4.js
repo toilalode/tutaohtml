@@ -13,8 +13,9 @@ function use(k){if(paused||cutY||P.sty!==N)return;
  const q=player.position;
  if(k==='t')return holdStart();
  if(k==='y')return smash();
+ if(k==='u'&&!(absorbed>0))return toast('Chưa nhận sát thương nào để phản');
  flash(GOLD);
- if(k==='u'){say('Phản Thiên Đạo',900);FXK('ring',{r:80,life:30,col:GOLD});hit(q.x,q.z,80,Math.max(absorbed,100)*1e75,1);absorbed=0}}
+ if(k==='u'){say('Phản Thiên Đạo',900);FXK('ring',{r:80,life:30,col:GOLD});hit(q.x,q.z,80,absorbed*1e75,1);absorbed=0}}
 window.td4Key=use;
 const zap=e=>{e.hit=8;if(e.inf&&!e.infOn)dummyInf(e,true);if(e.infOn){e.infDead=1;e.infDmg=Infinity}else e.hp=0};
 function holdStart(){if(hold||cutY)return;hold={t:0,tick:0};say('Thiên Đạo Tỏa Hồn',900);flash(GOLD)}
@@ -58,7 +59,7 @@ function figure(){const g=new THREE.Group(),V=THREE.Vector3,
   limb(new V(s*.26,.75,.05),new V(s*.22,.12,0),.17);
   blob(.17,s*.22,.08,.1,1,.6,1.5)}
  return g}
-function call(){if(!S.k)return toast('Phân thân: giết 120 quái ở Tầng 1 (40 quái = 1 ấn, đủ 3 ấn)');
+function call(){if(!S.k)return toast('Phân thân: đổi 100 ngọc lấy 1 ấn cam, đủ 10 ấn cam để nhận K');
  if(clone){scene.remove(clone);clone=null;return toast('Đã thu phân thân')}
  clone=figure();clone.position.copy(player.position);scene.add(clone);say('Thiên Đạo Cận Kiến',1500);flash(GOLD)}
 const MOVES=[['Trảm',1.5e30],['Phi Không Kiếm',8.5e30],['Trấn Nhạc',9.8e30],['Cấm Pháp',2.4e31],['Toàn Phong',7.5e31]];
@@ -88,7 +89,7 @@ let last=performance.now();
  if(pick){pickT-=dt;if(pickT<=0){pick=0;toast('Hết thời gian chọn chỗ dịch chuyển')}}
  if(paused)return;
  const q=player.position,tv=read('tm_thuongvi_v1');
- if(!S.k&&read('tm_thiendao_v1').k1>=120){S.k=1;keep();say('Nhận K: Thiên Đạo Cận Kiến!',2500)}
+ if(!S.k&&(read('tm_thiendao3_v1').cam||0)>=10){S.k=1;keep();say('Nhận K: Thiên Đạo Cận Kiến!',2500)}
  if(clone){clone.position.lerp(aim(q),Math.min(1,dt*4));wait_-=dt;if(wait_<=0&&near_){wait_=1.5;strike(near_)}}
 })();
 })();
