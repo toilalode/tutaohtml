@@ -22,7 +22,9 @@ PATCHES['thiendao.js']=[
  ["'Tầng 1: giết 50 quái'+","'Tầng 1: tìm 8 Mảnh Vỡ Cổ Đại'+"],
  ["f1={n:0};say('Tầng 1: giết 50 quái, không dùng được kiếm pháp',2800)","f1={n:0};f1start();say('Tìm 8 Mảnh Vỡ Cổ Đại. Quái chạm vào là chết!',3200)"],
  ['function talk(){',F1+'function talk(){'],
- ['function useEx(k){',"function useEx(k){if(k==='u'&&P.sty===N&&S.t2&&!(absorbed>0))return toast('Chưa nhận sát thương nào để phản');"]];
+ ['function useEx(k){',"function useEx(k){if(k==='u'&&P.sty===N&&S.t2&&!(absorbed>0))return toast('Chưa nhận sát thương nào để phản');"],
+ ['const sty=()=>{',"const setStyle0=setStyle;setStyle=function(n){if(n===N&&!skinOk())return toast('Thiên Đạo Kiếm Pháp chỉ dùng với Kiếm Phượng Tước có skin Thiên Đạo');return setStyle0(n)};const sty=()=>{"],
+ ['else if(P.sty===N&&!S.own){','else if(P.sty===N&&(!S.own||!skinOk())){']];
 
 // K: sát thương 1e+750, mỗi 0,001 giây (vượt giới hạn số của JS nên diệt ngay)
 window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;
