@@ -46,7 +46,8 @@ const EXTRA={
  ['Phân thân: đổi 100 ngọc lấy 1 ấn cam, đủ 10 ấn cam để nhận K','Phân thân: đủ 10 ấn cam rồi parkour ở Đảo Mây để nhận K'],
  ['function strike(best){','function strike(best){window.tdK(best);return;'],
  ['const rc=ren.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height*2-1)),','const port=VP(),v=new THREE.Vector2((port?e.clientY:e.clientX)/VW()*2-1,-((port?innerWidth-e.clientX:e.clientY)/VH()*2-1)),'],
- ["let last=performance.now();","addEventListener('pointerdown',e=>{if(P.sty!==N||paused)return;const mb=bt.M2||bt.H;if(!mb||!mb.contains(e.target))return;const st=window.td3State;if(!st||!st.wipe)return;e.preventDefault();e.stopImmediatePropagation();st.wipe()},true);let last=performance.now();"]]};
+ ["let last=performance.now();","addEventListener('pointerdown',e=>{if(P.sty!==N||paused)return;const mb=bt.M2||bt.H;if(!mb||!mb.contains(e.target))return;const st=window.td3State;if(!st||!st.wipe)return;e.preventDefault();e.stopImmediatePropagation();st.wipe()},true);let last=performance.now();"],
+ ['window.td4Give=','window.td4Figure=figure;window.td4Give=']]};
 const load=loadPatched;
 loadPatched=function(file){if(EXTRA[file]){PATCHES[file].forEach(p=>p[1]=p[1].split('Tầng 1: giết 50 quái').join('Tầng 1: tìm 8 Mảnh Vỡ Cổ Đại'));PATCHES[file].push(...EXTRA[file])}return load(file)};
 })();
