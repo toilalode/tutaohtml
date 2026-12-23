@@ -1,6 +1,6 @@
 (function(){
 const KEY='tm_thiendao3_v1',N=STYLES.indexOf('Thiên Đạo Kiếm Pháp'),GOLD=0xffd646;
-let S={r:0,l:0,gem:0,skin:0,skinOn:1};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let S={r:0,l:0,gem:0,skin:0,skinOn:1,tot:0,gk:0,sky:0,cam:0};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}S.tot=Math.max(S.tot||0,S.gem||0);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const base={};for(const k in SK[N])base[k]={cd:SK[N][k].cd,sta:SK[N][k].sta};
 let form=0,god=null,playing=0,cdR=0,cdM=0,kh=0,ap=0,eye=null,streaks=null,tdAura=null,tdGodAura=null,sT=0;
@@ -33,7 +33,9 @@ async function trial(){if(playing)return;playing=1;paused=true;
  if(won<5)return toast('Thử thách thất bại ('+won+'/5), nói chuyện với Thủ Vệ để thử lại');
  S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD)}
 function summon(){if(god&&enemies.includes(god))return;const{m,ms}=mkEnemy();m.scale.setScalar(7);m.position.set(0,0,-45);scene.add(m);god={m,ms,hp:1e300,lh:1e300,max:1e300,hit:0,cd:1,wind:0,ph:0,tdBoss:true};enemies.push(god);say('THƯỢNG ĐẾ giáng lâm: máu vô hạn!',2500);flash(GOLD)}
-function erase(e){if(e===god){scene.remove(e.m);enemies.splice(enemies.indexOf(e),1);god=null;if(!S.l){S.l=1;keep();flash(0xffffff);shake=30}}else e.hp=0}
+function erase(e){if(e===god){scene.remove(e.m);enemies.splice(enemies.indexOf(e),1);god=null;S.gk++;keep();flash(0xffffff);shake=30;toast('Giết Thượng Đế '+S.gk+'/25');chkL()}else e.hp=0}
+const needL=()=>S.tot>=1500&&S.sky>=50&&S.gk>=25;
+function chkL(){if(S.l||!needL())return;S.l=1;keep();say('Nhận L: Thái Cực Thượng Đế!',3000);flash(GOLD)}
 function zap(e){if(e===god)return erase(e);e.hit=8;if(e.dummy)e.m.visible=false;if(e.inf&&!e.infOn)dummyInf(e,true);if(e.infOn){e.infDead=1;e.infDmg=Infinity}else e.hp=0;award(e)}
 function mkTdStreaks(n){
  const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.9,fog:false,depthWrite:false}),geo=G('TDST',()=>new THREE.BoxGeometry(.18,.18,3)),a=[];
@@ -107,7 +109,7 @@ function auraStep(dt){
 function ascend(){if(!S.l)return;form=!form;tune();say(form?'Thái Cực Thượng Đế':'Trở về dạng thường',1500);flash(GOLD)}
 addEventListener('keyup',e=>{if(P.sty!==N)return;if(e.code==='KeyR')soul();if(e.code==='KeyL')ascend()},true);
 const law0=lawMenu;lawMenu=function(){if(P.sty===N)return wipe();return law0()};
-const award=e=>{if(MAP==='tv'&&!e.tdBoss&&!e.dummy&&e.hp<=0&&!seen.has(e)){seen.add(e);S.gem++;keep();toast('Ngọc Thượng Đế Tướng '+S.gem)}};
+const award=e=>{if(MAP!=='tv'||e.dummy||!(e.hp<=0)||seen.has(e))return;seen.add(e);if(e.tdBoss){if(e===god)return;S.sky++;keep();toast('Tướng Bầu Trời '+S.sky+'/50');return chkL()}S.gem++;S.tot++;keep();toast('Ngọc Thượng Đế Tướng '+S.gem);chkL()};
 function menu(){const o=['Kiếm pháp và nhiệm vụ cũ'],f=[()=>window.td3Old()],add=(t,fn)=>{o.push(t);f.push(fn)};
  add('Tầng 3: triệu hồi Thượng Đế',summon);add('Tầng 3: thử thách 5 mini game',trial);
  if(!S.skin)add('Skin Phượng Tước: Thiên Đạo Gia Trì ('+S.gem+'/10 ngọc)',()=>{if(S.gem<10)return toast('Chưa đủ 10 Ngọc Thượng Đế Tướng');S.gem-=10;S.skin=1;S.skinOn=1;keep();tune();say('Phượng Tước Thiên Đạo Gia Trì!',2000)});
