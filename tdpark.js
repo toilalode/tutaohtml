@@ -6,20 +6,13 @@ const rd=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{
 const hasK=()=>!!rd('tm_thiendao4_v1').k,cams=()=>rd('tm_thiendao3_v1').cam||0;
 const mat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o!=null,opacity:o==null?1:o,side:THREE.DoubleSide,fog:false,depthWrite:o==null});
 const EYE_K=.092,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),show=(el,b)=>{el.style.display=b?'block':'none'};
-let park=null,cs=null,camOv=null,myLock=0,npcs=[],near=null,okT=0,eyeObj=null,figure=null,spirit=null;
+let park=null,cs=null,camOv=null,myLock=0,npcs=[],near=null,okT=0,eyeObj=null,figure=null;
 const lock=()=>{if(!myLock){myLock=1;P.lk=(P.lk||0)+1}},unlock=()=>{if(myLock){myLock=0;P.lk=Math.max(0,(P.lk||0)-1)}};
 const showDeco=b=>{const d=window.tvDeco&&window.tvDeco();if(d)d.visible=b};
 const free=o=>{scene.remove(o);o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material&&c.material.dispose)c.material.dispose()})};
 
 // ---------- mô hình ----------
 const spinEye=(g,dt)=>g.userData.rings.forEach(r=>{r.m.rotation[r.ax]+=dt*r.k});
-function mkSword(){const g=new THREE.Group(),add=(geo,c,y,o)=>{const m=new THREE.Mesh(geo,mat(c,o));m.position.y=y;g.add(m);return m};
- add(new THREE.BoxGeometry(.35,4,.1),0xfff6c0,-1.2);
- add(new THREE.ConeGeometry(.18,.7,4),0xffffff,-3.5).rotation.x=Math.PI;
- add(new THREE.BoxGeometry(1.3,.18,.18),GOLD,.85);
- add(new THREE.BoxGeometry(.16,.9,.16),0xffc030,1.5);
- add(new THREE.TorusGeometry(1.6,.05,6,32),GOLD,0,.7).rotation.x=Math.PI/2;
- return g}
 function mkNpc(label,shirt,x,z,fn){
  const g=roblox({skin:0xf6e2a0,shirt,pants:0x5a4a20,sword:1.4});g.scale.setScalar(1.7);g.position.set(x,0,z);
  const c=document.createElement('canvas');c.width=512;c.height=96;const t=c.getContext('2d');t.font='bold 40px "Courier New",monospace';t.textAlign='center';t.lineWidth=6;t.strokeStyle='#000';t.strokeText(label,256,60);t.fillStyle='#ffd646';t.fillText(label,256,60);
@@ -27,8 +20,8 @@ function mkNpc(label,shirt,x,z,fn){
  return{g,fn,x,z}}
 
 // ---------- giao diện ----------
-const btn=document.createElement('button');btn.textContent='NÓI CHUYỆN';
-btn.style.cssText='position:fixed;right:76px;bottom:122px;z-index:140;display:none;padding:10px 14px;border:2px solid #ffd646;border-radius:10px;background:#1a1405;color:#ffd646;font:bold 14px monospace';
+const btn=document.createElement('button');btn.textContent='Nói chuyện (I)';
+btn.style.cssText='position:fixed;right:76px;bottom:62px;z-index:300;display:none;padding:10px 18px;font:bold 14px "Courier New",monospace;color:#ffd646;background:rgba(30,18,0,.92);border:2px solid #ffd646;border-radius:10px;box-shadow:0 0 10px rgba(255,214,70,.7);will-change:transform';
 document.body.appendChild(btn);
 const hud=document.createElement('div');
 hud.style.cssText='position:fixed;left:50%;top:48px;transform:translateX(-50%);z-index:141;display:none;font:bold 13px monospace;color:#ffd646;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;text-align:center';
@@ -49,11 +42,10 @@ function startCS(type,demo,res){
  const d=window.tvDeco&&window.tvDeco();
  cs.from=d?[d.position.x,d.position.y,d.position.z]:[q.x,q.y+24,q.z];cs.sc0=d?d.scale.x:.12;
  if(d)d.visible=false;
- if(type==='clone'){figure=window.td4Figure();figure.visible=false;scene.add(figure)}
- else{spirit=mkSword();spirit.visible=false;scene.add(spirit)}}
+ if(type==='clone'){figure=window.td4Figure();figure.visible=false;scene.add(figure)}}
 function endCS(){
  showDeco(true);
- if(eyeObj){free(eyeObj);eyeObj=null}if(figure){free(figure);figure=null}if(spirit){free(spirit);spirit=null}
+ if(eyeObj){free(eyeObj);eyeObj=null}if(figure){free(figure);figure=null}
  camOv=null;unlock();P.cut=0;const r=cs&&cs.res;cs=null;if(r)r(true)}
 function csStep(dt){
  const c=cs,t=c.t+=dt,e=eyeObj;
@@ -70,14 +62,14 @@ function csStep(dt){
    ev('d',5.1,()=>say('Nhận K: Thiên Đạo Cận Kiến!',2800));ev('f',6.3,()=>{flash(0xffffff);figure.visible=false})}
   else return endCS()}
  else{cy=1.8;
+  const bx=c.x-Math.sin(yaw)*3.5,by=c.y+5,bz=c.z-Math.cos(yaw)*3.5;
   if(t<2){const k=ease(t/2);e.position.set(mix(c.from[0],c.x,k),mix(c.from[1],c.y+26,k),mix(c.from[2],c.z,k));e.scale.setScalar(mix(c.sc0,2*EYE_K,k));ly=14;ev('a',.2,()=>say('Thiên Đạo: Ngươi đã vượt qua thử thách.',2800))}
-  else if(t<3.8){const k=ease((t-2)/1.8);e.position.set(c.x,c.y+26-22.5*k,c.z);e.scale.setScalar((2-1.4*k)*EYE_K);ly=14-11*k;ev('b',2.1,()=>say('Thiên Đạo: Ta sẽ làm kiếm hồn của ngươi.',2800))}
-  else if(t<5.2){e.visible=false;spirit.visible=true;spirit.position.set(c.x,c.y+4.2+Math.sin(t*4)*.15,c.z);spirit.rotation.y+=dt*6;ly=3;ev('c',3.8,()=>{flash(GOLD);shake=Math.max(shake,8)})}
-  else if(t<6.1){const k=ease((t-5.2)/.8);spirit.position.set(c.x,c.y+4.2-3*Math.min(1,k),c.z);spirit.rotation.y+=dt*14;ly=2;ev('f',5.95,()=>{flash(0xffffff);shake=Math.max(shake,12);spirit.visible=false})}
-  else if(t<8.4){ly=2;ev('d',6.1,()=>say('Hãy dùng M2 Xoá Sổ, xoá sổ Thượng Đế cho ta!',3600))}
+  else if(t<3.8){const k=ease((t-2)/1.8);e.position.set(mix(c.x,bx,k),mix(c.y+26,by,k),mix(c.z,bz,k));e.scale.setScalar(mix(2*EYE_K,.07,k));ly=14-10.5*k;ev('b',2.1,()=>say('Thiên Đạo: Ta sẽ làm kiếm hồn của ngươi.',2800))}
+  else if(t<6.1){e.position.set(bx,by,bz);e.scale.setScalar(.07);ly=3.5;ev('c',3.8,()=>{flash(GOLD);shake=Math.max(shake,8)});ev('f',5.95,()=>{flash(0xffffff);shake=Math.max(shake,12)})}
+  else if(t<8.4){e.position.set(bx,by,bz);e.scale.setScalar(.07);ly=3.5;ev('d',6.1,()=>say('Hãy dùng M2 Xoá Sổ, xoá sổ Thượng Đế cho ta!',3600))}
   else return endCS()}
  const a=c.a+t*.12,D=12,cx=c.x+Math.sin(a)*D,cz=c.z+Math.cos(a)*D;
- camOv=[cx,c.y+cy,cz,c.x,c.y+ly,c.z];e.lookAt(cx,c.y+cy,cz)}
+ camOv=[cx,c.y+cy,cz,c.x,c.y+ly,c.z];if(c.type==='soul'&&t>=3.8)e.rotation.set(0,yaw,0);else e.lookAt(cx,c.y+cy,cz)}
 const rr=ren.render.bind(ren);
 ren.render=function(s,c){if(camOv&&MAP==='tv'){c.position.set(camOv[0],camOv[1],camOv[2]);c.lookAt(camOv[3],camOv[4],camOv[5])}return rr(s,c)};
 
@@ -162,7 +154,7 @@ addEventListener('keydown',e=>{if(e.repeat||e.code!=='KeyI')return;const t=e.tar
 function teardown(){
  showDeco(true);
  if(park){free(park.g);park=null}
- if(cs){const r=cs.res;cs=null;if(eyeObj){free(eyeObj);eyeObj=null}if(figure){free(figure);figure=null}if(spirit){free(spirit);spirit=null}camOv=null;r&&r(false)}
+ if(cs){const r=cs.res;cs=null;if(eyeObj){free(eyeObj);eyeObj=null}if(figure){free(figure);figure=null}camOv=null;r&&r(false)}
  npcs.forEach(n=>free(n.g));npcs=[];near=null;unlock();show(hud,false);show(btn,false);okT=0}
 
 // ---------- vòng lặp ----------
