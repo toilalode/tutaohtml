@@ -99,15 +99,14 @@ function spawn(k){
   h.position.set(cx+b.rx*ca*RX*k2,cy+sa*RY*k2,cz+b.rz*ca*RX*k2);h.lookAt(cam.position);h.scale.setScalar(s*(1+.12*Math.sin(T*6+k)))})}
 const baseSay=say;
 say=function(t,ms){
- const r=baseSay(t,ms),b=$('banner');
+ const r=baseSay(t,ms);
  if(P.cut>0){
-  b.style.color='#fff';b.style.fontSize='clamp(20px,5.5vw,38px)';b.style.textShadow='0 0 4px #000,0 0 4px #000,0 0 12px #f80,0 0 22px #f50';
   begin();
   const k=ORDER.indexOf(t);
   if(k>=0)spawn(k);
   else if(t=='Bát Quái Quy Nhất'){CS.convT=now();flash(0xffd646);shake=Math.max(shake,10)}
   else if(t=='Thái Cực Thần Trảm'){CS.endT=now();CS.pulseT=now();flash(0xffffff);shake=Math.max(shake,22)}
- }else{b.style.color='';b.style.fontSize='';b.style.textShadow=''}
+ }
  return r};
 
 {const dm=$('dmg');dm.style.zIndex=400;
