@@ -17,6 +17,7 @@ addEventListener('pointerdown',function(e){if(e.button===2&&f1on())deny(e)},true
 var css=document.createElement('style');
 css.textContent=
  'body.tdf1 #btns .rt,body.tdf1 #colR .c3{display:none!important}'+
+ 'body>div,body>span,body>button,body>p,body>pre{will-change:transform}'+
  '#btns button,.col button{box-sizing:border-box;overflow:hidden;-webkit-flex:0 0 auto;flex:0 0 auto}'+
  '#btns button b,.col button b{display:block;line-height:1.15;white-space:nowrap}'+
  '#btns button i,.col button i{display:block;line-height:1.1;max-width:100%;overflow:hidden}'+
