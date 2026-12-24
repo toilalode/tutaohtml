@@ -25,6 +25,17 @@ css.textContent=
 (document.head||document.documentElement).appendChild(css);
 setInterval(function(){if(document.body)document.body.classList.toggle('tdf1',f1on())},150);
 
+var tdLast=0;
+setInterval(function(){
+ try{
+  if(MAP!=='tv'||paused)return;
+  var n=STYLES.indexOf('Thiên Đạo Kiếm Pháp');if(n<0||P.sty===n)return;
+  if(!enemies.some(function(e){return e.tdBoss&&e.hp>0}))return;
+  var d={};try{d=JSON.parse(localStorage.getItem('tm_thiendao3_v1')||'{}')}catch(_){}
+  if(!(P.sw===4&&d.skin&&d.skinOn!==0)){var t=Date.now();if(t-tdLast>4000){tdLast=t;toast('Tầng 2, 3 cần Kiếm Phượng Tước có skin Thiên Đạo để dùng Thiên Đạo Kiếm Pháp')}return}
+  P.sty=n;syncRT();buildBtns();toast('Tầng này bắt buộc dùng Thiên Đạo Kiếm Pháp')
+ }catch(e){}},120);
+
 var ORDER=['R','T','Y','U','Z','X','C','V','B','F'];
 function rank(n){var t=n.firstChild?n.firstChild.textContent:'';var i=ORDER.indexOf(t);return i<0?100:i}
 function lateInit(){
@@ -40,7 +51,7 @@ function lateInit(){
   placeCols()};
  if(typeof GUIDE!=='undefined'){
   GUIDE['Thượng Vị Giới']='<h3>Phó bản Thượng Vị Giới</h3>Nút Map → Thượng Vị Giới: Thiên Đạo mở mắt hút bạn lên mây rồi hạ xuống đảo chính. Rời map thì đảo tan biến, bạn rơi xuống rồi được đưa sang map Test. Đảo Chính và Đảo Mây đều có Dẫn Đường Mây (phím I) để dịch chuyển qua lại.'+
-   '<h3>Thiên Môn Thủ Vệ</h3>NPC trên đảo chính, nói chuyện để nhận thử thách.<br>• <b>Tầng 1</b>: tìm 8 Mảnh Vỡ Cổ Đại (6 ở Đảo Chính, 2 ở Đảo Mây). Quái đuổi theo, chạm vào là chết. Ở tầng này không dùng được kiếm pháp, cũng không dùng được R T Y U K L và M2. Hoàn thành lần đầu nhận Thiên Đạo Kiếm Pháp, các tầng đều làm lại được.<br>• <b>Tầng 2</b>: hạ Tướng Bầu Trời (cần Kiếm Phượng Tước có skin Thiên Đạo).<br>• <b>Tầng 3</b>: thử thách 5 mini game rồi triệu hồi Thượng Đế; dùng M2 Xoá Sổ để hạ Thượng Đế và nhận R, M2.'+
+   '<h3>Thiên Môn Thủ Vệ</h3>NPC trên đảo chính, nói chuyện để nhận thử thách.<br>• <b>Tầng 1</b>: tìm 8 Mảnh Vỡ Cổ Đại (6 ở Đảo Chính, 2 ở Đảo Mây). Quái đuổi theo, chạm vào là chết. Ở tầng này không dùng được kiếm pháp, cũng không dùng được R T Y U K L và M2. Hoàn thành lần đầu nhận Thiên Đạo Kiếm Pháp, các tầng đều làm lại được.<br>• <b>Tầng 2</b>: hạ Tướng Bầu Trời (cần Kiếm Phượng Tước có skin Thiên Đạo). Bắt buộc dùng Thiên Đạo Kiếm Pháp, game tự chuyển sang và không đổi sang kiếm pháp khác được.<br>• <b>Tầng 3</b>: thử thách 5 mini game rồi triệu hồi Thượng Đế; dùng M2 Xoá Sổ để hạ Thượng Đế và nhận R, M2. Khi Thượng Đế xuất hiện cũng bắt buộc dùng Thiên Đạo Kiếm Pháp.'+
    '<h3>Đảo Mây</h3>Có thử thách parkour lấy nút K. Đổi 100 ngọc lấy 1 ấn cam ở Thiên Môn Thủ Vệ, đủ 10 ấn cam để nhận K.';
   GUIDE['Thiên Đạo Kiếm Pháp']='<h3>Thiên Đạo Kiếm Pháp</h3>Nhận sau khi hoàn thành Tầng 1 Thượng Vị Giới. Chỉ dùng được khi cầm Kiếm Phượng Tước có skin Thiên Đạo (chọn ở phím 1 hoặc nhờ Thiên Môn Thủ Vệ). Sát thương nhận vào được hấp thụ thay vì trừ máu.'+
    '<h3>Chiêu đặc biệt</h3><b>T</b> Thiên Đạo Tỏa Hồn: giữ tối đa 15 giây, thả nút để dừng.<br><b>Y</b> Toái Thái Cực: có 50% xoá sổ quái thường xung quanh.<br><b>U</b> Phản Thiên Đạo: phản lại sát thương đã hấp thụ.<br><b>K</b> Thiên Đạo Cận Kiến: phân thân (mở ở Đảo Mây).<br><b>R</b> Kiếm Hồn Thiên Đạo (bật/tắt) và <b>M2</b> Xoá Sổ Vạn Vật (bật/tắt, cần bật R trước).'+
