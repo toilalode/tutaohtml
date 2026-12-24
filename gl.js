@@ -33,3 +33,4 @@ s.onload=()=>{try{eruda.init()}catch(err){console.error(err)}};
 s.onerror=()=>console.error('Không tải được Eruda (cần Internet khi dùng ?debug)');
 document.head.appendChild(s);
 })();
+document.write('<script src="tvblock.js"><\/script>');
