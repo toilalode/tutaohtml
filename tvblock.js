@@ -33,6 +33,15 @@ css.textContent=
 (document.head||document.documentElement).appendChild(css);
 setInterval(function(){if(document.body)document.body.classList.toggle('tdf1',f1on())},150);
 
+var TCN={'Càn':1,'Khôn':1,'Chấn':1,'Tốn':1,'Khảm':1,'Ly':1,'Cấn':1,'Đoài':1,'Bát Quái Quy Nhất':1,'Thái Cực Thần Trảm':1};
+function tcCut(t){return P.sty===3&&(TCN[t]===1||/^Thái Cực Kiếm Pháp/.test(String(t)))}
+function hookSay(){
+ var prev=say;
+ say=function(t,ms){
+  var c=P.cut;
+  if(c>0&&!tcCut(t)){P.cut=0;try{return prev(t,ms)}finally{P.cut=c}}
+  return prev(t,ms)}}
+
 var tdLast=0;
 setInterval(function(){
  try{
@@ -47,6 +56,7 @@ setInterval(function(){
 var ORDER=['R','T','Y','U','Z','X','C','V','B','F'];
 function rank(n){var t=n.firstChild?n.firstChild.textContent:'';var i=ORDER.indexOf(t);return i<0?100:i}
 function lateInit(){
+ hookSay();
  var base=buildBtns;
  buildBtns=function(){
   base();
