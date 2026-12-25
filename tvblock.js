@@ -4,8 +4,9 @@
 var warnT=0;
 function f1on(){
  var c=document.body&&document.body.children;if(!c)return false;
- for(var i=0;i<c.length;i++){var el=c[i];
-  if(el.style&&el.style.display==='block'&&el.style.zIndex==='141'&&/MẢNH VỠ/.test(el.textContent||''))return true}
+ for(var i=0;i<c.length;i++){var el=c[i],st=el.style;if(!st||st.display!=='block')continue;
+  if(st.zIndex==='141'&&st.top==='24px')return true;
+  if(el.id==='tvHud'&&/THIÊN BINH TRẬN|TẦNG 1/.test(el.textContent||''))return true}
  return false}
 function deny(e){
  e.stopImmediatePropagation();e.preventDefault();
@@ -13,10 +14,17 @@ function deny(e){
 var KEYS={KeyR:1,KeyT:1,KeyY:1,KeyU:1,KeyK:1,KeyL:1};
 addEventListener('keydown',function(e){if(KEYS[e.code]&&f1on())deny(e)},true);
 addEventListener('pointerdown',function(e){if(e.button===2&&f1on())deny(e)},true);
+var LOCK={R:1,T:1,Y:1,U:1,K:1,L:1,M2:1};
+function lockedBtn(t){
+ var n=t&&t.closest?t.closest('#btns>*,#colR>*,.col>*'):null;if(!n)return false;
+ var b=n.querySelector('b'),lb=((b?b.textContent:n.textContent)||'').trim().toUpperCase();
+ return !!LOCK[lb]||/(^|\s)td[RTKLY]\b/.test(n.className||'')}
+['pointerdown','touchstart','mousedown','click'].forEach(function(ev){
+ addEventListener(ev,function(e){if(f1on()&&lockedBtn(e.target))deny(e)},true)});
 
 var css=document.createElement('style');
 css.textContent=
- 'body.tdf1 #btns .rt,body.tdf1 #colR .c3{display:none!important}'+
+ 'body.tdf1 #btns .rt,body.tdf1 #colR .c3,body.tdf1 #btns .tdR,body.tdf1 #btns .tdT,body.tdf1 #btns .tdK,body.tdf1 #btns .tdL{display:none!important}'+
  'body>div,body>span,body>button,body>p,body>pre{will-change:transform}'+
  '#btns button,.col button{box-sizing:border-box;overflow:hidden;-webkit-flex:0 0 auto;flex:0 0 auto}'+
  '#btns button b,.col button b{display:block;line-height:1.15;white-space:nowrap}'+
