@@ -54,12 +54,46 @@ const PATCHES={
  ['function plan(){',"function plan(){if(window.ptOnly&&window.ptOnly())return{sw:4,sty:P.sty>=6?P.sty:6};"],
  ['const isBoss=e=>!!e.boss||','const isBoss=e=>!!e.boss||!!e.bigNP||']]
 };
+function escapeRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function applyPatch(code,a,b){
+ if(code.includes(a))return{code:code.split(a).join(b),ok:true};
+ const trimmed=a.trim();
+ if(!trimmed)return{code,ok:false};
+ const pattern=trimmed
+  .split(/(\s+|[{};,()])/)
+  .filter(Boolean)
+  .map(t=>/^\s+$/.test(t)?'\\s+':/^[{};,()]$/.test(t)?'\\s*'+escapeRe(t)+'\\s*':escapeRe(t))
+  .join('')
+  .replace(/(\\s[+*])+/g,'\\s*')
+  .replace(/^\\s\*|\\s\*$/g,'');
+ const re=new RegExp(pattern,'g');
+ if(!re.test(code))return{code,ok:false};
+ return{code:code.replace(re,()=>b),ok:true};
+}
+function patchCode(file,code){
+ const missed=[];
+ (PATCHES[file]||[]).forEach(([a,b])=>{
+  const r=applyPatch(code,a,b);
+  if(r.ok)code=r.code;else missed.push(a);
+ });
+ return{code,missed};
+}
+function execPatched(file,raw){
+ const res=patchCode(file,raw);
+ const s=document.createElement('script');
+ s.textContent=res.code+'\n//# sourceURL='+file;
+ document.body.appendChild(s);
+ if(res.missed.length)throw new Error('patch.js không khớp '+file+': '+res.missed.join(' | '));
+}
+async function loadPatchedAsync(file){
+ const r=await fetch(file);
+ if(!r.ok)throw new Error('Không tải được '+file);
+ const raw=await r.text();
+ if(!raw)throw new Error('Không tải được '+file);
+ execPatched(file,raw);
+}
 function loadPatched(file){
  const x=new XMLHttpRequest();x.open('GET',file,false);x.send();
  if(x.status>=400||!x.responseText)throw new Error('Không tải được '+file);
- let code=x.responseText;
- const missed=[];
- PATCHES[file].forEach(([a,b])=>{if(code.includes(a))code=code.split(a).join(b);else missed.push(a)});
- const s=document.createElement('script');s.textContent=code+'\n//# sourceURL='+file;document.body.appendChild(s);
- if(missed.length)throw new Error('patch.js không khớp '+file+': '+missed.join(' | '));
+ execPatched(file,x.responseText);
 }

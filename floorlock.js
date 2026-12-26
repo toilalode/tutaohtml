@@ -20,6 +20,11 @@ buildBtns=function(){
 const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
 function floorNo(){
  if(MAP!=='tv')return 0;
+ if(typeof window.tvFloor==='function'){
+  const f=window.tvFloor();
+  if(f===1)return 1;
+  if(f>=2)return 2;
+ }
  const c=document.body.children;
  for(let i=0;i<c.length;i++){const el=c[i],st=el.style;if(!st||st.display!=='block')continue;
   if(st.zIndex==='141'&&st.top==='24px')return 1;
@@ -49,6 +54,7 @@ const baseMk=mk;mk=function(k,o){if((P.busy>0||P.lk>0)&&banned())return;return b
 const baseHit=hit;hit=function(x,z,r,d,kb){if((P.busy>0||P.lk>0)&&banned())d=0;return baseHit(x,z,r,d,kb)};
 
 function cancelFx(){
+ P.busy=0;P.lk=0;
  P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0;
  P.dom4=P.dom5=P.form=P.law=P.guard=P.fat=P.tf=0;
  try{if(DC)domainClose()}catch(_){}
