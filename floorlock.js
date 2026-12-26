@@ -5,17 +5,29 @@
 //    Không áp dụng cho map Test và Phó bản Chung Yên Hoàng Đế (Đông Hải, Phượng Tước đã có luật riêng).
 (function(){
 const RTYU=['R','T','Y','U'];
+function btnLabel(n){
+ const b=n.querySelector&&n.querySelector('b');
+ return((b?b.textContent:(n.firstChild?n.firstChild.textContent:''))||'').trim().toUpperCase()}
+function orderRTYU(){
+ try{
+  const bot=$('btns');if(!bot)return;
+  const kids=[].slice.call(bot.children);
+  const pick=[];
+  let zBtn=null;
+  kids.forEach(n=>{
+   const l=btnLabel(n);
+   if(l==='Z'&&!zBtn)zBtn=n;
+   const i=RTYU.indexOf(l);
+   if(i>=0)pick.push([i,n])});
+  if(!pick.length)return;
+  pick.sort((a,b)=>a[0]-b[0]);
+  const anchor=zBtn||bot.firstChild;
+  pick.forEach(p=>{if(p[1]!==anchor)bot.insertBefore(p[1],anchor)});
+  placeCols()}catch(e){}}
 const baseBuild=buildBtns;
 buildBtns=function(){
  baseBuild();
- try{
-  const bot=$('btns'),pick=[];
-  [].slice.call(bot.children).forEach(n=>{
-   if(!/(^|\s)rt(\s|$)/.test(n.className||''))return;
-   const b=n.querySelector('b'),l=b?b.textContent.trim():'',i=RTYU.indexOf(l);
-   if(i>=0&&!pick.some(p=>p[0]===i))pick.push([i,n])});
-  pick.sort((a,b)=>b[0]-a[0]).forEach(p=>bot.insertBefore(p[1],bot.firstChild));
-  placeCols()}catch(e){}};
+ orderRTYU()};
 
 const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
 function floorNo(){
