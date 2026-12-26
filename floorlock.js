@@ -45,12 +45,15 @@ addEventListener('pointerdown',e=>{if(e.button===2&&banned())deny(e)},true);
 const baseCast=cast;cast=function(k){if(banned())return;return baseCast(k)};
 const baseBuff=buff;buff=function(k){if(banned())return;return baseBuff(k)};
 if(typeof ruleSkill==='function'){const baseRule=ruleSkill;ruleSkill=function(k){if(banned())return;return baseRule(k)}}
+const baseMk=mk;mk=function(k,o){if((P.busy>0||P.lk>0)&&banned())return;return baseMk(k,o)};
 const baseHit=hit;hit=function(x,z,r,d,kb){if((P.busy>0||P.lk>0)&&banned())d=0;return baseHit(x,z,r,d,kb)};
 
 function cancelFx(){
  P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0;
  P.dom4=P.dom5=P.form=P.law=P.guard=P.fat=P.tf=0;
  try{if(DC)domainClose()}catch(_){}
+ P.cut=0;
+ try{fx.forEach(f=>{scene.remove(f.m);freeObj(f.m)});fx=[]}catch(_){}
  syncRT();buildBtns()}
 let was=false;
 setInterval(()=>{
