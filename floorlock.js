@@ -1,0 +1,61 @@
+'use strict';
+// 1) Nút R T Y U luôn đứng trước Z X C V... ở mọi kiếm pháp
+// 2) Thượng Vị Giới: Tầng 1 cấm mọi kiếm pháp; Tầng 2, 3 chỉ dùng Thiên Đạo Kiếm Pháp.
+//    Chiêu bị cấm: không thi triển được, vào tầng thì huỷ hiệu ứng đang chạy và chiêu đang thi triển không gây sát thương.
+//    Không áp dụng cho map Test và Phó bản Chung Yên Hoàng Đế (Đông Hải, Phượng Tước đã có luật riêng).
+(function(){
+const RTYU=['R','T','Y','U'];
+const baseBuild=buildBtns;
+buildBtns=function(){
+ baseBuild();
+ try{
+  const bot=$('btns'),pick=[];
+  [].slice.call(bot.children).forEach(n=>{
+   if(!/(^|\s)rt(\s|$)/.test(n.className||''))return;
+   const b=n.querySelector('b'),l=b?b.textContent.trim():'',i=RTYU.indexOf(l);
+   if(i>=0&&!pick.some(p=>p[0]===i))pick.push([i,n])});
+  pick.sort((a,b)=>b[0]-a[0]).forEach(p=>bot.insertBefore(p[1],bot.firstChild));
+  placeCols()}catch(e){}};
+
+const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
+function floorNo(){
+ if(MAP!=='tv')return 0;
+ const c=document.body.children;
+ for(let i=0;i<c.length;i++){const el=c[i],st=el.style;if(!st||st.display!=='block')continue;
+  if(st.zIndex==='141'&&st.top==='24px')return 1;
+  if(el.id==='tvHud'){const t=el.textContent||'';if(/THIÊN BINH TRẬN|TẦNG 1/.test(t))return 1;if(/TẦNG [23]/.test(t))return 2}}
+ if(enemies.some(e=>e.tdBoss&&e.hp>0))return 2;
+ return 0}
+function banned(){
+ const f=floorNo();if(!f)return false;
+ if(f===1)return true;
+ const n=TDN();return n>=0&&P.sty!==n}
+
+const KEYS={KeyR:1,KeyT:1,KeyY:1,KeyU:1,KeyK:1,KeyL:1,KeyH:1,KeyZ:1,KeyX:1,KeyC:1,KeyV:1,KeyB:1,KeyN:1,KeyM:1,KeyJ:1,KeyF:1,KeyG:1};
+let warnT=0;
+function deny(e){
+ e.stopImmediatePropagation();e.preventDefault();
+ const n=Date.now();if(n-warnT>1500){warnT=n;try{toast(floorNo()===1?'Tầng 1: không dùng được kiếm pháp':'Tầng này chỉ dùng Thiên Đạo Kiếm Pháp')}catch(_){}}}
+addEventListener('keydown',e=>{if(KEYS[e.code]&&banned())deny(e)},true);
+addEventListener('pointerdown',e=>{if(e.button===2&&banned())deny(e)},true);
+['pointerdown','touchstart','mousedown','click'].forEach(ev=>addEventListener(ev,e=>{
+ const t=e.target,n=t&&t.closest?t.closest('#btns>*,#colR>.c3'):null;
+ if(n&&banned())deny(e)},true));
+
+const baseCast=cast;cast=function(k){if(banned())return;return baseCast(k)};
+const baseBuff=buff;buff=function(k){if(banned())return;return baseBuff(k)};
+if(typeof ruleSkill==='function'){const baseRule=ruleSkill;ruleSkill=function(k){if(banned())return;return baseRule(k)}}
+const baseHit=hit;hit=function(x,z,r,d,kb){if((P.busy>0||P.lk>0)&&banned())d=0;return baseHit(x,z,r,d,kb)};
+
+function cancelFx(){
+ P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0;
+ P.dom4=P.dom5=P.form=P.law=P.guard=P.fat=P.tf=0;
+ try{if(DC)domainClose()}catch(_){}
+ syncRT();buildBtns()}
+let was=false;
+setInterval(()=>{
+ const b=banned();
+ if(b&&!was)cancelFx();
+ was=b},100);
+buildBtns();
+})();
