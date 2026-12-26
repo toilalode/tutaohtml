@@ -17,3 +17,4 @@ killInf=function(e){const was=e.infDead;baseKill(e);if(!was&&e.infDead)e.infDmg=
 const baseST=sT;
 sT=function(id,v){return baseST(id,id==='dmg'&&v==='-Infinity'?'-∞':v)};
 })();
+addEventListener('load',function(){var s=document.createElement('script');s.src='floorlock.js';document.body.appendChild(s)});
