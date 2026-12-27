@@ -4,6 +4,8 @@ const KEY='tm_thiendao_v1',G0=0xffd646,W=0xffffff;
 let S={t1:0,shard:[],own:0,t2:0,k1:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const N=STYLES.length;STYLES.push('Thiên Đạo Kiếm Pháp');STCOL.push(G0);
+// sát thương phân thân: rất lớn nhưng luôn hữu hạn (số thực JS tối đa ~1.797e308, vượt là thành Infinity)
+const CLD=1e305;
 // [phím, tên, hồi chiêu (giây), bán kính, các nhát sát thương]
 const M=[['z','Thiên Đạo Trảm',6,14,[2.6e30]],['x','Thái Cực Phi Không Kiếm',8,22,[2e30,2e30,8.5e30]],
 ['c','Lưỡng Nghi Trấn Nhạc',9,18,[3.2e30,3.2e30,9.8e30]],['v','Cấm Pháp Thiên Kiếm',12,24,[2.4e31]],
@@ -111,17 +113,18 @@ const save0=save;save=function(){const s=P.sty;if(s===N)P.sty=1;save0();P.sty=s}
 let absorbed=0;const hurt0=hurt;hurt=function(d){if(P.sty===N){absorbed+=d;return}return hurt0(d)};
 // ===== T: bật/tắt x100 sát thương, cấm quái hồi máu (tối đa 30 giây, hồi 2 giây cố định) =====
 let tOn=0,tLeft=0;
-const hit1=hit;hit=function(...a){if(tOn&&P.sty===N&&a[3]>0&&a[3]<1e300)a[3]=Math.min(1e300,a[3]*100);return hit1(...a)};
+// mọi sát thương của Thiên Đạo luôn bị kẹp về mức hữu hạn, không để thành Infinity/NaN
+const hit1=hit;hit=function(...a){if(P.sty===N&&typeof a[3]==='number'){if(a[3]!==a[3])a[3]=0;else{if(tOn&&a[3]>0&&a[3]<CLD)a[3]*=100;if(a[3]>CLD)a[3]=CLD}}return hit1(...a)};
 const cd2={t:0,y:0,u:0};
 function endT(msg){tOn=0;cd2.t=2;enemies.forEach(e=>{delete e.tHp});toast(msg)}
 function toggleT(){if(tOn)return endT('Thiên Đạo Bá Thể: tắt');if(cd2.t>0)return;tOn=1;tLeft=30;enemies.forEach(e=>{e.tHp=e.hp});say('Thiên Đạo Bá Thể: x100 sát thương, quái không hồi máu',1800);flash(G0)}
-// ===== K: phân thân dùng ngẫu nhiên 5 chiêu đầu (Z X C V B), sát thương 1e300 (giới hạn số thực JS), chỉ hiệu ứng chiêu =====
+// ===== K: phân thân dùng ngẫu nhiên 5 chiêu đầu (Z X C V B), sát thương CLD, chỉ hiệu ứng chiêu =====
 let cl=null,clT=0;
 function mkClone(){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.4,2,10),mat(G0,.55)),h=new THREE.Mesh(new THREE.SphereGeometry(.45,12,10),mat(W,.7)),r=new THREE.Mesh(new THREE.TorusGeometry(.9,.05,6,24),mat(W,.8));b.position.y=1.2;h.position.y=2.6;r.rotation.x=Math.PI/2;r.position.y=1.2;g.add(b,h,r);return g}
 function toggleClone(){if(cl){scene.remove(cl);cl=null;return toast('Đã thu phân thân')}cl=mkClone();cl.position.copy(player.position);scene.add(cl);clT=1;say('Phân thân Thiên Đạo',1200);flash(G0)}
 const KM=['z','x','c','v','b'];
 async function cloneStrike(e){const k=KM[Math.floor(Math.random()*5)],m=DEF['td_'+k],c={p:cl.position,isP:0,quiet:1},x=e.m.position.x,z=e.m.position.z;cl.busy=1;
- try{await SHOW[k](x,z,()=>hit(x,z,m.r,1e300,.2),c)}finally{if(cl){cl.busy=0;cl.position.y=0}}}
+ try{await SHOW[k](x,z,()=>hit(x,z,m.r,CLD,.2),c)}finally{if(cl){cl.busy=0;cl.position.y=0}}}
 const EX={t:['Thiên Đạo Bá Thể',0,null],
 y:['Toái Thái Cực',75,async()=>{const[x,z]=target();disc(x,6,z,8,1,false);await wait(30);flash(W);boom(x,2,z,34);hit(x,z,40,8.8e35,1);if(Math.random()<.5)enemies.forEach(e=>{if(!e.tdBoss&&!e.boss&&!e.dummy&&e.m.position.distanceTo(player.position)<40)e.hp=0})}],
 u:['Phản Thiên Đạo',8,async()=>{const q=player.position,d=Math.max(absorbed,100)*1e75;absorbed=0;flash(G0);boom(q.x,2,q.z,40);hit(q.x,q.z,80,d,1)}],
