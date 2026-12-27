@@ -31,7 +31,8 @@ const tween=(dur,fn)=>new Promise(res=>{let done=0;add(new THREE.Group(),dur+.1,
 const PL={get p(){return player.position},isP:1,quiet:0};
 const slashFx=(c,o)=>{if(!c.quiet)FXK('slash',o)};
 // ===== hiệu ứng dùng chung =====
-const spr=(s,col,w=512,h=128,fs=64)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.font='bold '+fs+'px serif';g.textAlign='center';g.fillStyle=col;g.shadowColor=col;g.shadowBlur=18;g.fillText(s,w/2,h*.7);return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false,depthWrite:false}))};
+// quẻ bát quái vẽ bằng vạch (không dùng chữ); b = [trên, giữa, dưới], 1 = vạch liền
+const tri=b=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#ffd646';b.forEach((v,i)=>{const y=26+i*34;if(v)g.fillRect(14,y,100,18);else{g.fillRect(14,y,40,18);g.fillRect(74,y,40,18)}});return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false,depthWrite:false}))};
 // vòng cung vàng xoay quanh người (thay cho kiếm ảo)
 const spinArcs=(c,dur)=>{const g=new THREE.Group();for(let i=0;i<3;i++){const a=new THREE.Mesh(new THREE.RingGeometry(2.6,4.2,24,1,0,2.1),mat(i?W:G0,.85));a.rotation.x=-Math.PI/2;a.rotation.z=i*2.094;a.position.y=.4*i-.4;g.add(a)}
  add(g,dur,(o,t)=>{o.position.set(c.p.x,c.p.y+1.6,c.p.z);o.rotation.y=t*24})};
@@ -53,11 +54,36 @@ const column=(x,z,r,h,life,col,fxv=0,fzv=0,tilt=0)=>{const m=add(new THREE.Mesh(
 const bars=[0,1].map(i=>{const b=document.createElement('div');b.style.cssText='position:fixed;left:0;right:0;height:0;background:#000;z-index:60;pointer-events:none;transition:height .4s;'+(i?'bottom:0':'top:0');document.body.appendChild(b);return b});
 const showBars=on=>bars.forEach(b=>b.style.height=on?'12%':'0');
 let CIN=null;const rd0=ren.render.bind(ren);ren.render=function(s,c){if(CIN){try{CIN()}catch(e){CIN=null}}return rd0(s,c)};
-// gom các hình chiêu bay vào một điểm rồi hợp nhất
-async function gather(names,cols,cx,cy,cz,R,ctr){const arr=names.map((n,i)=>{const s=spr(n,cols[i]);s.scale.set(9,2.25,1);s.material.opacity=0;const a=i/names.length*6.2832;s.userData.p=new V3(cx+Math.cos(a)*R,cy+(i%2)*1.6,cz+Math.sin(a)*R);s.position.copy(s.userData.p);scene.add(s);return s});
- for(const s of arr){await tween(.22,k=>s.material.opacity=k);flash(G0)}
+// ===== hình chiêu (hình ảnh hiệu ứng của từng chiêu, không chữ, không kiếm) =====
+const crescentG=(R,A,w)=>{const sh=new THREE.Shape(),n=24;for(let i=0;i<=n;i++){const t=-A/2+A*i/n,x=Math.cos(t)*R,y=Math.sin(t)*R;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+ for(let i=n;i>=0;i--){const t=-A/2+A*i/n,r=R-w*Math.sin(Math.PI*i/n);sh.lineTo(Math.cos(t)*r,Math.sin(t)*r)}return new THREE.ShapeGeometry(sh)};
+const phx=()=>{const g=new THREE.Group(),cr=mat(0xfff0c8,.9),or=mat(0xff9a30,.9),ye=mat(G0,.9);
+ const b=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),cr);b.scale.set(.8,1.1,.8);g.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),cr);h.position.set(0,1.3,.2);g.add(h);
+ const bk=new THREE.Mesh(new THREE.ConeGeometry(.15,.5,6),or);bk.rotation.x=Math.PI/2;bk.position.set(0,1.25,.65);g.add(bk);
+ const fg=new THREE.PlaneGeometry(.6,3.4);fg.translate(0,1.7,0);
+ [-1,1].forEach(s=>{for(let i=0;i<7;i++){const f=new THREE.Mesh(fg,i&1?or:cr);f.position.set(s*.7,.5,i*.01);f.rotation.z=s*(-Math.PI/2+(i-1.5)*.3);g.add(f)}});
+ for(let i=0;i<5;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(.16,2.6,5),i&1?or:ye);t.rotation.x=-Math.PI/2;t.rotation.z=(i-2)*.25;t.position.set((i-2)*.35,-.6,-1.8);g.add(t)}
+ g.scale.setScalar(1.3);return g};
+// 6 hình chiêu Phượng Tước Kiếm Pháp + 2 hình chiêu Nhất Vương Tài Quyết Lục
+const mkForms=()=>{const mk=(...a)=>{const g=new THREE.Group();a.forEach(m=>g.add(m));return g},
+ tor=(r,arc,c,w,rz=0,rx=0)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,w,6,36,arc),mat(c,.9));m.rotation.set(rx,0,rz);return m},
+ cres=(R,A,w,c,rz=0)=>{const m=new THREE.Mesh(crescentG(R,A,w),mat(c,.9));m.rotation.z=rz;return m},RED=0xff2a2a,DK=0x303060,f=[];
+ f.push(mk(cres(3,2.4,1.3,RED,1.1),cres(3,2.4,.5,W,1.1)));
+ f.push(mk(tor(3,4.6,RED,.16),tor(2.2,3.6,G0,.12,2.1),tor(3.8,2.8,W,.09,4.2)));
+ f.push(mk(tor(3,4.6,G0,.16,0,.9),tor(2.2,3.6,RED,.12,2.1,.9),tor(3.8,2.8,W,.09,4.2,.9)));
+ f.push(mk(tor(3,4.2,RED,.22,0,Math.PI/2),tor(2.4,3.2,G0,.18,3.1,Math.PI/2)));
+ f.push(mk(tor(3,4.6,0xff8c1a,.35),tor(3,4.6,G0,.2),tor(3,4.6,0xfff6b0,.08),tor(2.1,3.6,0xff3a22,.2,2.1),cres(1.6,2.4,.6,0xff8c1a)));
+ f.push(phx());
+ f.push(mk(cres(3.4,2.4,1.5,W),cres(3.4,2.4,.5,DK),tor(2.4,6,DK,.1)));
+ f.push(mk(new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,6,16,1,true),mat(W,.6)),tor(1.6,6.2,W,.1,0,Math.PI/2),tor(2.4,6.2,DK,.1,0,Math.PI/2)));
+ return f};
+// các hình chiêu hiện ra quanh người, xoay, rồi bay vào một điểm và hợp nhất
+async function gather(arr,cx,cy,cz,R,ctr){arr.forEach((s,i)=>{const a=i/arr.length*6.2832;s.userData.p=new V3(cx+Math.cos(a)*R,cy+(i%2)*1.6,cz+Math.sin(a)*R);s.position.copy(s.userData.p);s.scale.setScalar(.001);scene.add(s)});
+ add(new THREE.Group(),8,()=>arr.forEach(s=>{s.rotation.y+=.07}));
+ for(const s of arr){await tween(.22,k=>s.scale.setScalar(Math.max(.001,k)));flash(G0)}
  await W8(.3);const c=new V3(ctr.x,ctr.y,ctr.z);
- await tween(.9,k=>arr.forEach(s=>{s.position.lerpVectors(s.userData.p,c,k*k);s.scale.set(9*(1-k*.9),2.25*(1-k*.9),1)}));
+ await tween(.9,k=>arr.forEach(s=>{s.position.lerpVectors(s.userData.p,c,k*k);s.scale.setScalar(Math.max(.001,1-k*.9))}));
  arr.forEach(s=>scene.remove(s))}
 // mỗi chiêu: hàm dựng hiệu ứng; d(i) = gây nhát sát thương thứ i
 const SHOW={
@@ -88,19 +114,19 @@ n:async(x,z,d)=>{const p=player.position,dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz)||
   await W8(1.1)}
  finally{scene.remove(sw);CIN=null;showBars(0)}},
 f:async(x,z,d)=>{const p=player.position,cx=p.x,cz=p.z,dx=x-cx,dz=z-cz,L=Math.hypot(dx,dz)||1,bx=-dx/L,bz=-dz/L;
- // bát quái phía sau người
+ // bát quái phía sau người (quẻ vẽ bằng vạch, không chữ)
  const bq=add(new THREE.Group(),12,(o,t)=>{o.position.set(player.position.x+bx*4,8,player.position.z+bz*4);o.lookAt(cam.position);o.userData.d.rotation.z+=.03});
  const ds=new THREE.Mesh(new THREE.CircleGeometry(8,48),mat(W,.9,TJ));bq.add(ds);bq.userData.d=ds;
- ['☰','☷','☳','☴','☵','☲','☶','☱'].forEach((q,i)=>{const s=spr(q,'#ffd646',128,128,110);s.scale.set(3,3,1);const a=i*.785;s.position.set(Math.cos(a)*11,Math.sin(a)*11,0);bq.add(s)});
- say('Bát Quái Thiên Đạo',1200);await W8(1);
- // hạ kiếm, hiện 6 hình chiêu Phượng Tước + 2 hình Nhất Vương Tài Quyết
+ [[1,1,1],[0,0,0],[0,0,1],[1,1,0],[0,1,0],[1,0,1],[1,0,0],[0,1,1]].forEach((b,i)=>{const s=tri(b);s.scale.set(3,3,1);const a=i*.785;s.position.set(Math.cos(a)*11,Math.sin(a)*11,0);bq.add(s)});
+ flash(G0);await W8(1);
  const aR=player.children[0]&&player.children[0].userData.aR;
- const n6=['Phượng Tước · Nhất Thức','Phượng Tước · Nhị Thức','Phượng Tước · Tam Thức','Phượng Tước · Tứ Thức','Phượng Tước · Ngũ Thức','Phượng Tước · Lục Thức'],n2=['Nhất Vương Tài Quyết · I','Nhất Vương Tài Quyết · II'];
- try{await gather(n6.concat(n2),n6.map(()=>'#ffd646').concat(['#ffffff','#ffffff']),cx,6,cz,12,{x:cx,y:7,z:cz});
+ try{
+  // hạ kiếm, hiện 6 hình chiêu Phượng Tước + 2 hình chiêu Nhất Vương Tài Quyết Lục rồi hợp nhất
+  await gather(mkForms(),cx,6,cz,12,{x:cx,y:7,z:cz});
   flash(G0);boom(cx,7,cz,16);d(0);await W8(.4);
   // giơ kiếm lên (không kiếm ảo), hiện 4 hình chiêu đầu rồi hợp nhất
   if(aR)await tween(.6,k=>aR.rotation.x=-2.3*k);
-  await gather(n6.slice(0,4),['#ffd646','#ffd646','#ffd646','#ffd646'],cx,9,cz,9,{x:cx,y:11,z:cz});
+  await gather(mkForms().slice(0,4),cx,9,cz,9,{x:cx,y:11,z:cz});
   flash(W);boom(cx,11,cz,18);d(1);await W8(.3);
   // đập chuôi kiếm
   if(aR)await tween(.25,k=>aR.rotation.x=-2.3+1.8*k);
