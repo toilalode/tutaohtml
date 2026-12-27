@@ -12,9 +12,12 @@ function btnLabel(n){
  const b=n.querySelector&&n.querySelector('b');
  return((b?b.textContent:(n.firstChild?n.firstChild.textContent:''))||'').trim().toUpperCase()}
 function keyOf(n){
- for(const k in bt)if(bt[k]===n)return k;
- const l=btnLabel(n);
- return l.length===1?l:''}
+ if(n.dataset&&n.dataset.fk)return n.dataset.fk;
+ let k='';
+ for(const x in bt)if(bt[x]===n){k=x;break}
+ if(!k){const l=btnLabel(n);if(l.length===1)k=l}
+ if(k&&n.dataset)n.dataset.fk=k;
+ return k}
 function orderFull(bot){
  const kids=[].slice.call(bot.children);
  const rank=n=>{const i=ORDER.indexOf(keyOf(n));return i<0?ORDER.length:i};
@@ -30,7 +33,7 @@ function orderRTYU(){
   const pick=[];
   let zBtn=null;
   kids.forEach(n=>{
-   const l=btnLabel(n);
+   const l=keyOf(n);
    if(l==='Z'&&!zBtn)zBtn=n;
    const i=RTYU.indexOf(l);
    if(i>=0)pick.push([i,n])});
@@ -82,7 +85,7 @@ if(typeof ruleSkill==='function'){const baseRule=ruleSkill;ruleSkill=function(k)
 const baseMk=mk;mk=function(k,o){if((P.busy>0||P.lk>0)&&banned())return;return baseMk(k,o)};
 const baseHit=hit;hit=function(x,z,r,d,kb){if((P.busy>0||P.lk>0)&&banned())d=0;return baseHit(x,z,r,d,kb)};
 
-const CANCEL_HOOKS=['cyCancel','tdCancel','td3Cancel','td4Cancel'];
+const CANCEL_HOOKS=['cyCancel','dgCancel','tdCancel','td3Cancel','td4Cancel'];
 function cancelFx(){
  P.busy=0;P.lk=0;
  P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0;
