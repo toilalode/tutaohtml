@@ -1,0 +1,35 @@
+'use strict';
+(function(){
+const TONE=`const tdTone=new Map();
+function tdToneStep(){
+ const on=form&&P.sty===N&&P.sw===4;
+ if(!on){tdTone.forEach((h,m)=>m.color.setHex(h));tdTone.clear();return}
+ player.traverse(o=>{
+  const m=o.isMesh&&o.material;
+  if(!m||Array.isArray(m)||!m.isMeshBasicMaterial||!m.color)return;
+  if(tdTone.has(m)){m.color.setHex(0xfff2b0);return}
+  const c=m.color;
+  if(c.r>.6&&c.g<.45&&c.b<.45){tdTone.set(m,c.getHex());c.setHex(0xfff2b0)}})}
+const swordLook0=swordLook;
+swordLook=function(){swordLook0();tdToneStep()};
+function capeStep(){`;
+const ADD={
+'thiendao.js':[
+ ['const CLD=1e305;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
+ ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
+ ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"]],
+'thiendao3.js':[
+ ['function ascend(){','window.td3Cancel=()=>{if(kh||ap){kh=0;ap=0;restoreMobs()}if(form){form=0;tune()}};function ascend(){'],
+ ['function capeStep(){',TONE]],
+'thiendao4.js':[
+ ["if(k==='t')return holdStart();","if(k==='t')return hold?holdStop():holdStart();"],
+ ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
+ ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
+ ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){']]};
+const prev=loadPatched;
+loadPatched=function(file){
+ if(ADD[file]){(PATCHES[file]=PATCHES[file]||[]).push(...ADD[file])}
+ return prev(file)};
+window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;
+ enemies.slice().forEach(e=>{if(!(e.hp>0)||e.max===1e300||Math.hypot(e.m.position.x-x,e.m.position.z-z)>14)return;e.hit=8;if(e.infOn){killInf(e);e.infDmg=1.797e308}else e.hp-=1.797e308})};
+})();
