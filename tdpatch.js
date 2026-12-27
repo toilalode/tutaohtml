@@ -15,7 +15,7 @@ swordLook=function(){swordLook0();tdToneStep()};
 function capeStep(){`;
 const ADD={
 'thiendao.js':[
- ['const CLD=1e305;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
+ ['const CLD=Number.MAX_VALUE;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
  ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
  ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"]],
 'thiendao3.js':[
