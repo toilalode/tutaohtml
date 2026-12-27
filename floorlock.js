@@ -5,12 +5,27 @@
 //    Không áp dụng cho map Test và Phó bản Chung Yên Hoàng Đế (Đông Hải, Phượng Tước đã có luật riêng).
 (function(){
 const RTYU=['R','T','Y','U'];
+const ORDER=['R','T','Y','U','Z','X','C','V','B','N','M','F','J','G'];
+const FULL_NAMES=['Cửu Ngũ Chí Tôn Kiếm','Thiên Mệnh Kiếm Pháp','Định Hải Kiếm Pháp'];
+const fullOrder=()=>FULL_NAMES.some(n=>STYLES.indexOf(n)===P.sty);
 function btnLabel(n){
  const b=n.querySelector&&n.querySelector('b');
  return((b?b.textContent:(n.firstChild?n.firstChild.textContent:''))||'').trim().toUpperCase()}
+function keyOf(n){
+ for(const k in bt)if(bt[k]===n)return k;
+ const l=btnLabel(n);
+ return l.length===1?l:''}
+function orderFull(bot){
+ const kids=[].slice.call(bot.children);
+ const rank=n=>{const i=ORDER.indexOf(keyOf(n));return i<0?ORDER.length:i};
+ const sorted=kids.map((n,i)=>[n,rank(n),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+ if(sorted.every((n,i)=>n===kids[i]))return;
+ sorted.forEach(n=>bot.appendChild(n));
+ placeCols()}
 function orderRTYU(){
  try{
   const bot=$('btns');if(!bot)return;
+  if(fullOrder())return orderFull(bot);
   const kids=[].slice.call(bot.children);
   const pick=[];
   let zBtn=null;
@@ -28,6 +43,7 @@ const baseBuild=buildBtns;
 buildBtns=function(){
  baseBuild();
  orderRTYU()};
+setInterval(()=>{if(fullOrder())orderRTYU()},300);
 
 const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
 function floorNo(){
@@ -47,6 +63,7 @@ function banned(){
  const f=floorNo();if(!f)return false;
  if(f===1)return true;
  const n=TDN();return n>=0&&P.sty!==n}
+window.flBanned=banned;
 
 const KEYS={KeyR:1,KeyT:1,KeyY:1,KeyU:1,KeyK:1,KeyL:1,KeyH:1,KeyZ:1,KeyX:1,KeyC:1,KeyV:1,KeyB:1,KeyN:1,KeyM:1,KeyJ:1,KeyF:1,KeyG:1};
 let warnT=0;
@@ -65,6 +82,7 @@ if(typeof ruleSkill==='function'){const baseRule=ruleSkill;ruleSkill=function(k)
 const baseMk=mk;mk=function(k,o){if((P.busy>0||P.lk>0)&&banned())return;return baseMk(k,o)};
 const baseHit=hit;hit=function(x,z,r,d,kb){if((P.busy>0||P.lk>0)&&banned())d=0;return baseHit(x,z,r,d,kb)};
 
+const CANCEL_HOOKS=['cyCancel','tdCancel','td3Cancel','td4Cancel'];
 function cancelFx(){
  P.busy=0;P.lk=0;
  P.kh=P.td=P.xich=P.absorb=P.pwr=P.ap=0;
@@ -72,11 +90,12 @@ function cancelFx(){
  try{if(DC)domainClose()}catch(_){}
  P.cut=0;
  try{fx.forEach(f=>{scene.remove(f.m);freeObj(f.m)});fx=[]}catch(_){}
+ CANCEL_HOOKS.forEach(h=>{try{if(typeof window[h]==='function')window[h]()}catch(_){}});
  syncRT();buildBtns()}
-let was=false;
+let was=false,lastF=0,lastS=P.sty;
 setInterval(()=>{
- const b=banned();
- if(b&&!was)cancelFx();
- was=b},100);
+ const b=banned(),f=floorNo(),s=P.sty;
+ if((b&&!was)||(f&&(f!==lastF||(s!==lastS&&lastS!==TDN()))))cancelFx();
+ was=b;lastF=f;lastS=s},100);
 buildBtns();
 })();
