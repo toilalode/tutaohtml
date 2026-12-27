@@ -4,8 +4,8 @@ const KEY='tm_thiendao_v1',G0=0xffd646,W=0xffffff;
 let S={t1:0,shard:[],own:0,t2:0,k1:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const N=STYLES.length;STYLES.push('Thiên Đạo Kiếm Pháp');STCOL.push(G0);
-// sát thương phân thân: rất lớn nhưng luôn hữu hạn (số thực JS tối đa ~1.797e308, vượt là thành Infinity)
-const CLD=1e305;
+// sát thương phân thân: số thực lớn nhất của JS (1.797e308), vượt mức này mới thành Infinity
+const CLD=Number.MAX_VALUE;
 // [phím, tên, hồi chiêu (giây), bán kính, các nhát sát thương]
 const M=[['z','Thiên Đạo Trảm',6,14,[2.6e30]],['x','Thái Cực Phi Không Kiếm',8,22,[2e30,2e30,8.5e30]],
 ['c','Lưỡng Nghi Trấn Nhạc',9,18,[3.2e30,3.2e30,9.8e30]],['v','Cấm Pháp Thiên Kiếm',12,24,[2.4e31]],
@@ -140,7 +140,7 @@ let absorbed=0;const hurt0=hurt;hurt=function(d){if(P.sty===N){absorbed+=d;retur
 // ===== T: bật/tắt x100 sát thương, cấm quái hồi máu (tối đa 30 giây, hồi 2 giây cố định) =====
 let tOn=0,tLeft=0;
 // mọi sát thương của Thiên Đạo luôn bị kẹp về mức hữu hạn, không để thành Infinity/NaN
-const hit1=hit;hit=function(...a){if(P.sty===N&&typeof a[3]==='number'){if(a[3]!==a[3])a[3]=0;else{if(tOn&&a[3]>0&&a[3]<CLD)a[3]*=100;if(a[3]>CLD)a[3]=CLD}}return hit1(...a)};
+const hit1=hit;hit=function(...a){if(P.sty===N&&typeof a[3]==='number'){if(a[3]!==a[3])a[3]=0;else{if(tOn&&a[3]>0&&a[3]<CLD)a[3]=Math.min(CLD,a[3]*100);if(a[3]>CLD)a[3]=CLD}}return hit1(...a)};
 const cd2={t:0,y:0,u:0};
 function endT(msg){tOn=0;cd2.t=2;enemies.forEach(e=>{delete e.tHp});toast(msg)}
 function toggleT(){if(tOn)return endT('Thiên Đạo Bá Thể: tắt');if(cd2.t>0)return;tOn=1;tLeft=30;enemies.forEach(e=>{e.tHp=e.hp});say('Thiên Đạo Bá Thể: x100 sát thương, quái không hồi máu',1800);flash(G0)}
