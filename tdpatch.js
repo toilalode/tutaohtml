@@ -20,12 +20,14 @@ const ADD={
  ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
  ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"],
  ['function useEx(k){',"window.tdT=()=>{if(P.sty===N&&S.t2&&!paused)toggleT()};window.tdKc=()=>{if(P.sty===N&&S.own&&!paused)toggleClone()};function useEx(k){if((k==='y'||k==='u')&&window.td4Key)return window.td4Key(k);"],
- ["'rtyukl'.includes(k)&&k.length===1","'tyuk'.includes(k)&&k.length===1"]],
+ ["'rtyukl'.includes(k)&&k.length===1","'tyuk'.includes(k)&&k.length===1"],
+ ["z-index:40;display:none;flex-direction:column;gap:8px';document.body.appendChild(bar);","z-index:40;display:none;flex-direction:column;gap:8px';"]],
 'thiendao3.js':[
  ["say('Nhận L: Thái Cực Thượng Đế!'","say('Nhận L: Thiên Đạo Thượng Đế!'"],
  ["say(form?'Thái Cực Thượng Đế'","say(form?'Thiên Đạo Thượng Đế'"],
  ['function ascend(){','window.td3Cancel=()=>{if(kh||ap){kh=0;ap=0;restoreMobs()}if(form){form=0;tune()}};function ascend(){'],
- ['function capeStep(){',TONE]],
+ ['function capeStep(){',TONE],
+ ["right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';window.tdBarA=bar;"]],
 'thiendao4.js':[
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
  ["if(k==='t')return holdStart();","if(k==='t')return window.tdT&&window.tdT();"],
@@ -33,7 +35,8 @@ const ADD={
  ['i===3?S.k:godForm()',"i===3?(S.k||read('tm_thiendao_v1').own):godForm()"],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
- ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){']]};
+ ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
+ ["right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';window.tdBarB=bar;"]]};
 const prev=loadPatched;
 loadPatched=function(file){
  if(ADD[file]){(PATCHES[file]=PATCHES[file]||[]).push(...ADD[file])}
