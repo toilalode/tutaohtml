@@ -17,12 +17,16 @@ const ADD={
 'thiendao.js':[
  ['const CLD=Number.MAX_VALUE;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
  ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
- ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"]],
+ ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"],
+ ['function useEx(k){',"window.tdT=()=>{if(P.sty===N&&S.t2&&!paused)toggleT()};window.tdKc=()=>{if(P.sty===N&&S.own&&!paused)toggleClone()};function useEx(k){if((k==='y'||k==='u')&&window.td4Key)return window.td4Key(k);"],
+ ["'rtyukl'.includes(k)&&k.length===1","'tyuk'.includes(k)&&k.length===1"]],
 'thiendao3.js':[
  ['function ascend(){','window.td3Cancel=()=>{if(kh||ap){kh=0;ap=0;restoreMobs()}if(form){form=0;tune()}};function ascend(){'],
  ['function capeStep(){',TONE]],
 'thiendao4.js':[
- ["if(k==='t')return holdStart();","if(k==='t')return hold?holdStop():holdStart();"],
+ ["if(k==='t')return holdStart();","if(k==='t')return window.tdT&&window.tdT();"],
+ ["if(k==='k')return call();","if(k==='k')return window.tdKc&&window.tdKc();"],
+ ['i===3?S.k:godForm()',"i===3?(S.k||read('tm_thiendao_v1').own):godForm()"],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
  ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){']]};
