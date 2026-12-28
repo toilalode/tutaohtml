@@ -31,11 +31,10 @@ const ADD={
 'thiendao4.js':[
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
  ["if(k==='t')return holdStart();","if(k==='t')return window.tdT&&window.tdT();"],
- ['i===3?S.k:godForm()',"i===3?(S.k||read('tm_thiendao_v1').own):godForm()"],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
- // K: giữ nguyên phân thân dạng người vàng của commit cũ (figure/call); ai đã sở hữu Thiên Đạo cũng dùng được
- ['function call(){if(!S.k)return toast(',"window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){if(!(S.k||read('tm_thiendao_v1').own))return toast("],
+ // K: phân thân dạng người vàng như commit cũ, vẫn phải làm nhiệm vụ (đủ 10 ấn cam, S.k) mới có K
+ ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
  // phân thân đánh ngay (delay 0s), mỗi đòn vẫn gây sát thương và còn diệt thêm mọi quái trong bán kính 14
  ['wait_=1.5;strike(near_)','wait_=0;strike(near_)'],
  ['hit(p.x,p.z,14,v*2,.2)}','hit(p.x,p.z,14,v*2,.2);try{if(window.tdK)window.tdK(best)}catch(e){}}'],
