@@ -19,7 +19,7 @@ const ADD={
  ['const CLD=Number.MAX_VALUE;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
  ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
  ["const KM=['z','x','c','v','b'];","window.tdCancel=()=>{if(tOn)endT('Thiên Đạo Bá Thể: tắt');if(cl){scene.remove(cl);cl=null}};const KM=['z','x','c','v','b'];"],
- ['function useEx(k){',"window.tdT=()=>{if(P.sty===N&&S.t2&&!paused)toggleT()};window.tdKc=()=>{if(P.sty===N&&S.own&&!paused)toggleClone()};function useEx(k){if((k==='y'||k==='u')&&window.td4Key)return window.td4Key(k);"],
+ ['function useEx(k){',"window.tdTOn=()=>tOn;window.tdT=()=>{if(P.sty===N&&S.t2&&!paused)toggleT()};window.tdKc=()=>{if(P.sty===N&&S.own&&!paused)toggleClone()};function useEx(k){if((k==='y'||k==='u')&&window.td4Key)return window.td4Key(k);"],
  ["'rtyukl'.includes(k)&&k.length===1","'tyuk'.includes(k)&&k.length===1"],
  ["z-index:40;display:none;flex-direction:column;gap:8px';document.body.appendChild(bar);","z-index:40;display:none;flex-direction:column;gap:8px';"]],
 'thiendao3.js':[
@@ -30,7 +30,13 @@ const ADD={
  ["right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';window.tdBarA=bar;"]],
 'thiendao4.js':[
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
- // T: model cũ của thiendao4 (Tỏa Hồn: giữ nút/phím T, thả là dừng, tối đa 15s), không patch gì thêm
+ // T: Tỏa Hồn + Bá Thể gộp, bấm một lần để bật, bấm lại để tắt, tối đa 30 giây (không còn giữ nút)
+ ["if(k==='t')return holdStart();","if(k==='t')return tComb();"],
+ ['function holdStart(){',"function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
+ ['hold.t>=15','hold.t>=30'],
+ ["'Thiên Đạo Tỏa Hồn: hết 15 giây'","'Thiên Đạo Tỏa Hồn: hết 30 giây'"],
+ ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
+ ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
  // K: phân thân dạng người vàng như commit cũ, vẫn phải làm nhiệm vụ (đủ 10 ấn cam, S.k) mới có K
  ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
  // phân thân đánh ngay (delay 0s), mỗi đòn vẫn gây sát thương và còn diệt thêm mọi quái trong bán kính 14
