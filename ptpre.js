@@ -9,13 +9,13 @@ addEventListener('load',()=>{
  const find=f=>[...document.body.children].find(f),a=find(d=>d.tagName==='DIV'&&d.style.right==='72px'&&d.style.top==='38%'),b=find(d=>d.tagName==='DIV'&&d.style.zIndex==='41'&&d.style.top==='38%');
  if(!a||!b)return;
  const [r,l]=a.children,[t,y,u,k,z]=b.children;
- const names={R:'Kiếm Hồn',T:'Tỏa Hồn',Y:'Toái Cực',U:'Phản Đạo',K:'Cận Kiến',L:'Thượng Đế','⚡':'Dịch Chuyển'};
+ const names={R:'Kiếm Hồn',T:'Tỏa Hồn',Y:'Oanh Tạc Thiên Bạo',U:'Phản Đạo',K:'Cận Kiến',L:'Thiên Đạo Thượng Đế','⚡':'Dịch Chuyển'};
  const paint=(list,c)=>list.forEach(x=>{if(!x)return;x.dataset.n=names[x.textContent]||'';x.removeAttribute('style');x.className=c});
  paint([r],'tdR');paint([t,y,u],'tdT');paint([k,l,z],'tdK');
  if(l)l.classList.add('tdL');
  if(z)z.classList.add('tdZ');
  const lettersBase=['Z','X','C','V','B','N','F'],lettersDH=['R','T','Y','U'].concat(lettersBase),lead=[r,t,y,u].filter(Boolean),tail=[k,l,z].filter(Boolean),keyOf=el=>{const b=el.querySelector('b');if(!b)return '';const t=b.textContent.trim().toUpperCase();if(/^[A-Z]$/.test(t))el.dataset.k=t;return el.dataset.k||t};
   (function place(){requestAnimationFrame(place);const bot=document.getElementById('btns');if(!bot)return;
-   const TD=P.sty===STYLES.indexOf('Thiên Đạo Kiếm Pháp');if(TD)[...lead,...tail].forEach(e=>e.parentNode&&e.remove());const letters=P.sty===4||TD?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=TD?[...sk,...rest]:[...lead,...sk,...rest,...tail],have=[...bot.children];
+   const letters=P.sty===4?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=[...lead,...sk,...rest,...tail],have=[...bot.children];
    if(want.length!==have.length||want.some((c,i)=>c!==have[i]))want.forEach(c=>bot.appendChild(c))})();
 });
