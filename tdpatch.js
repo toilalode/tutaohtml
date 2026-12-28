@@ -63,4 +63,13 @@ function tdForm(){
  // con chim trên kiếm (phuongtuoc.js: userData.m1 thân/đầu, m2 mỏ/cánh/đuôi): trắng + vàng nhạt như skin Vàng Trắng
  PA.sb.children.forEach(o=>{const u=o.userData;if(u&&u.m1&&u.m2){set(u.m1,0xffffff);set(u.m2,0xffe070)}})}
 ren.render=function(s,c){try{tdForm()}catch(e){console.error('tdForm',e)}return baseR(s,c)};
+// Nút "Bỏ qua" cutscene lên/xuống Thượng Vị Giới, nằm trong hàng chiêu (#btns)
+const skipBtn=document.createElement('button');
+skipBtn.id='tvSkip';skipBtn.innerHTML='<b>⏭</b><i>Bỏ qua</i>';skipBtn.style.display='none';
+skipBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(window.tvSkip)window.tvSkip()});
+(function skipLoop(){requestAnimationFrame(skipLoop);
+ const bot=document.getElementById('btns');if(!bot)return;
+ const on=!!(window.tvBusy&&window.tvBusy());
+ if(on&&skipBtn.parentNode!==bot)bot.appendChild(skipBtn);
+ const d=on?'':'none';if(skipBtn.style.display!==d)skipBtn.style.display=d})();
 })();
