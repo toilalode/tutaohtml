@@ -38,11 +38,14 @@ const prev=loadPatched;
 loadPatched=function(file){
  if(ADD[file]){(PATCHES[file]=PATCHES[file]||[]).push(...ADD[file])}
  return prev(file)};
+const isTD=()=>P.sty===STYLES.indexOf('Thiên Đạo Kiếm Pháp');
+function tdAuraGate(){PA.sb.children.forEach(c=>{if(!c.userData||!c.userData.disc||c.__tdv)return;c.__tdv=1;let v=c.visible;Object.defineProperty(c,'visible',{configurable:true,get(){return isTD()&&v},set(x){v=x}})})}
 const FM=new Map(),baseR=ren.render.bind(ren);
 function tdForm(){
+ tdAuraGate();
  const st=window.td3State,on=st&&st.form()&&P.sw===4&&P.sty===STYLES.indexOf('Thiên Đạo Kiếm Pháp');
- if(!on){FM.forEach((h,m)=>m.color.setHex(h));FM.clear();return}
- const set=(m,h)=>{if(!m||!m.color)return;if(!FM.has(m))FM.set(m,m.color.getHex());m.color.setHex(h)};
+ if(!on){FM.forEach((h,m)=>{delete m.color.setHex;m.color.setHex(h)});FM.clear();return}
+ const set=(m,h)=>{if(!m||!m.color)return;const c=m.color;if(!FM.has(m)){FM.set(m,c.getHex());c.setHex=function(){return this}}THREE.Color.prototype.setHex.call(c,h)};
  set(PA.sb.material,0xffffff);set(PA.sg.material,0xffe070);
  player.traverse(q=>{const m=q.isMesh&&q.material;if(!m||Array.isArray(m)||!m.color||m===PA.sb.material||m===PA.sg.material)return;
   const c=m.color,warm=c.r>.6&&c.g<.8&&c.b<.5,grn=m.transparent&&c.g>c.r*1.05&&c.g>c.b*1.05;
