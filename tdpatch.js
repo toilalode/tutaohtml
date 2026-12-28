@@ -31,11 +31,13 @@ const ADD={
 'thiendao4.js':[
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
  ["if(k==='t')return holdStart();","if(k==='t')return window.tdT&&window.tdT();"],
- ["if(k==='k')return call();","if(k==='k')return window.tdKc&&window.tdKc();"],
  ['i===3?S.k:godForm()',"i===3?(S.k||read('tm_thiendao_v1').own):godForm()"],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
- ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
+ // K: giữ phân thân dạng người vàng cũ (figure/call); ai đã sở hữu Thiên Đạo cũng dùng được
+ ['function call(){if(!S.k)return toast(',"window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){if(!(S.k||read('tm_thiendao_v1').own))return toast("],
+ // phân thân gây sát thương ngay, delay 0s
+ ['wait_=1.5;strike(near_)','wait_=0;strike(near_)'],
  ["right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';window.tdBarB=bar;"]]};
 const prev=loadPatched;
 loadPatched=function(file){
