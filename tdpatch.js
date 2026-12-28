@@ -6,10 +6,10 @@ function tdToneStep(){
  if(!on){tdTone.forEach((h,m)=>m.color.setHex(h));tdTone.clear();return}
  player.traverse(o=>{
   const m=o.isMesh&&o.material;
-  if(!m||Array.isArray(m)||!m.isMeshBasicMaterial||!m.color)return;
+  if(!m||Array.isArray(m)||!(m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshStandardMaterial)||!m.color)return;
   if(tdTone.has(m)){m.color.setHex(0xfff2b0);return}
   const c=m.color;
-  if(c.r>.6&&c.g<.45&&c.b<.45){tdTone.set(m,c.getHex());c.setHex(0xfff2b0)}})}
+  if(c.r>.6&&c.g<.78&&c.b<.5){tdTone.set(m,c.getHex());c.setHex(0xfff2b0)}})}
 const swordLook0=swordLook;
 swordLook=function(){swordLook0();tdToneStep()};
 function capeStep(){`;
