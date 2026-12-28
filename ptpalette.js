@@ -5,7 +5,9 @@ const RED=0xff2a2a,GOLD=0xffd646,WHITE=0xffffff,BLACK=0x111111;
 const ACCENT_EVERY=5;
 let active=0,pal={m:RED,a:GOLD,dark:false},count=0;
 
-const goldSkin=()=>{try{const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return !!(d.up&&d.skin)}catch(e){return false}};
+// Đang dùng skin Thiên Đạo (kiếm Phượng Tước) thì luôn tính như skin đỏ, không lấy màu skin vàng trắng
+const tdSkin=()=>{try{return !!(window.td3State&&window.td3State.skinOn&&window.td3State.skinOn())}catch(e){return false}};
+const goldSkin=()=>{try{if(tdSkin())return false;const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return !!(d.up&&d.skin)}catch(e){return false}};
 const paletteFor=id=>{
  if(id==='pt7'||id==='pt8')return{m:BLACK,a:RED,dark:true};
  return goldSkin()?{m:GOLD,a:WHITE,dark:false}:{m:RED,a:GOLD,dark:false}};
