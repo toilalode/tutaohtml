@@ -2,7 +2,8 @@
 // 1) Nút R T Y U luôn đứng trước Z X C V... ở mọi kiếm pháp
 // 2) Thượng Vị Giới: Tầng 1 cấm mọi kiếm pháp; Tầng 2, 3 chỉ dùng Thiên Đạo Kiếm Pháp.
 //    Chiêu bị cấm: không thi triển được, vào tầng thì huỷ hiệu ứng đang chạy và chiêu đang thi triển không gây sát thương.
-//    Không áp dụng cho map Test và Phó bản Chung Yên Hoàng Đế (Đông Hải, Phượng Tước đã có luật riêng).
+//    Đông Hải Tầng 2, 3 và Phượng Tước map 2 trở đi cũng huỷ chiêu bật tắt khi vào và chỉ cho dùng kiếm pháp của phó bản.
+//    Không áp dụng cho map Test và Phó bản Chung Yên Hoàng Đế.
 (function(){
 const RTYU=['R','T','Y','U'];
 const ORDER=['R','T','Y','U','Z','X','C','V','B','N','M','F','J','G'];
@@ -49,6 +50,13 @@ buildBtns=function(){
 setInterval(()=>{if(fullOrder())orderRTYU()},300);
 
 const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
+function zone(){
+ if(MAP==='dh'){
+  const f=typeof window.dhFloor==='function'?window.dhFloor():0;
+  return f>=2?{f:12,all:[4]}:null}
+ if(MAP==='pt')return typeof window.ptOnly==='function'&&window.ptOnly()?{f:22,all:STYLES.map((_,i)=>i).filter(i=>i>=6)}:null;
+ const f=floorNo();
+ return f?{f,all:f>1?[TDN()]:[]}:null}
 function floorNo(){
  if(MAP!=='tv')return 0;
  if(typeof window.tvFloor==='function'){
@@ -63,16 +71,16 @@ function floorNo(){
  if(enemies.some(e=>e.tdBoss&&e.hp>0))return 2;
  return 0}
 function banned(){
- const f=floorNo();if(!f)return false;
- if(f===1)return true;
- const n=TDN();return n>=0&&P.sty!==n}
+ const z=zone();if(!z)return false;
+ if(z.f===1)return true;
+ return !z.all.includes(P.sty)}
 window.flBanned=banned;
 
 const KEYS={KeyR:1,KeyT:1,KeyY:1,KeyU:1,KeyK:1,KeyL:1,KeyH:1,KeyZ:1,KeyX:1,KeyC:1,KeyV:1,KeyB:1,KeyN:1,KeyM:1,KeyJ:1,KeyF:1,KeyG:1};
 let warnT=0;
 function deny(e){
  e.stopImmediatePropagation();e.preventDefault();
- const n=Date.now();if(n-warnT>1500){warnT=n;try{toast(floorNo()===1?'Tầng 1: không dùng được kiếm pháp':'Tầng này chỉ dùng Thiên Đạo Kiếm Pháp')}catch(_){}}}
+ const n=Date.now();if(n-warnT>1500){warnT=n;try{toast(floorNo()===1?'Tầng 1: không dùng được kiếm pháp':'Tầng này chỉ dùng kiếm pháp của phó bản')}catch(_){}}}
 addEventListener('keydown',e=>{if(KEYS[e.code]&&banned())deny(e)},true);
 addEventListener('pointerdown',e=>{if(e.button===2&&banned())deny(e)},true);
 ['pointerdown','touchstart','mousedown','click'].forEach(ev=>addEventListener(ev,e=>{
@@ -97,8 +105,8 @@ function cancelFx(){
  syncRT();buildBtns()}
 let was=false,lastF=0,lastS=P.sty;
 setInterval(()=>{
- const b=banned(),f=floorNo(),s=P.sty;
- if((b&&!was)||(f&&(f!==lastF||(s!==lastS&&lastS!==TDN()))))cancelFx();
+ const b=banned(),z=zone(),f=z?z.f:0,s=P.sty;
+ if((b&&!was)||(f&&(f!==lastF||(f<10&&s!==lastS&&lastS!==TDN()))))cancelFx();
  was=b;lastF=f;lastS=s},100);
 buildBtns();
 })();
