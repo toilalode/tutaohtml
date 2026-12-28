@@ -38,6 +38,14 @@ const prev=loadPatched;
 loadPatched=function(file){
  if(ADD[file]){(PATCHES[file]=PATCHES[file]||[]).push(...ADD[file])}
  return prev(file)};
+const FM=new Map(),baseR=ren.render.bind(ren);
+function tdForm(){
+ const st=window.td3State,on=st&&st.form()&&P.sw===4&&P.sty===STYLES.indexOf('Thiên Đạo Kiếm Pháp');
+ if(!on){FM.forEach((h,m)=>m.color.setHex(h));FM.clear();return}
+ const set=(m,h)=>{if(!m||!m.color)return;if(!FM.has(m))FM.set(m,m.color.getHex());m.color.setHex(h)};
+ set(PA.sb.material,0xffffff);set(PA.sg.material,0xffe070);
+ PA.sb.children.forEach(o=>o.traverse(q=>{if(q.isMesh&&q.material&&!Array.isArray(q.material)&&q.material!==PA.sb.material)set(q.material,0xfff2b0)}))}
+ren.render=function(s,c){try{tdForm()}catch(e){}return baseR(s,c)};
 window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;
  enemies.slice().forEach(e=>{if(!(e.hp>0)||e.max===1e300||Math.hypot(e.m.position.x-x,e.m.position.z-z)>14)return;e.hit=8;if(e.infOn){killInf(e);e.infDmg=1.797e308}else e.hp-=1.797e308})};
 })();
