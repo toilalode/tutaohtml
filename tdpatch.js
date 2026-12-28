@@ -32,16 +32,17 @@ const ADD={
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
  // T: Tỏa Hồn + Bá Thể gộp, bấm một lần để bật, bấm lại để tắt, tối đa 30 giây (không còn giữ nút)
  ["if(k==='t')return holdStart();","if(k==='t')return tComb();"],
- ['function holdStart(){',"function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
+ ['function holdStart(){',"const tdBeamD=()=>1e100/(window.tdTOn&&window.tdTOn()?100:1);function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
  ['hold.t>=15','hold.t>=30'],
  ["'Thiên Đạo Tỏa Hồn: hết 15 giây'","'Thiên Đạo Tỏa Hồn: hết 30 giây'"],
+ // mỗi tia Tỏa Hồn gây đúng 1e+100 (đã trừ x100 của Bá Thể), bỏ cú đánh diện rộng cũ
+ ["if(e.hp>0&&n++<8)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD})","if(e.hp>0&&n++<8){mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD});hit(e.m.position.x,e.m.position.z,3,tdBeamD(),0)}"],
+ ["[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));","[-.6,0,.6].forEach(o=>{mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0});hit(tx+o,tz+o,3,tdBeamD(),0)});"],
+ ['hit(h.x,h.z,60,1.2e32,0)','0'],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
- // K: phân thân dạng người vàng như commit cũ, vẫn phải làm nhiệm vụ (đủ 10 ấn cam, S.k) mới có K
+ // K: phân thân dạng người vàng như cũ; sát thương/delay của K do tdfix.js lo (tdK, delay .0001s)
  ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
- // phân thân đánh ngay (delay 0s), mỗi đòn vẫn gây sát thương và còn diệt thêm mọi quái trong bán kính 14
- ['wait_=1.5;strike(near_)','wait_=0;strike(near_)'],
- ['hit(p.x,p.z,14,v*2,.2)}','hit(p.x,p.z,14,v*2,.2);try{if(window.tdK)window.tdK(best)}catch(e){}}'],
  ["right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';window.tdBarB=bar;"]]};
 const prev=loadPatched;
 loadPatched=function(file){
@@ -62,6 +63,4 @@ function tdForm(){
  // con chim trên kiếm (phuongtuoc.js: userData.m1 thân/đầu, m2 mỏ/cánh/đuôi): trắng + vàng nhạt như skin Vàng Trắng
  PA.sb.children.forEach(o=>{const u=o.userData;if(u&&u.m1&&u.m2){set(u.m1,0xffffff);set(u.m2,0xffe070)}})}
 ren.render=function(s,c){try{tdForm()}catch(e){console.error('tdForm',e)}return baseR(s,c)};
-window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;
- enemies.slice().forEach(e=>{if(!(e.hp>0)||e.max===1e300||Math.hypot(e.m.position.x-x,e.m.position.z-z)>14)return;e.hit=8;if(e.infOn){killInf(e);e.infDmg=1.797e308}else e.hp-=1.797e308})};
 })();
