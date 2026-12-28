@@ -44,8 +44,10 @@ function tdForm(){
  if(!on){FM.forEach((h,m)=>m.color.setHex(h));FM.clear();return}
  const set=(m,h)=>{if(!m||!m.color)return;if(!FM.has(m))FM.set(m,m.color.getHex());m.color.setHex(h)};
  set(PA.sb.material,0xffffff);set(PA.sg.material,0xffe070);
- PA.sb.children.forEach(o=>o.traverse(q=>{if(q.isMesh&&q.material&&!Array.isArray(q.material)&&q.material!==PA.sb.material)set(q.material,0xfff2b0)}))}
-ren.render=function(s,c){try{tdForm()}catch(e){}return baseR(s,c)};
+ player.traverse(q=>{const m=q.isMesh&&q.material;if(!m||Array.isArray(m)||!m.color||m===PA.sb.material||m===PA.sg.material)return;
+  const c=m.color,warm=c.r>.6&&c.g<.8&&c.b<.5,grn=m.transparent&&c.g>c.r*1.05&&c.g>c.b*1.05;
+  if(FM.has(m)||warm||grn)set(m,0xfff2b0)})}
+ren.render=function(s,c){try{tdForm()}catch(e){console.error('tdForm',e)}return baseR(s,c)};
 window.tdK=best=>{const c=best.m.position,x=c.x,z=c.z;
  enemies.slice().forEach(e=>{if(!(e.hp>0)||e.max===1e300||Math.hypot(e.m.position.x-x,e.m.position.z-z)>14)return;e.hit=8;if(e.infOn){killInf(e);e.infDmg=1.797e308}else e.hp-=1.797e308})};
 })();
