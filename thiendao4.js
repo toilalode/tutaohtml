@@ -7,6 +7,8 @@ const godForm=()=>SK[N].z.cd===0;
 let ball=null,absorbed=0,clone=null,orb=null,wait_=0,next=0,near_=null,hold=null,cutY=0;
 const hurt0=hurt;hurt=function(d){if(P.sty===N)absorbed+=d;return hurt0(d)};
 const hit0=hit;hit=function(...a){if(P.sty===N&&godForm())a[2]=1000;return hit0(...a)};
+const cutBlock=e=>{if(!cutY||paused)return;if(e.type==='keydown'||(e.target.closest&&e.target.closest('button,#btns>*,#colR>*'))){e.preventDefault();e.stopImmediatePropagation()}};
+['pointerdown','touchstart','mousedown','click','keydown'].forEach(n=>addEventListener(n,cutBlock,{capture:true,passive:false}));
 function use(k){if(paused||cutY||P.sty!==N)return;
  if(k==='k')return call();
  if(!read('tm_thiendao_v1').t2)return;
@@ -25,7 +27,7 @@ const TCT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;co
 let cutT=0,hiddenFoes=[];
 function hideFoes(){enemies.forEach(e=>{if(e.m&&e.m.visible){e.m.visible=false;hiddenFoes.push(e)}})}
 function showFoes(){hiddenFoes.forEach(e=>{if(e.m)e.m.visible=true});hiddenFoes=[]}
-function smash(){if(cutY||paused)return;if(P.busy>0||P.lk>0||P.cut>0)return toast('Đang dùng chiêu khác, chưa thể dùng Oanh Tạc Thiên Bạo');cutY=1;cutT=performance.now();holdStop();hideFoes();
+function smash(){if(cutY||paused)return;if(P.busy>0||P.lk>0||P.cut>0)return toast('Đang dùng chiêu khác, chưa thể dùng Oanh Tạc Thiên Bạo');cutY=1;cutT=performance.now();P.lk++;pick=0;holdStop();hideFoes();
  ball=new THREE.Mesh(new THREE.CircleGeometry(.55,32),new THREE.MeshBasicMaterial({map:TCT,transparent:true,side:THREE.DoubleSide,fog:false}));ball.visible=false;scene.add(ball)}
 const rdY=ren.render.bind(ren);
 ren.render=function(s,c){try{if(cutY)cutFrame()}catch(e){console.error(e)}return rdY(s,c)};
@@ -36,7 +38,7 @@ function cutFrame(){hideFoes();const t=performance.now()-cutT,TOT=3400,raise=Mat
  player.updateMatrixWorld(true);
  if(aR&&ball&&t<2200){const p=aR.localToWorld(new THREE.Vector3(0,-1.1,0));ball.visible=true;ball.position.set(p.x,p.y+.55,p.z);ball.lookAt(cam.position);ball.rotateZ(t*.006);ball.scale.setScalar((.35+.65*raise)*(1-.85*sq)*(1+Math.sin(t/25)*.06*sq))}
  if(t>=2200&&ball&&ball.visible){ball.visible=false;const p=ball.position;FXK('boom',{x:p.x,z:p.z,r:6,col:GOLD});flash(0xffffff);shake=Math.max(shake,16)}
- if(t>=TOT){showFoes();scene.remove(ball);ball=null;cutY=0;P.cut=0;slash()}}
+ if(t>=TOT){showFoes();scene.remove(ball);ball=null;cutY=0;P.cut=0;P.lk=Math.max(0,P.lk-1);slash()}}
 function slash(){const q=player.position,[x,z]=target(),win=Math.random()<.5;say('Oanh Tạc Thiên Bạo',900);FXK('ring',{r:40,life:30,col:0xffffff});shake=20;hit(x,z,40,8.8e35,1);
  if(win)enemies.slice().forEach(e=>{if(e.hp>0&&!e.tdBoss&&!e.boss&&(Math.hypot(e.m.position.x-x,e.m.position.z-z)<50||e.m.position.distanceTo(q)<50))zap(e)})}
 function figure(){const g=new THREE.Group(),V=THREE.Vector3,
