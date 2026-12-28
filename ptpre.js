@@ -8,26 +8,17 @@ addEventListener('load',()=>{
  document.head.appendChild(css);
  const names={R:'Kiếm Hồn',T:'Tỏa Hồn',Y:'Oanh Tạc Thiên Bạo',U:'Phản Đạo',K:'Cận Kiến',L:'Thiên Đạo Thượng Đế','⚡':'Dịch Chuyển'};
  const paint=(list,c)=>list.forEach(x=>{if(!x)return;x.dataset.n=names[x.textContent]||'';x.removeAttribute('style');x.className=c});
- const kids=d=>[...d.children].map(c=>c.textContent.trim()).join();
  const lettersBase=['Z','X','C','V','B','N','F'],lettersDH=['R','T','Y','U'].concat(lettersBase),keyOf=el=>{const b=el.querySelector('b');if(!b)return '';const t=b.textContent.trim().toUpperCase();if(/^[A-Z]$/.test(t))el.dataset.k=t;return el.dataset.k||t};
- let ready=0,a=null,b=null,lead=[],tail=[];
- // Tìm 2 cột nút cũ của Thiên Đạo (R L và T Y U K ⚡), sơn lại rồi đưa hết vào hàng chiêu #btns.
- const setup=()=>{
-  const ds=[...document.body.children].filter(d=>d.tagName==='DIV'&&d.style.top==='38%');
-  a=ds.find(d=>d.style.right==='72px'||kids(d)==='R,L');
-  b=ds.find(d=>d!==a&&d.children.length===5&&(d.style.zIndex==='41'||[...d.children].some(c=>c.textContent.trim()==='⚡')));
-  if(!a||!b){a=b=null;return}
-  const [r,l]=a.children,[t,y,u,k,z]=b.children;
-  paint([r],'tdR');paint([t,y,u],'tdT');paint([k,l,z],'tdK');
-  if(l)l.classList.add('tdL');
-  if(z)z.classList.add('tdZ');
-  lead=[r,t,y,u].filter(Boolean);tail=[k,l,z].filter(Boolean);ready=1};
+ // thiendao3/thiendao4 không gắn cột nút vào trang nữa, chỉ để nút trong tdBarA (R,L) và tdBarB (T,Y,U,K,⚡)
+ const a=window.tdBarA,b=window.tdBarB;
+ if(!a||!b)return;
+ const [r,l]=a.children,[t,y,u,k,z]=b.children;
+ paint([r],'tdR');paint([t,y,u],'tdT');paint([k,l,z],'tdK');
+ if(l)l.classList.add('tdL');
+ if(z)z.classList.add('tdZ');
+ const lead=[r,t,y,u].filter(Boolean),tail=[k,l,z].filter(Boolean);
  (function place(){requestAnimationFrame(place);
-  if(!ready)setup();
-  const bot=document.getElementById('btns');if(!ready||!bot)return;
-  // cột nút cũ ở bên cạnh luôn bị ẩn, chỉ còn bản trong hàng chiêu
-  if(a.style.display!=='none')a.style.display='none';
-  if(b.style.display!=='none')b.style.display='none';
+  const bot=document.getElementById('btns');if(!bot)return;
   const letters=P.sty===4?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=[...lead,...sk,...rest,...tail],have=[...bot.children];
   if(want.length!==have.length||want.some((c,i)=>c!==have[i]))want.forEach(c=>bot.appendChild(c))})();
 });
