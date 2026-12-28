@@ -44,6 +44,17 @@ setInterval(()=>{
  S.xich.children.forEach(m=>(m.userData.om||m.material).color.setHex(r?RED:GOLD));
  S.pwr.material.color.setHex(r?RED:0xff5030)},150);
 
+const RTYU=[['R','Hồn Chung'],['T','Thiên Địa'],['Y','Xích Giáp'],['U','Phản Hồi']];
+setInterval(()=>{
+ const bot=$('btns');if(!bot)return;
+ const kids=[...bot.children],pick=RTYU.map(([k,n])=>kids.find(c=>{const b=c.querySelector('b'),i=c.querySelector('i');return b&&i&&b.textContent.trim()==k&&i.textContent.trim().startsWith(n)})).filter(Boolean);
+ if(!pick.length)return;
+ if(pick.every((c,i)=>bot.children[i]===c))return;
+ for(let i=pick.length-1;i>=0;i--)bot.insertBefore(pick[i],bot.firstChild)},250);
+
+(function(){const get=()=>{try{const d=JSON.parse(localStorage.getItem('tm_pt_v1')||'{}');return (d.up?1:0)+':'+(d.skin?1:0)}catch(e){return ''}};
+ let last=get();setInterval(()=>{const c=get();if(c!==last){last=c;try{window.td3State&&window.td3State.setSkinOn(0)}catch(e){}}},400)})();
+
 GUIDE['Buff']+='<h3>Chung Yên Kiếm Pháp</h3>Có đủ <b>R T Y U</b> nằm bên trái Z X C V. <b>T</b> Thiên Địa Chi Cảnh, <b>Y</b> Thiên Mệnh Xích Giáp, <b>U</b> Phản Hồi dùng như Thiên Mệnh Kiếm Pháp nhưng hiệu ứng màu đỏ; bật R thì cấm T, Y, U.';
 buildBtns();
 })();

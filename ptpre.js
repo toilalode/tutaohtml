@@ -16,6 +16,6 @@ addEventListener('load',()=>{
  if(z)z.classList.add('tdZ');
  const lettersBase=['Z','X','C','V','B','N','F'],lettersDH=['R','T','Y','U'].concat(lettersBase),lead=[r,t,y,u].filter(Boolean),tail=[k,l,z].filter(Boolean),keyOf=el=>{const b=el.querySelector('b');if(!b)return '';const t=b.textContent.trim().toUpperCase();if(/^[A-Z]$/.test(t))el.dataset.k=t;return el.dataset.k||t};
   (function place(){requestAnimationFrame(place);const bot=document.getElementById('btns');if(!bot)return;
-   const letters=P.sty===4?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=[...lead,...sk,...rest,...tail],have=[...bot.children];
+   if(P.sty===4)[...lead,...tail].forEach(e=>e.parentNode&&e.remove());const letters=P.sty===4?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=P.sty===4?[...sk,...rest]:[...lead,...sk,...rest,...tail],have=[...bot.children];
    if(want.length!==have.length||want.some((c,i)=>c!==have[i]))want.forEach(c=>bot.appendChild(c))})();
 });
