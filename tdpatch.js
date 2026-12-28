@@ -34,10 +34,11 @@ const ADD={
  ['i===3?S.k:godForm()',"i===3?(S.k||read('tm_thiendao_v1').own):godForm()"],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
- // K: giữ phân thân dạng người vàng cũ (figure/call); ai đã sở hữu Thiên Đạo cũng dùng được
+ // K: giữ nguyên phân thân dạng người vàng của commit cũ (figure/call); ai đã sở hữu Thiên Đạo cũng dùng được
  ['function call(){if(!S.k)return toast(',"window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){if(!(S.k||read('tm_thiendao_v1').own))return toast("],
- // phân thân gây sát thương ngay, delay 0s
+ // phân thân đánh ngay (delay 0s), mỗi đòn vẫn gây sát thương và còn diệt thêm mọi quái trong bán kính 14
  ['wait_=1.5;strike(near_)','wait_=0;strike(near_)'],
+ ['hit(p.x,p.z,14,v*2,.2)}','hit(p.x,p.z,14,v*2,.2);try{if(window.tdK)window.tdK(best)}catch(e){}}'],
  ["right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:12px;top:38%;z-index:41;display:flex;flex-direction:column;gap:8px';window.tdBarB=bar;"]]};
 const prev=loadPatched;
 loadPatched=function(file){
