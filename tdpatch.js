@@ -30,9 +30,7 @@ const ADD={
  ["right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';window.tdBarA=bar;"]],
 'thiendao4.js':[
  ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
- ["if(k==='t')return holdStart();","if(k==='t')return window.tdT&&window.tdT();"],
- ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
- ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
+ // T: model cũ của thiendao4 (Tỏa Hồn: giữ nút/phím T, thả là dừng, tối đa 15s), không patch gì thêm
  // K: phân thân dạng người vàng như commit cũ, vẫn phải làm nhiệm vụ (đủ 10 ấn cam, S.k) mới có K
  ['function call(){','window.td4Cancel=()=>{if(clone){scene.remove(clone);clone=null}holdStop();pick=0};function call(){'],
  // phân thân đánh ngay (delay 0s), mỗi đòn vẫn gây sát thương và còn diệt thêm mọi quái trong bán kính 14
