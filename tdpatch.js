@@ -29,7 +29,6 @@ const ADD={
  ['function capeStep(){',TONE],
  ["right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';window.tdBarA=bar;"]],
 'thiendao4.js':[
- ["say('Toái Thái Cực',900)","say('Oanh Tạc Thiên Bạo',900)"],
  // T: Tỏa Hồn + Bá Thể gộp, bấm một lần để bật, bấm lại để tắt, tối đa 30 giây (không còn giữ nút)
  ["if(k==='t')return holdStart();","if(k==='t')return tComb();"],
  ['function holdStart(){',"const tdBeamD=()=>1e100/(window.tdTOn&&window.tdTOn()?100:1);function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
