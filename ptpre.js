@@ -8,7 +8,6 @@ addEventListener('load',()=>{
  document.head.appendChild(css);
  const names={R:'Kiếm Hồn',T:'Tỏa Hồn',Y:'Oanh Tạc Thiên Bạo',U:'Phản Đạo',K:'Cận Kiến',L:'Thiên Đạo Thượng Đế','⚡':'Dịch Chuyển'};
  const paint=(list,c)=>list.forEach(x=>{if(!x)return;x.dataset.n=names[x.textContent]||'';x.removeAttribute('style');x.className=c});
- const lettersBase=['Z','X','C','V','B','N','F'],lettersDH=['R','T','Y','U'].concat(lettersBase),keyOf=el=>{const b=el.querySelector('b');if(!b)return '';const t=b.textContent.trim().toUpperCase();if(/^[A-Z]$/.test(t))el.dataset.k=t;return el.dataset.k||t};
  // thiendao3/thiendao4 không gắn cột nút vào trang nữa, chỉ để nút trong tdBarA (R,L) và tdBarB (T,Y,U,K,⚡)
  const a=window.tdBarA,b=window.tdBarB;
  if(!a||!b)return;
@@ -19,6 +18,6 @@ addEventListener('load',()=>{
  const lead=[r,t,y,u].filter(Boolean),tail=[k,l,z].filter(Boolean);
  (function place(){requestAnimationFrame(place);
   const bot=document.getElementById('btns');if(!bot)return;
-  const letters=P.sty===4?lettersDH:lettersBase,own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),sk=letters.map(q=>mid.find(c=>keyOf(c)===q)).filter(Boolean),rest=mid.filter(c=>!sk.includes(c)),want=[...lead,...sk,...rest,...tail],have=[...bot.children];
+  const own=new Set([...lead,...tail]),mid=[...bot.children].filter(c=>!own.has(c)),want=[...lead,...(window.flSortBtns?window.flSortBtns(mid):mid),...tail],have=[...bot.children];
   if(want.length!==have.length||want.some((c,i)=>c!==have[i]))want.forEach(c=>bot.appendChild(c))})();
 });

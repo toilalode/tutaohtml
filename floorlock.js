@@ -19,35 +19,34 @@ function keyOf(n){
  if(!k){const l=btnLabel(n);if(l.length===1)k=l}
  if(k&&n.dataset)n.dataset.fk=k;
  return k}
-function orderFull(bot){
- const kids=[].slice.call(bot.children);
- const rank=n=>{const i=ORDER.indexOf(keyOf(n));return i<0?ORDER.length:i};
- const sorted=kids.map((n,i)=>[n,rank(n),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
- if(sorted.every((n,i)=>n===kids[i]))return;
- sorted.forEach(n=>bot.appendChild(n));
- placeCols()}
+const SKILL_KEYS='ZXCVBNMJFG';
+function sortBtns(list){
+ const full=fullOrder();
+ const rank=n=>{const k=keyOf(n),i=(full?ORDER:RTYU).indexOf(k);return i<0?ORDER.length:i};
+ const out=list.map((n,i)=>[n,rank(n),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+ const tt=out.find(n=>keyOf(n)==='TT');
+ if(!tt)return out;
+ out.splice(out.indexOf(tt),1);
+ const r=full?null:out.find(n=>keyOf(n)==='R');
+ if(r)out.splice(out.indexOf(r),1);
+ let at=r?-1:out.findIndex(n=>keyOf(n)==='R');
+ if(at<0)out.forEach((n,i)=>{const k=keyOf(n);if(k.length===1&&SKILL_KEYS.includes(k))at=i});
+ out.splice(at+1,0,...(r?[r,tt]:[tt]));
+ return out}
+window.flSortBtns=sortBtns;
 function orderRTYU(){
  try{
+  if(window.tdBarA&&window.tdBarB)return;
   const bot=$('btns');if(!bot)return;
-  if(fullOrder())return orderFull(bot);
-  const kids=[].slice.call(bot.children);
-  const pick=[];
-  let zBtn=null;
-  kids.forEach(n=>{
-   const l=keyOf(n);
-   if(l==='Z'&&!zBtn)zBtn=n;
-   const i=RTYU.indexOf(l);
-   if(i>=0)pick.push([i,n])});
-  if(!pick.length)return;
-  pick.sort((a,b)=>a[0]-b[0]);
-  const anchor=zBtn||bot.firstChild;
-  pick.forEach(p=>{if(p[1]!==anchor)bot.insertBefore(p[1],anchor)});
+  const kids=[].slice.call(bot.children),sorted=sortBtns(kids);
+  if(sorted.every((n,i)=>n===kids[i]))return;
+  sorted.forEach(n=>bot.appendChild(n));
   placeCols()}catch(e){}}
 const baseBuild=buildBtns;
 buildBtns=function(){
  baseBuild();
  orderRTYU()};
-setInterval(()=>{if(fullOrder())orderRTYU()},300);
+setInterval(orderRTYU,300);
 
 const TDN=()=>STYLES.indexOf('Thiên Đạo Kiếm Pháp');
 function zone(){
