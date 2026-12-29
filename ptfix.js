@@ -119,7 +119,7 @@ buildBtns=function(){
  if(own()){
   if(bt.M2)bt.M2.innerHTML='<b>M2</b><i>Trấn Áp</i>';
   const bot=$('btns'),b=document.createElement('button');
-  b.innerHTML='<b>T</b><i>Thiên Tướng</i>';b.className='rt rT';
+  b.innerHTML='<b>T</b><i>Thiên Tướng</i>';b.className='rt rT';b.dataset.fk='TT';
   b.addEventListener('pointerdown',e=>{e.preventDefault();toggleTT()});
   if(bt.R)bt.R.after(b);else{const k=bot.querySelector('.rt');if(k)bot.insertBefore(b,k);else bot.appendChild(b)}
   ttBtn=b}
