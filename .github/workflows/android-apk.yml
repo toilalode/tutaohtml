@@ -64,34 +64,35 @@ jobs:
           name: tong-hop-kiem-phap-android-debug
           path: TongHopKiemPhap.apk
 
-      # Giu lai tung phien ban: tag android-v<so lan build>, chi giu 10 ban moi nhat
-      - name: Publish versioned APK release
+      # Chi cap nhat release "latest" tai cho (ghi de file APK, doi tag sang commit moi), KHONG tao release moi
+      - name: Update APK in "latest" release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="android-v${{ github.run_number }}"
-          cp TongHopKiemPhap.apk "TongHopKiemPhap-${TAG}.apk"
-          gh release delete "$TAG" --cleanup-tag --yes || true
-          gh release create "$TAG" "TongHopKiemPhap-${TAG}.apk" \
-            --title "APK v${{ github.run_number }}" \
-            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}." \
-            --target "$GITHUB_SHA" \
-            --latest=false
-          # Xoa cac ban cu, chi giu 10 ban moi nhat
-          gh release list --limit 100 --json tagName \
-            --jq '[.[] | select(.tagName | startswith("android-v"))] | .[10:] | .[].tagName' |
-          while read -r OLD; do
-            [ -n "$OLD" ] && gh release delete "$OLD" --cleanup-tag --yes || true
-          done
+          NOTES="Bản build tự động từ commit ${GITHUB_SHA::7}. Tải file TongHopKiemPhap.apk bên dưới rồi cài lên điện thoại Android."
+          TITLE="Tổng Hợp Kiếm Pháp - APK mới nhất"
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+          if gh release view latest > /dev/null 2>&1; then
+            gh release upload latest TongHopKiemPhap.apk --clobber
+            gh release edit latest --title "$TITLE" --notes "$NOTES" --latest
+          else
+            gh release create latest TongHopKiemPhap.apk \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --target "$GITHUB_SHA" \
+              --latest
+          fi
 
-      # Dang APK len trang Releases (tag "latest", ghi de moi lan build) de co link tai co dinh
-      - name: Publish APK to GitHub Release
+      # Don dep: xoa moi release khac ngoai "latest" va "ios-latest"
+      - name: Cleanup old releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest --cleanup-tag --yes || true
-          gh release create latest TongHopKiemPhap.apk \
-            --title "Tổng Hợp Kiếm Pháp - APK mới nhất" \
-            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Tải file TongHopKiemPhap.apk bên dưới rồi cài lên điện thoại Android." \
-            --target "$GITHUB_SHA" \
-            --latest
+          gh release list --limit 200 --json tagName --jq '.[].tagName' |
+          while read -r T; do
+            case "$T" in
+              latest|ios-latest) ;;
+              *) gh release delete "$T" --cleanup-tag --yes || true ;;
+            esac
+          done
