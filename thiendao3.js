@@ -9,7 +9,7 @@ const exp=()=>(S.skin&&S.skinOn!==0?150:0)+(form?1000:0);
 const tune=()=>{for(const k in base){const s=SK[N][k];s.cd=form?0:base[k].cd*(S.skin&&S.skinOn!==0?.05:1);s.sta=form?0:base[k].sta*(S.skin&&S.skinOn!==0?.05:1)}};
 window.td3Cd=c=>form?0:c*(S.skin&&S.skinOn!==0?.05:1);
 const seen=new Set();
-const hit0=hit;hit=function(...a){if(P.sty===N&&exp()&&a[3]>0)a[3]=Math.min(1e300,a[3]*10**Math.min(300,exp()));const r=hit0(...a);if(MAP==='tv')enemies.forEach(e=>award(e));return r};
+const hit0=hit;hit=function(...a){if(db.dmg>0&&a[3]>0)a[3]=0;if(P.sty===N&&exp()&&a[3]>0)a[3]=Math.min(1e300,a[3]*10**Math.min(300,exp()));const r=hit0(...a);if(MAP==='tv')enemies.forEach(e=>award(e));return r};
 const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:500;background:rgba(10,6,0,.9);display:none;color:#ffd646;font:bold 18px monospace;text-align:center;touch-action:manipulation';document.body.appendChild(box);
 function game(i){return new Promise(done=>{
  const G=[['Bấm loạn xạ',100,15],['Chộp con mắt',20,15],['Bấm số 1 đến 12',12,15],['Chọn Thái Cực',15,15],['Đập 8 quẻ',30,18]][i];
@@ -45,26 +45,50 @@ function mkGodLook(){
  const u=m.userData;u.aL.rotation.x=u.aR.rotation.x=-1.45;
  const ms=[];m.traverse(c=>{if(c.isMesh)(Array.isArray(c.material)?c.material:[c.material]).forEach(x=>{if(x.emissive&&!ms.includes(x))ms.push(x)})});
  return{m,ms}}
-let gdFx=[],gdT=4,gdN=0;
+let gdFx=[],gdT=4,gdN=0,gT=4,gN=0,casting=0;
+const db={sta:0,dmg:0,dash:0,jump:0,abs:0,hard:0},DBN={sta:'Hết thể lực',dmg:'Không gây sát thương',dash:'Không lướt',jump:'Không nhảy',abs:'Không hấp thụ sát thương',hard:'Quái đánh đau hơn'};
+const dbHud=document.createElement('div');dbHud.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:141;display:none;font:bold 12px monospace;color:#ff8a8a;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;white-space:pre;text-align:center';document.body.appendChild(dbHud);
+function addDb(keys,sec){keys.forEach(k=>db[k]=Math.max(db[k],sec));say('Bị hiệu ứng: '+keys.map(k=>DBN[k]).join(', ')+' ('+sec+' giây)',2800);flash(0xff4040)}
+function dbStep(dt){
+ if(MAP!=='tv')for(const k in db)db[k]=0;
+ else if(!paused)for(const k in db)if(db[k]>0)db[k]=Math.max(0,db[k]-dt);
+ if(db.sta>0)P.st=-.001;
+ const t=Object.keys(db).filter(k=>db[k]>0).map(k=>DBN[k]+' '+Math.ceil(db[k])+'s').join('\n');
+ dbHud.style.display=t?'block':'none';if(t&&dbHud.textContent!==t)dbHud.textContent=t}
+const blockDb=(e,k,msg)=>{if(db[k]>0){e.stopImmediatePropagation();e.preventDefault();toast(msg)}};
+addEventListener('keydown',e=>{if(e.code==='Space')blockDb(e,'jump','Đang bị hiệu ứng: không nhảy được');if(e.code==='KeyQ')blockDb(e,'dash','Đang bị hiệu ứng: không lướt được')},true);
+['pointerdown','touchstart','mousedown','click'].forEach(ev=>addEventListener(ev,e=>{const t=e.target&&e.target.closest?e.target.closest('#btns>*,#colR>*,.col>*'):null;if(!t)return;if(t.classList.contains('c4'))blockDb(e,'jump','Đang bị hiệu ứng: không nhảy được');if(t.classList.contains('c6'))blockDb(e,'dash','Đang bị hiệu ứng: không lướt được')},true));
+const hurtB=hurt;hurt=function(d){if(db.hard>0)d*=3;if(db.abs>0&&P.sty===N){const s=P.sty;P.sty=1;try{return hurtB(d)}finally{P.sty=s}}return hurtB(d)};
 function gdDisc(x,z,r,col,op){const k=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,fog:false}));k.rotation.x=-Math.PI/2;k.position.set(x,.15,z);scene.add(k);return k}
 function gdPush(o,life,up,end){gdFx.push({o,t:0,life,up,end})}
 function gdClear(){gdFx.forEach(f=>scene.remove(f.o));gdFx=[]}
-function gdBlast(x,z,r,d){flash(GOLD);shake=Math.max(shake,12);const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.35,r*.35,70,16,1,true),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false,fog:false}));b.position.set(x,35,z);scene.add(b);gdPush(b,.3,(o,t)=>{o.material.opacity=.7*(1-t/.3)});if(Math.hypot(player.position.x-x,player.position.z-z)<r&&player.position.y<3.5)hurt(d)}
-const GD_MOVES=[
- ['Thiên Nhãn Phán Quyết',()=>{const x=player.position.x,z=player.position.z,k=gdDisc(x,z,7,0xffd646,.2);gdPush(k,1.3,(o,t)=>{o.material.opacity=.2+.5*t/1.3},()=>gdBlast(x,z,7,30))}],
- ['Thái Cực Trấn Áp',()=>{const gx=god.m.position.x,gz=god.m.position.z,k=new THREE.Mesh(new THREE.TorusGeometry(1,.08,8,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,fog:false}));k.rotation.x=Math.PI/2;k.position.set(gx,.4,gz);scene.add(k);let hitDone=0;gdPush(k,1.8,(o,t)=>{const r=3+t/1.8*34;o.scale.setScalar(r);if(!hitDone&&Math.abs(Math.hypot(player.position.x-gx,player.position.z-gz)-r)<2.5&&player.position.y<3.5){hitDone=1;hurt(30);shake=Math.max(shake,10)}})}],
- ['Vạn Kiếm Thiên Giáng',()=>{for(let i=0;i<6;i++){const a=Math.random()*6.2832,r=Math.random()*20,x=player.position.x+Math.cos(a)*r,z=player.position.z+Math.sin(a)*r,k=gdDisc(x,z,4.5,0xffffff,.2),life=.8+i*.15;gdPush(k,life,(o,t)=>{o.material.opacity=.2+.5*t/life},()=>gdBlast(x,z,4.5,20))}}]];
+function gdBlast(x,z,r,d,h){flash(GOLD);shake=Math.max(shake,12);const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.35,r*.35,70,16,1,true),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false,fog:false}));b.position.set(x,35,z);scene.add(b);gdPush(b,.3,(o,t)=>{o.material.opacity=.7*(1-t/.3)});if(Math.hypot(player.position.x-x,player.position.z-z)<r&&player.position.y<3.5){hurt(d);if(h)h()}}
+const FOE_MOVES=[
+ (s,h)=>{const x=player.position.x,z=player.position.z,k=gdDisc(x,z,7,0xffd646,.2);gdPush(k,1.3,(o,t)=>{o.material.opacity=.2+.5*t/1.3},()=>gdBlast(x,z,7,30,h))},
+ (s,h)=>{const gx=s.m.position.x,gz=s.m.position.z,k=new THREE.Mesh(new THREE.TorusGeometry(1,.08,8,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,fog:false}));k.rotation.x=Math.PI/2;k.position.set(gx,.4,gz);scene.add(k);let hitDone=0;gdPush(k,1.8,(o,t)=>{const r=3+t/1.8*34;o.scale.setScalar(r);if(!hitDone&&Math.abs(Math.hypot(player.position.x-gx,player.position.z-gz)-r)<2.5&&player.position.y<3.5){hitDone=1;hurt(30);shake=Math.max(shake,10);if(h)h()}})},
+ (s,h)=>{for(let i=0;i<6;i++){const a=Math.random()*6.2832,r=Math.random()*20,x=player.position.x+Math.cos(a)*r,z=player.position.z+Math.sin(a)*r,k=gdDisc(x,z,4.5,0xffffff,.2),life=.8+i*.15;gdPush(k,life,(o,t)=>{o.material.opacity=.2+.5*t/life},()=>gdBlast(x,z,4.5,20,h))}}];
+const GD_NAMES=['Thiên Nhãn Phán Quyết','Thái Cực Trấn Áp','Vạn Kiếm Thiên Giáng'],GEN_NAMES=['Thiên Binh Trảm','Lôi Kiếm Trận','Phong Kiếm Giáng'];
 function styleGeneral(e){
  e.tdLook=1;const m=e.m,u=m.userData;
  m.children[0].material.color.setHex(0x2c6bd6);
  [u.lL,u.lR].forEach(l=>l.children[0].material.color.setHex(0x1c2f66));
  const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,1.6),new THREE.MeshBasicMaterial({color:0xdde6ee}));b.position.set(0,-.72,.8);u.aR.add(b);
  const g=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.06),new THREE.MeshBasicMaterial({color:GOLD}));g.position.set(0,-.72,.04);u.aR.add(g)}
+async function godCast(i){
+ if(casting||playing)return;casting=1;playing=1;paused=true;
+ const g=god;let won=false;
+ try{won=await game(Math.floor(Math.random()*5))}finally{paused=false;playing=0}
+ if(!g||god!==g||MAP!=='tv'){casting=0;return}
+ const extra=['dash','jump','abs','hard'];
+ addDb([Math.random()<.5?'sta':'dmg',...extra],won?15:30);
+ FOE_MOVES[i](g,null);casting=0}
 function godMoves(dt){
- if(!god||MAP!=='tv'){if(gdFx.length)gdClear();gdT=4;return}
+ if(MAP!=='tv'){if(gdFx.length)gdClear();gdT=4;gT=4;return}
  if(paused)return;
  for(let i=gdFx.length-1;i>=0;i--){const f=gdFx[i];f.t+=dt;if(f.up)f.up(f.o,f.t);if(f.t>=f.life){scene.remove(f.o);gdFx.splice(i,1);if(f.end)f.end()}}
- gdT-=dt;if(gdT<=0){gdT=5;const mv=GD_MOVES[gdN++%GD_MOVES.length];say('Thượng Đế: '+mv[0],1600);mv[1]()}}
+ if(god){gdT-=dt;if(gdT<=0&&!casting){gdT=5;const i=gdN++%3;say('Thượng Đế: '+GD_NAMES[i]+' — giải mini game!',1800);godCast(i)}}else gdT=4;
+ const gen=enemies.find(e=>e.tdBoss&&e!==god&&e.hp>0);
+ if(gen){gT-=dt;if(gT<=0){gT=5;const i=gN++%3;say('Tướng Bầu Trời: '+GEN_NAMES[i],1600);FOE_MOVES[i](gen,()=>addDb([Math.random()<.5?'sta':'dmg'],7))}}else gT=4}
 function erase(e){if(e===god){scene.remove(e.m);enemies.splice(enemies.indexOf(e),1);god=null;S.gk++;keep();flash(0xffffff);shake=30;toast('Giết Thượng Đế '+S.gk+'/25');chkL()}else e.hp=0}
 const needL=()=>S.tot>=1500&&S.sky>=50&&S.gk>=25;
 function chkL(){if(S.l||!needL())return;S.l=1;keep();say('Nhận L: Thái Cực Thượng Đế!',3000);flash(GOLD)}
@@ -81,7 +105,7 @@ function restoreMobs(){
   e.m.visible=true;e.td5=0;
   if(e.dummy){if(e.infOn){e.infDead=0;e.infDmg=0;e.apKill=0}else if(!(e.hp>0)){const mx=e.max||e.lh||1e6;e.hp=mx;e.lh=mx}}})}
 function soul(){if(!S.r||paused||P.sty!==N)return;kh=kh?0:1;if(!kh){ap=0;restoreMobs()}say('Kiếm Hồn Thiên Đạo — '+(kh?'BẬT':'TẮT'),1200);if(kh)flash(GOLD)}
-function wipe(){if(paused||P.sty!==N)return;if(!S.r)return toast('Chưa có Kiếm Hồn Thiên Đạo');if(!kh)return toast('Bật Kiếm Hồn (R) trước');ap=ap?0:1;if(!ap)restoreMobs();say('Xoá Sổ Vạn Vật — '+(ap?'BẬT':'TẮT'),1400);if(ap)flash(0xffffff)}
+function wipe(){if(paused||P.sty!==N)return;if(db.dmg>0)return toast('Đang bị hiệu ứng: không gây sát thương');if(!S.r)return toast('Chưa có Kiếm Hồn Thiên Đạo');if(!kh)return toast('Bật Kiếm Hồn (R) trước');ap=ap?0:1;if(!ap)restoreMobs();say('Xoá Sổ Vạn Vật — '+(ap?'BẬT':'TẮT'),1400);if(ap)flash(0xffffff)}
 function mkEye(){
  const g=new THREE.Group(),bm=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o==null?1:o,side:THREE.DoubleSide,depthWrite:false,fog:false}),rings=[];
  [[34,.9,0xffe600],[28,.7,0xffd000],[22,.8,0xfff04a],[40,.6,0xffc400]].forEach((r,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r[0],r[1],8,72),bm(r[2],.9));m.rotation.set(i*.5,i*.9,i*.3);g.add(m);rings.push({m,k:.35+i*.12,ax:i%2?'y':'x'})});
@@ -156,6 +180,7 @@ let last=performance.now();
  sweep(dt);capeStep();auraStep(dt);
  bt.forEach(([b,has])=>b.style.display=P.sty===N&&has()?'block':'none');
  godMoves(dt);
+ dbStep(dt);
  enemies.forEach(e=>{if(e.tdBoss&&e!==god&&!e.tdLook)styleGeneral(e)});
  if(god){if(MAP!=='tv'){scene.remove(god.m);const i=enemies.indexOf(god);if(i>=0)enemies.splice(i,1);god=null}else god.hp=god.lh=1e300}
  if(MAP==='tv')enemies.forEach(e=>award(e));else seen.clear()
