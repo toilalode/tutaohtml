@@ -39,5 +39,4 @@ PATCHES['thiendao4.js']=[['if(clone){clone.position',"btns[3].style.background=c
 loadPatched('thiendao3.js');
 window.td3Cd=()=>0;
 loadPatched('thiendao4.js');
-{const s=document.createElement('script');s.src='tdpark.js';document.body.appendChild(s)}
 })();
