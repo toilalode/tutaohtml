@@ -38,8 +38,9 @@ const g3Code=String.raw`const g3={im:0,st:0,kl:0,p:null};
 function g3Win(won){const one=()=>{const k=Object.keys(db);addDb([k[Math.random()*k.length|0]],won?15:30)};
  if(!won){one();return false}
  const send=Math.random()<.55,kill=Math.random()<.25,m=[];
- if(send){for(const k in db)db[k]=0;g3.im=g3.st=15;g3.p=god.m.position.clone();gdClear();m.push('Hiệu ứng dội sang boss: choáng 15s, bạn miễn nhiễm 15s')}else one();
- if(kill){g3.kl=15;m.push('15s: chiêu nào cũng giết được Thượng Đế!')}
+ if(send){for(const k in db)db[k]=0;g3.im=g3.st=15;g3.p=god.m.position.clone();gdClear();m.push('Hiệu ứng dội sang boss: choáng 15s, bạn miễn nhiễm 15s')}
+ if(kill){for(const k in db)db[k]=0;g3.kl=15;g3.im+=7;m.push('15s: chiêu nào cũng giết được Thượng Đế! Thêm 7s miễn nhiễm')}
+ if(!send&&!kill)one();
  if(m.length){say(m.join(' · '),3000);flash(GOLD)}return send}
 function g3Step(dt){for(const k of ['im','st','kl'])g3[k]=Math.max(0,g3[k]-dt);
  if(!god){g3.st=g3.kl=0;return}
