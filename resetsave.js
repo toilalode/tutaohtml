@@ -48,6 +48,7 @@ function g3Step(dt){for(const k of ['im','st','kl'])g3[k]=Math.max(0,g3[k]-dt);
  if(g3.st>0){god.m.position.copy(g3.p);god.cd=9;god.wind=0;gdT=5}}
 `;
 const g3Patch=[
+["if(i==0)for(let k=0;k<4;k++)move(btn('☯',b=>{move(b);ok()}));","if(i==0){const b=btn('☯',ok);b.style.cssText+=';left:calc(50% - 45px);top:calc(50% - 45px);width:90px;height:90px;font-size:36px'}"],
 ['end=performance.now()+G[2]*1000;','end=performance.now()+60000;'],
 ['function godMoves(dt){',g3Code+'function godMoves(dt){'],
 ["const extra=['dash','jump','abs','hard'];",''],
