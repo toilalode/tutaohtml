@@ -32,7 +32,7 @@ async function trial(){if(playing)return;playing=1;paused=true;
  paused=false;playing=0;
  if(won<5)return toast('Thử thách thất bại ('+won+'/5), nói chuyện với Thủ Vệ để thử lại');
  S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD)}
-function summon(){if(god&&enemies.includes(god))return;const{m,ms}=mkEnemy();m.scale.setScalar(7);m.position.set(0,0,-45);scene.add(m);god={m,ms,hp:1e300,lh:1e300,max:1e300,hit:0,cd:1,wind:0,ph:0,tdBoss:true};enemies.push(god);say('THƯỢNG ĐẾ giáng lâm: máu vô hạn!',2500);flash(GOLD)}
+function summon(){if(god&&enemies.includes(god))return;const{m,ms}=mkEnemy();m.scale.setScalar(7);m.position.set(0,0,-45);scene.add(m);god={m,ms,hp:1e300,lh:1e300,max:1e300,hit:0,cd:1,wind:0,ph:0,tdBoss:true};Object.defineProperty(god,'hp',{get:()=>1e300,set:()=>{},enumerable:true,configurable:true});enemies.push(god);say('THƯỢNG ĐẾ giáng lâm: máu vô hạn!',2500);flash(GOLD)}
 function erase(e){if(e===god){scene.remove(e.m);enemies.splice(enemies.indexOf(e),1);god=null;S.gk++;keep();flash(0xffffff);shake=30;toast('Giết Thượng Đế '+S.gk+'/25');chkL()}else e.hp=0}
 const needL=()=>S.tot>=1500&&S.sky>=50&&S.gk>=25;
 function chkL(){if(S.l||!needL())return;S.l=1;keep();say('Nhận L: Thái Cực Thượng Đế!',3000);flash(GOLD)}
