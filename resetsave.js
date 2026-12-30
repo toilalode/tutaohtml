@@ -34,8 +34,32 @@ window.tdTalk=()=>popup('Thiên Môn Thủ Vệ',['Tầng 1: giết 50 quái','T
  if(i===1){if(!done('own'))return toast('Hãy xong Tầng 1 trước');old('Tầng 2','Không mở được Tầng 2')}
  if(i===2)floor3();
  if(i===3)swap()}));`;
+const g3Code=String.raw`const g3={im:0,st:0,kl:0,p:null};
+function g3Win(won){const one=()=>{const k=Object.keys(db);addDb([k[Math.random()*k.length|0]],won?15:30)};
+ if(!won){one();return false}
+ const send=Math.random()<.55,kill=Math.random()<.25,m=[];
+ if(send){for(const k in db)db[k]=0;g3.im=g3.st=15;g3.p=god.m.position.clone();gdClear();m.push('Hiệu ứng dội sang boss: choáng 15s, bạn miễn nhiễm 15s')}else one();
+ if(kill){g3.kl=15;m.push('15s: chiêu nào cũng giết được Thượng Đế!')}
+ if(m.length){say(m.join(' · '),3000);flash(GOLD)}return send}
+function g3Step(dt){for(const k of ['im','st','kl'])g3[k]=Math.max(0,g3[k]-dt);
+ if(!god){g3.st=g3.kl=0;return}
+ if(god.die){g3.st=g3.kl=0;erase(god);return}
+ if(g3.st>0){god.m.position.copy(g3.p);god.cd=9;god.wind=0;gdT=5}}
+`;
+const g3Patch=[
+['function godMoves(dt){',g3Code+'function godMoves(dt){'],
+["const extra=['dash','jump','abs','hard'];",''],
+["addDb([Math.random()<.5?'sta':'dmg',...extra],won?15:30);",''],
+['FOE_MOVES[i](g,null);casting=0}','if(!g3Win(won))FOE_MOVES[i](g,null);casting=0}'],
+['function addDb(keys,sec){','function addDb(keys,sec){if(g3.im>0)return;'],
+["if(MAP!=='tv'){if(gdFx.length)gdClear();","if(MAP!=='tv'){g3.im=g3.st=g3.kl=0;if(gdFx.length)gdClear();"],
+['if(paused)return;\n for(let i=gdFx.length','if(paused)return;\n g3Step(dt);\n for(let i=gdFx.length'],
+['set:()=>{},','set:()=>{if(g3.kl>0&&db.dmg<=0&&god)god.die=1},'],
+['else god.hp=god.lh=1e300}','else god.lh=1e300}'],
+["s').join('\\n');","s').concat([['Miễn hiệu ứng',g3.im],['Boss choáng',g3.st],['Một chiêu giết boss',g3.kl]].filter(x=>x[1]>0).map(x=>x[0]+' '+Math.ceil(x[1])+'s')).join('\\n');"]];
 PATCHES['thiendao3.js']=[['window.td3Old=window.tdTalk;window.tdTalk=menu;',menuCode],['bt.forEach(([b,has])=>b.style.display=',"bt.forEach(([b])=>{if(b.textContent==='L')b.style.background=form?'#8a6a10':'#0d0a1a'});bt.forEach(([b,has])=>b.style.display="]];
 PATCHES['thiendao4.js']=[['if(clone){clone.position',"btns[3].style.background=clone?'#8a6a10':'#0d0a1a';if(clone)clone.visible=on;if(clone&&on){clone.position"]];
+PATCHES['thiendao3.js'].push(...g3Patch);
 loadPatched('thiendao3.js');
 window.td3Cd=()=>0;
 loadPatched('thiendao4.js');
