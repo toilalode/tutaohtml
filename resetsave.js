@@ -7,7 +7,7 @@ const menuCode=String.raw`
 const later=f=>setTimeout(f,0),done=k=>{try{return JSON.parse(localStorage.getItem('tm_thiendao_v1'))[k]}catch(e){return 0}},hasK=()=>{try{return JSON.parse(localStorage.getItem('tm_thiendao4_v1')).k}catch(e){return 0}};
 function old(prefix,none){window.td3Old();const all=[...document.querySelectorAll('#popts button')],b=all.find(x=>x.textContent.startsWith(prefix));(b||all[all.length-1]).click();if(!b)toast(none)}
 function play(i){return new Promise(end=>{
- const [name,need,sec]=[['Bấm 50 lần',50,30],['Bắt Thái Cực, bấm hụt mất máu',10,16],['Bấm số 1 đến 12',12,15]][i];
+ const [name,need,sec]=[['Bấm 50 lần',50,60],['Bắt Thái Cực, bấm hụt mất máu',10,60],['Bấm số 1 đến 12',12,60]][i];
  let n=0;const stop=performance.now()+sec*1000;box.innerHTML='<p></p>';box.style.display='block';const head=box.firstChild;
  const show=()=>head.textContent=name+' '+n+'/'+need+' · '+Math.max(0,Math.ceil((stop-performance.now())/1000))+'s';
  const finish=w=>{clearInterval(timer);box.onpointerdown=null;box.style.display='none';end(w)};
@@ -48,6 +48,7 @@ function g3Step(dt){for(const k of ['im','st','kl'])g3[k]=Math.max(0,g3[k]-dt);
  if(g3.st>0){god.m.position.copy(g3.p);god.cd=9;god.wind=0;gdT=5}}
 `;
 const g3Patch=[
+['end=performance.now()+G[2]*1000;','end=performance.now()+60000;'],
 ['function godMoves(dt){',g3Code+'function godMoves(dt){'],
 ["const extra=['dash','jump','abs','hard'];",''],
 ["addDb([Math.random()<.5?'sta':'dmg',...extra],won?15:30);",''],
