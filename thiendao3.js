@@ -32,7 +32,39 @@ async function trial(){if(playing)return;playing=1;paused=true;
  paused=false;playing=0;
  if(won<5)return toast('Thử thách thất bại ('+won+'/5), nói chuyện với Thủ Vệ để thử lại');
  S.r=1;keep();say('Nhận R Kiếm Hồn Thiên Đạo và Xoá Sổ Vạn Vật!',3000);flash(GOLD)}
-function summon(){if(god&&enemies.includes(god))return;const{m,ms}=mkEnemy();m.scale.setScalar(7);m.position.set(0,0,-45);scene.add(m);god={m,ms,hp:1e300,lh:1e300,max:1e300,hit:0,cd:1,wind:0,ph:0,tdBoss:true};Object.defineProperty(god,'hp',{get:()=>1e300,set:()=>{},enumerable:true,configurable:true});enemies.push(god);say('THƯỢNG ĐẾ giáng lâm: máu vô hạn!',2500);flash(GOLD)}
+function summon(){if(god&&enemies.includes(god))return;const{m,ms}=mkGodLook();m.scale.setScalar(7);m.position.set(0,0,-45);scene.add(m);god={m,ms,hp:1e300,lh:1e300,max:1e300,hit:0,cd:1,wind:0,ph:0,tdBoss:true};Object.defineProperty(god,'hp',{get:()=>1e300,set:()=>{},enumerable:true,configurable:true});enemies.push(god);say('THƯỢNG ĐẾ giáng lâm: máu vô hạn!',2500);flash(GOLD)}
+function mkGodLook(){
+ const m=roblox({angry:1,skin:0xfff1d6,shirt:0xffffff,pants:0xffffff}),W=0xffffff,GL=new THREE.MeshBasicMaterial({color:GOLD,fog:false});
+ const add=(geo,mat,x,y,z,rx)=>{const k=new THREE.Mesh(geo,mat);k.position.set(x,y,z);if(rx)k.rotation.x=rx;m.add(k);return k};
+ const white=new THREE.MeshLambertMaterial({color:W,side:THREE.DoubleSide});
+ add(new THREE.BoxGeometry(.9,1.1,.5),white,0,.55,0);
+ add(new THREE.PlaneGeometry(1,1.8),white,0,1.05,-.32);
+ add(new THREE.BoxGeometry(.76,.1,.4),GL,0,1.05,0);
+ [-.11,.11].forEach(x=>add(new THREE.BoxGeometry(.12,.07,.03),GL,x,1.7,.235));
+ add(new THREE.TorusGeometry(.42,.03,8,32),GL,0,2.25,0,Math.PI/2);
+ const u=m.userData;u.aL.rotation.x=u.aR.rotation.x=-1.45;
+ const ms=[];m.traverse(c=>{if(c.isMesh)(Array.isArray(c.material)?c.material:[c.material]).forEach(x=>{if(x.emissive&&!ms.includes(x))ms.push(x)})});
+ return{m,ms}}
+let gdFx=[],gdT=4,gdN=0;
+function gdDisc(x,z,r,col,op){const k=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,fog:false}));k.rotation.x=-Math.PI/2;k.position.set(x,.15,z);scene.add(k);return k}
+function gdPush(o,life,up,end){gdFx.push({o,t:0,life,up,end})}
+function gdClear(){gdFx.forEach(f=>scene.remove(f.o));gdFx=[]}
+function gdBlast(x,z,r,d){flash(GOLD);shake=Math.max(shake,12);const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.35,r*.35,70,16,1,true),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false,fog:false}));b.position.set(x,35,z);scene.add(b);gdPush(b,.3,(o,t)=>{o.material.opacity=.7*(1-t/.3)});if(Math.hypot(player.position.x-x,player.position.z-z)<r&&player.position.y<3.5)hurt(d)}
+const GD_MOVES=[
+ ['Thiên Nhãn Phán Quyết',()=>{const x=player.position.x,z=player.position.z,k=gdDisc(x,z,7,0xffd646,.2);gdPush(k,1.3,(o,t)=>{o.material.opacity=.2+.5*t/1.3},()=>gdBlast(x,z,7,30))}],
+ ['Thái Cực Trấn Áp',()=>{const gx=god.m.position.x,gz=god.m.position.z,k=new THREE.Mesh(new THREE.TorusGeometry(1,.08,8,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,fog:false}));k.rotation.x=Math.PI/2;k.position.set(gx,.4,gz);scene.add(k);let hitDone=0;gdPush(k,1.8,(o,t)=>{const r=3+t/1.8*34;o.scale.setScalar(r);if(!hitDone&&Math.abs(Math.hypot(player.position.x-gx,player.position.z-gz)-r)<2.5&&player.position.y<3.5){hitDone=1;hurt(30);shake=Math.max(shake,10)}})}],
+ ['Vạn Kiếm Thiên Giáng',()=>{for(let i=0;i<6;i++){const a=Math.random()*6.2832,r=Math.random()*20,x=player.position.x+Math.cos(a)*r,z=player.position.z+Math.sin(a)*r,k=gdDisc(x,z,4.5,0xffffff,.2),life=.8+i*.15;gdPush(k,life,(o,t)=>{o.material.opacity=.2+.5*t/life},()=>gdBlast(x,z,4.5,20))}}]];
+function styleGeneral(e){
+ e.tdLook=1;const m=e.m,u=m.userData;
+ m.children[0].material.color.setHex(0x2c6bd6);
+ [u.lL,u.lR].forEach(l=>l.children[0].material.color.setHex(0x1c2f66));
+ const b=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,1.6),new THREE.MeshBasicMaterial({color:0xdde6ee}));b.position.set(0,-.72,.8);u.aR.add(b);
+ const g=new THREE.Mesh(new THREE.BoxGeometry(.34,.06,.06),new THREE.MeshBasicMaterial({color:GOLD}));g.position.set(0,-.72,.04);u.aR.add(g)}
+function godMoves(dt){
+ if(!god||MAP!=='tv'){if(gdFx.length)gdClear();gdT=4;return}
+ if(paused)return;
+ for(let i=gdFx.length-1;i>=0;i--){const f=gdFx[i];f.t+=dt;if(f.up)f.up(f.o,f.t);if(f.t>=f.life){scene.remove(f.o);gdFx.splice(i,1);if(f.end)f.end()}}
+ gdT-=dt;if(gdT<=0){gdT=5;const mv=GD_MOVES[gdN++%GD_MOVES.length];say('Thượng Đế: '+mv[0],1600);mv[1]()}}
 function erase(e){if(e===god){scene.remove(e.m);enemies.splice(enemies.indexOf(e),1);god=null;S.gk++;keep();flash(0xffffff);shake=30;toast('Giết Thượng Đế '+S.gk+'/25');chkL()}else e.hp=0}
 const needL=()=>S.tot>=1500&&S.sky>=50&&S.gk>=25;
 function chkL(){if(S.l||!needL())return;S.l=1;keep();say('Nhận L: Thái Cực Thượng Đế!',3000);flash(GOLD)}
@@ -123,6 +155,8 @@ let last=performance.now();
  if(!paused){cdR-=dt;cdM-=dt}
  sweep(dt);capeStep();auraStep(dt);
  bt.forEach(([b,has])=>b.style.display=P.sty===N&&has()?'block':'none');
+ godMoves(dt);
+ enemies.forEach(e=>{if(e.tdBoss&&e!==god&&!e.tdLook)styleGeneral(e)});
  if(god){if(MAP!=='tv'){scene.remove(god.m);const i=enemies.indexOf(god);if(i>=0)enemies.splice(i,1);god=null}else god.hp=god.lh=1e300}
  if(MAP==='tv')enemies.forEach(e=>award(e));else seen.clear()
 })();
