@@ -77,34 +77,35 @@ jobs:
           name: tong-hop-kiem-phap-ios-unsigned
           path: TongHopKiemPhap.ipa
 
-      # Giu lai tung phien ban: tag ios-v<so lan build>, chi giu 10 ban moi nhat
-      - name: Publish versioned IPA release
+      # Chi cap nhat release "ios-latest" tai cho (ghi de file IPA, doi tag sang commit moi), KHONG tao release moi
+      - name: Update IPA in "ios-latest" release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="ios-v${{ github.run_number }}"
-          cp TongHopKiemPhap.ipa "TongHopKiemPhap-${TAG}.ipa"
-          gh release delete "$TAG" --cleanup-tag --yes || true
-          gh release create "$TAG" "TongHopKiemPhap-${TAG}.ipa" \
-            --title "IPA v${{ github.run_number }} (chưa ký)" \
-            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Ký bằng Sideloadly/AltStore/KSign trước khi cài." \
-            --target "$GITHUB_SHA" \
-            --latest=false
-          # Xoa cac ban cu, chi giu 10 ban moi nhat
-          gh release list --limit 100 --json tagName \
-            --jq '[.[] | select(.tagName | startswith("ios-v"))] | .[10:] | .[].tagName' |
-          while read -r OLD; do
-            [ -n "$OLD" ] && gh release delete "$OLD" --cleanup-tag --yes || true
-          done
+          NOTES="Bản build tự động từ commit ${GITHUB_SHA::7}. Tải TongHopKiemPhap.ipa rồi ký bằng KSign trước khi cài."
+          TITLE="Tổng Hợp Kiếm Pháp - IPA mới nhất (chưa ký)"
+          git tag -f ios-latest "$GITHUB_SHA"
+          git push -f origin refs/tags/ios-latest
+          if gh release view ios-latest > /dev/null 2>&1; then
+            gh release upload ios-latest TongHopKiemPhap.ipa --clobber
+            gh release edit ios-latest --title "$TITLE" --notes "$NOTES" --latest=false
+          else
+            gh release create ios-latest TongHopKiemPhap.ipa \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --target "$GITHUB_SHA" \
+              --latest=false
+          fi
 
-      # Dang IPA len Releases (tag "ios-latest", ghi de moi lan build) de co link tai co dinh
-      - name: Publish IPA to GitHub Release
+      # Don dep: xoa moi release khac ngoai "latest" va "ios-latest"
+      - name: Cleanup old releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete ios-latest --cleanup-tag --yes || true
-          gh release create ios-latest TongHopKiemPhap.ipa \
-            --title "Tổng Hợp Kiếm Pháp - IPA mới nhất (chưa ký)" \
-            --notes "Bản build tự động từ commit ${GITHUB_SHA::7}. Tải TongHopKiemPhap.ipa rồi ký bằng KSign trước khi cài." \
-            --target "$GITHUB_SHA" \
-            --latest=false
+          gh release list --limit 200 --json tagName --jq '.[].tagName' |
+          while read -r T; do
+            case "$T" in
+              latest|ios-latest) ;;
+              *) gh release delete "$T" --cleanup-tag --yes || true ;;
+            esac
+          done
