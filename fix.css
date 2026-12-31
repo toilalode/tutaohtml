@@ -31,3 +31,8 @@
 
 #aiBtn{z-index:350!important;pointer-events:auto}
 #aiBtn.aiDef{translate:66px 16px}
+
+/* màn hình nhỏ: hàng chiêu luôn nằm một hàng, nút tự co lại, không rớt dòng */
+#btns{flex-wrap:nowrap!important;left:4px!important;right:4px!important}
+#btns button{flex:0 1 auto!important;min-width:0!important;margin:2px 1px!important;overflow:hidden}
+#btns button i,#btns button::after{max-width:100%;overflow:hidden;text-overflow:ellipsis}
