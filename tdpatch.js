@@ -23,12 +23,15 @@ const ADD={
  ["'rtyukl'.includes(k)&&k.length===1","'tyuk'.includes(k)&&k.length===1"],
  ["z-index:40;display:none;flex-direction:column;gap:8px';document.body.appendChild(bar);","z-index:40;display:none;flex-direction:column;gap:8px';"]],
 'thiendao3.js':[
+ ['window.td3State={','window.td3State={soulOn:()=>!!kh,'],
  ["say('Nhận L: Thái Cực Thượng Đế!'","say('Nhận L: Thiên Đạo Thượng Đế!'"],
  ["say(form?'Thái Cực Thượng Đế'","say(form?'Thiên Đạo Thượng Đế'"],
  ['function ascend(){','window.td3Cancel=()=>{if(kh||ap){kh=0;ap=0;restoreMobs()}if(form){form=0;tune()}};function ascend(){'],
  ['function capeStep(){',TONE],
  ["right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';document.body.appendChild(bar);","right:72px;top:38%;z-index:40;display:flex;flex-direction:column;gap:8px';window.tdBarA=bar;"]],
 'thiendao4.js':[
+ // trạng thái bật/tắt để nút sáng màu
+ ['window.td4Key=use;','window.td4Key=use;window.td4On={t:()=>!!hold,k:()=>!!clone,z:()=>!!pick};'],
  // T: Tỏa Hồn + Bá Thể gộp, bấm một lần để bật, bấm lại để tắt, tối đa 30 giây (không còn giữ nút)
  ["if(k==='t')return holdStart();","if(k==='t')return tComb();"],
  ['function holdStart(){',"const tdBeamD=()=>1e100/(window.tdTOn&&window.tdTOn()?100:1);function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
