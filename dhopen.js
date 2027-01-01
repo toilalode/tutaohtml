@@ -12,6 +12,9 @@ PATCHES['dinghai.js'].push(
 ["sw.g.position.set(dx,11.6*3.6,dz);aim(sw.g,dx,-50,dz);","sw.g.position.set(dx,11.6*3.6,dz);aim(sw.g,dx,-50,dz);if(ps)ps.g.visible=false;"]
 ,
 ["foe(a.n*1e6*VQM*2*MKM*dt,a.x,a.z,90)","foe(1e53*dt/(window.dhFoeK?window.dhFoeK():1),a.x,a.z,90)"],
-["foe(a.n*1e8*VQM*MKM,a.x,a.z,140)","foe(Infinity,a.x,a.z,140)"]
+["foe(a.n*1e8*VQM*MKM,a.x,a.z,140)","foe(Infinity,a.x,a.z,140)"],
+["const th=mkSword(1,[ORG,HOT]),thS","const th=form==2?mkKimCo(1):mkSword(1,[ORG,HOT]),thS"],
+["const hx=p.x+Math.sin(h0)*1.3,hy=p.y+2.4,hz=p.z+Math.cos(h0)*1.3;","let hx=p.x+Math.sin(h0)*1.3,hy=p.y+2.4,hz=p.z+Math.cos(h0)*1.3;"],
+["th.g.scale.setScalar(thS*(.1+.9*Math.min(1,k*1.6)));","th.g.scale.setScalar(thS*(.1+.9*Math.min(1,k*1.6)));if(form==2){const arm=fig.userData.aL;arm.rotation.x=-.6-2.4*Math.min(1,k*1.6);fig.updateMatrixWorld(true);const h=arm.localToWorld(new THREE.Vector3(0,-.72,0));hx=h.x;hy=h.y;hz=h.z}"]
 );
 
