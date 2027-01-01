@@ -10,3 +10,4 @@ PATCHES['dungeon.js'].push(["B.busy-=bdt;B.cd-=bdt;B.healCd-=bdt;B.ultCd-=bdt;",
 ["else if(DG[c]<p)toast('Không đủ '+CN[c]+' (cần '+p+')');else{DG[c]-=p;DG[k]=1;","else if(DG[c]<p)toast('Chưa đủ '+CN[c]+' (cần '+p+', hiện '+DG[c]+')');else{if(!it[4])DG[c]-=p;DG[k]=1;"],
 ["'Xương quái ngoài hành tinh: '+DG.bone],()=>{})}","'Xương quái ngoài hành tinh: '+DG.bone,'Chết bởi Kiếm Hồn Hộ Chủ / Mưa Kiếm: '+DG.dSR+'/10','Chết bởi Trảm Địa: '+DG.dWave+'/1'],()=>{})}"],
 ["Bị cấm hoàn toàn ở Thái Cực Kiếm Pháp và Định Hải Kiếm Pháp.`;","Bị cấm hoàn toàn ở Thái Cực Kiếm Pháp và Định Hải Kiếm Pháp.<br>5) Chung Yên Phong Ấn (nút B của Chung Yên Kiếm Pháp): cần chết 10 lần bởi Kiếm Hồn Hộ Chủ hoặc Mưa Kiếm của boss (cộng chung), không mất số lần chết.<br>6) Lãnh Địa Kiếm Trảm (giữ B sau khi tắt Phong Ấn): cần chết 1 lần bởi Chung Yên Trảm Địa của boss Dạng 2, không mất số lần chết.`;"]);
+PATCHES['phuongtuoc.js'].push(["e.repeat||P.sty<6","e.repeat||(P.sty!=6&&P.sty!=7)"]);
