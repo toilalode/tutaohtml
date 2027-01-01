@@ -36,3 +36,6 @@
 #btns{flex-wrap:nowrap!important;left:4px!important;right:4px!important}
 #btns button{flex:0 1 auto!important;min-width:0!important;margin:2px 1px!important;overflow:hidden}
 #btns button i,#btns button::after{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* bảng nhập máu quái nổi trên hàng nút chiêu, không bị che */
+#kp{z-index:360}
