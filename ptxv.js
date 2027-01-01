@@ -151,9 +151,9 @@ async function zVar(){
   if(window.ptXv){if(killed){if(window.ptXvI&&ptXvI.unlockV2())setTimeout(()=>say('Mở khóa Đệ Ngũ Thức biến thể 2 — giữ nút B 1,25 giây',4200),5600);if(ptXv.stage()===3)ptXv.end()}else if(ptXv.stage()===2||ptXv.stage()===3)ptXv.back()}}}
 
 
-function mkFire(){
+function mkFire(pal){
  const N=520,pos=new Float32Array(N*3),col=new Float32Array(N*3),sd=[];
- for(let i=0;i<N;i++){sd.push([rnd()*6.283,2+rnd()*10,rnd(),.6+rnd()*1.4]);col.set([[1,.16,.16],[1,.54,.1],[1,.84,.27]][i%3],i*3)}
+ for(let i=0;i<N;i++){sd.push([rnd()*6.283,2+rnd()*10,rnd(),.6+rnd()*1.4]);col.set(pal[i%3],i*3)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
  const pts=new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:1.7,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pts.frustumCulled=false;scene.add(pts);
  return{pts,pos,sd,geo,N,k:1}}
@@ -188,13 +188,14 @@ const orbit=(sw,cx,cy,cz,fx,fz,r,th)=>{
  sw.position.set(px,py,pz);sw.lookAt(px-rx*s,py+c,pz-rz*s)};
 
 async function s5v2(){
+ const gs=goldSkin(),RC=gs?GLD:RED;
  const fe=nearFoe(),p=player.position,B=fe?fe.m.position:{x:p.x+Math.sin(yaw)*14,y:0,z:p.z+Math.cos(yaw)*14};
- const live=()=>[B.x,B.z],S=shots(B),F=mkFire();
+ const live=()=>[B.x,B.z],S=shots(B),F=mkFire(gs?[[1,.84,.27],[1,.96,.7],[1,1,1]]:[[1,.16,.16],[1,.54,.1],[1,.84,.27]]);
  const wh=[3.6,8,12.5].map(r=>ringFire(r));
  const dirTo=()=>{const[ex,ez]=live(),dx=ex-p.x,dz=ez-p.z,l=hyp(dx,dz)||1;return[dx/l,dz/l,hyp(dx,dz)]};
  const toB=k=>{const[ex,ez]=live();p.x+=(ex-p.x)*k;p.z+=(ez-p.z)*k};
  const T0=performance.now(),upd=()=>{const T=(performance.now()-T0)/1000,[fx,fz]=dirTo();fireStep(F,T,p.x,p.y,p.z);wh.forEach((w,i)=>{w.g.position.set(p.x,p.y+1.7,p.z);w.g.rotation.y=Math.atan2(fx,fz)+PI/2;w.arcs.forEach((m,j)=>{m.rotation.z+=(i&1?1:-1)*(j&1?-1:1)*.5;m.scale.setScalar(1+Math.sin(T*9+j*2.1+i)*.05)})})};
- const FC=[RED,ORG,GLD];
+ const FC=gs?[GLD,WHT,0xffffff]:[RED,ORG,GLD];
  let sw=null;
  try{
   bars(true);face=null;
@@ -202,10 +203,10 @@ async function s5v2(){
   P.flyH=30;
   for(let f=0;f<44;f++){toB(.1);upd();await wait(1)}
 
-  sw=goldSkin()?mkSword(GLD,.7,0xffffff):mkSword(RED,.7);hid=true;flipOn=true;
+  sw=gs?mkSword(GLD,.7,0xffffff):mkSword(RED,.7);hid=true;flipOn=true;
   pose=()=>{pb.rotation.x=0;PA.aR.rotation.set(-1.45,0,-.2);PA.aL.rotation.set(-1.45,0,.2)};
   cut(()=>{const a=st()*.7;setCam(p.x+Math.sin(a)*30,p.y+8,p.z+Math.cos(a)*30,p.x,p.y+1,p.z)});
-  flash(RED);
+  flash(RC);
   for(let f=0;f<192;f++){
    toB(.05);
    const[fx,fz]=dirTo(),[ex,ez]=live();
@@ -214,7 +215,7 @@ async function s5v2(){
    orbit(sw,p.x,p.y+1.7,p.z,-fz,fx,3.6,-f*.5);
    if(f%6==0)hit(ex,ez,10,1e12*3*5,.2);
    if(f%24==0){hit(ex,ez,16,1.9e14*10,.6);shake=Math.max(shake,12)}
-   if(f%24==12){hit(ex,ez,16,1.9e14*20,.6);flash(RED);shake=Math.max(shake,18)}
+   if(f%24==12){hit(ex,ez,16,1.9e14*20,.6);flash(RC);shake=Math.max(shake,18)}
    shake=Math.max(shake,6);await wait(1)}
 
   unflip();face=B;dark(true);
@@ -238,10 +239,10 @@ async function s5v2(){
   if(window.ptXv&&ptXv.stage()>=0&&ptXv.stage()<=2){be=ptXv.take();if(be)ptXv.kill()}
   dropFire(F);F.k=0;wh.forEach(w=>drop(w.g));wh.length=0;
   const[hx,hz,hl]=dirTo();
-  vslash(p.x,p.z,hx,hz,hl,RED,3);
-  FXK('slash',{x:ex,z:ez,r:46,col:WHT});FXK('slash',{x:ex,z:ez,r:34,col:RED});
+  vslash(p.x,p.z,hx,hz,hl,RC,3);
+  FXK('slash',{x:ex,z:ez,r:46,col:WHT});FXK('slash',{x:ex,z:ez,r:34,col:RC});
   hit(ex,ez,170,1.9e14*100*3,3);flash(WHT);shake=Math.max(shake,60);
-  window.vfx.pillar(ex,ez,18,120,RED,GLD);
+  window.vfx.pillar(ex,ez,18,120,RC,gs?0xffffff:GLD);
   cut(()=>{const a=st()*.3+PI/3;setCam(ex+Math.sin(a)*58,18,ez+Math.cos(a)*58,ex,6,ez)});
   await wait(60)
  }finally{
