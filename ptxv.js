@@ -9,7 +9,7 @@
 const WHT=0xfff4d0,GLD=0xffd646,BLK=0x111111,RED=0xff2a2a,ORG=0xff8a1a,hyp=Math.hypot,PI=Math.PI,rnd=Math.random;
 const own=()=>P.sw==4;
 const drop=g=>{scene.remove(g);freeObj(g)};
-const mkSword=(col,sc)=>{const g=new THREE.Group(),b=new THREE.Mesh(G('PTSB',()=>new THREE.BoxGeometry(.5,.15,7)),mat(col,.95)),gd=new THREE.Mesh(G('PTSG',()=>new THREE.BoxGeometry(2,.22,.3)),mat(GLD,.95));b.position.z=3.6;gd.position.z=.2;g.add(b,gd);g.scale.setScalar(sc);scene.add(g);return g};
+const mkSword=(col,sc,guard=GLD)=>{const g=new THREE.Group(),b=new THREE.Mesh(G('PTSB',()=>new THREE.BoxGeometry(.5,.15,7)),mat(col,.95)),gd=new THREE.Mesh(G('PTSG',()=>new THREE.BoxGeometry(2,.22,.3)),mat(guard,.95));b.position.z=3.6;gd.position.z=.2;g.add(b,gd);g.scale.setScalar(sc);scene.add(g);return g};
 function boom(x,z,r,col,d){FXK('boom',{x,z,r,col});FXK('ring',{r:r*1.4,life:40,col:WHT});flash(col);shake=Math.max(shake,Math.min(60,r/2));if(d)hit(x,z,r,d*3,3)}
 const nearFoe=()=>{const p=player.position;let b=null,bd=1e9;enemies.forEach(e=>{if(e.hp>0){const d=hyp(e.m.position.x-p.x,e.m.position.z-p.z);if(d<bd){bd=d;b=e}}});return b};
 
@@ -202,7 +202,7 @@ async function s5v2(){
   P.flyH=30;
   for(let f=0;f<44;f++){toB(.1);upd();await wait(1)}
 
-  sw=mkSword(RED,.7);hid=true;flipOn=true;
+  sw=goldSkin()?mkSword(GLD,.7,0xffffff):mkSword(RED,.7);hid=true;flipOn=true;
   pose=()=>{pb.rotation.x=0;PA.aR.rotation.set(-1.45,0,-.2);PA.aL.rotation.set(-1.45,0,.2)};
   cut(()=>{const a=st()*.7;setCam(p.x+Math.sin(a)*30,p.y+8,p.z+Math.cos(a)*30,p.x,p.y+1,p.z)});
   flash(RED);
