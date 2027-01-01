@@ -1,0 +1,11 @@
+localStorage.setItem('tm_save_v1', JSON.stringify({sw:4,sty:8,rule:[1,1,1,1],best:999}));
+localStorage.setItem('tm_dungeon_v1', JSON.stringify({power:100,hon:100,bone:1000,kills:100,fused:1,style:1,khItem:1,vq:1,extreme:1,eq:1}));
+localStorage.setItem('tm_pt_v1', JSON.stringify({sword:1,up:1,skin:1,tmSkin:1,np:1,kh:1,bone:1,core:100,lkh:100,xuong:1000000,ngoc:{dinh:1,thi:1,tinh:1,viem:1,hon:1,np:1},beat:{dinh:1,thi:1,tinh:1,viem:1,hon:1,xv:1},tt:[1,1,1,1,1,1]}));
+localStorage.setItem('tm_donghai_v1', JSON.stringify({dh:1,f1:1,core:10,ga:1,gb:1,lv:1,cy:1,ck:1,lvn:2,ckn:2,dsc:10,sw:1}));
+localStorage.setItem('tm_thuongvi_v1', JSON.stringify({f1:1,f2:1,f3:1}));
+localStorage.setItem('tm_tvunlock_v1', '1');
+localStorage.setItem('tm_thiendao_v1', JSON.stringify({t1:1,shard:[],own:1,t2:1,k1:120}));
+localStorage.setItem('tm_thiendao3_v1', JSON.stringify({r:1,l:1,gem:9999,skin:1,skinOn:1,tot:1500,gk:25,sky:50,cam:10}));
+localStorage.setItem('tm_thiendao4_v1', JSON.stringify({k:1,orb:10}));
+localStorage.setItem = () => {};
+location.reload();
