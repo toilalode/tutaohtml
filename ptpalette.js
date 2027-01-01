@@ -25,8 +25,12 @@ const recolor=obj=>{
   else if(g&&g.type==='BoxGeometry'&&p.width===2&&p.depth===.3)mt.color.setHex(pal.a);
   else mt.color.setHex(pick())})};
 
+const FIRE={16758810:0xd01414,16769354:0xff3a22,16774832:0xff8c50};
+const redFire=obj=>{obj.traverse(c=>{const m=c.material;if(m&&m.color&&FIRE[m.color.getHex()])m.color.setHex(FIRE[m.color.getHex()])})};
+
 const baseAdd=scene.add;
 scene.add=function(){
+ if(tdSkin())for(let i=0;i<arguments.length;i++)redFire(arguments[i]);
  if(active>0)for(let i=0;i<arguments.length;i++)recolor(arguments[i]);
  return baseAdd.apply(this,arguments)};
 
