@@ -8,7 +8,7 @@ Game chiến đấu kiếm pháp 3D chạy trên trình duyệt (three.js), tố
 |---|---|---|
 | **Tải APK** | Điện thoại Android | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/latest/download/TongHopKiemPhap.apk) |
 | **Tải IPA (chưa ký)** | iPhone / iPad | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/download/ios-latest/TongHopKiemPhap.ipa) |
-| **Chơi trên web** | Mọi thiết bị có trình duyệt | https://toilalode.github.io/tutaohtml |
+| **Chơi trên web** | Mọi thiết bị có trình duyệt | https://tutaohtml.vudanhquy1002.workers.dev |
 
 ### Cài APK trên Android
 
@@ -39,7 +39,9 @@ Ghi chú:
 
 ## Chạy game
 
-**GitHub Pages:** https://toilalode.github.io/tutaohtml (thêm `?debug` vào cuối địa chỉ để bật Eruda, cần mạng).
+Web tự deploy bằng Cloudflare Workers Builds (`wrangler.jsonc`, lệnh `npx wrangler deploy`). API lưu game và AI nằm ở repo [tutaohtml-worker](https://github.com/toilalode/tutaohtml-worker).
+
+**Web (Cloudflare Workers):** https://tutaohtml.vudanhquy1002.workers.dev (thêm `?debug` vào cuối địa chỉ để bật Eruda, cần mạng).
 
 **Localhost:**
 ```
@@ -144,7 +146,7 @@ Thứ tự thẻ `<script>` trong `index.html` quyết định file nào ghi đ�
 | `android/` | Dự án Android (WebView bọc game), package `com.tutaohtml.kiemphap` |
 | `ios/` | Dự án iOS (Swift, WKWebView bọc game), mô tả bằng `ios/project.yml` (XcodeGen), bundle `com.tutaohtml.kiemphap` |
 | `scripts/` | `sync-android-assets.js` và `sync-ios-assets.js` (chép web vào app), `lint-js.js` (kiểm tra cú pháp) |
-| `.github/workflows/` | `pages.yml` (đăng web), `android-apk.yml` (build và đăng APK), `ios-ipa.yml` (build và đăng IPA chưa ký) |
+| `.github/workflows/` | `android-apk.yml` (build và đăng APK), `ios-ipa.yml` (build và đăng IPA chưa ký) |
 
 Khi thêm file `.js`/`.css` mới phải thêm vào danh sách `CORE` trong `sw.js` và tăng `V`. Bản APK và IPA tự lấy file mới khi build, không cần chỉnh gì thêm.
 

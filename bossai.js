@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-const URL='https://tutaohtml.vudanhquy1002.workers.dev/ai/chat',LS='tm_bossai_v1';
+const URL='https://tutaohtml-worker.vudanhquy1002.workers.dev/ai/chat',LS='tm_bossai_v1';
 const MODELS=[['auto','Tự chọn (auto)'],['gemma-4-31b-it','Gemma 4 31B'],['gemma-4-26b-a4b-it','Gemma 4 26B A4B']];
 const OLD_DEF='Bạn là trí tuệ của boss "Chung Yên Hoàng Đế" trong game kiếm hiệp. Mỗi lượt hãy chọn MỘT chiêu để đánh bại người chơi một cách thông minh: đổi chiêu liên tục (đừng lặp lại chiêu vừa dùng), đọc khoảng cách và máu để chọn chiêu hợp lý, và thỉnh thoảng nói một câu khiêu khích ngắn.';
 const DEF_PROMPT='Bạn là trí tuệ của boss "Chung Yên Hoàng Đế" trong game kiếm hiệp. Mỗi lượt hãy chọn MỘT chiêu để đánh bại người chơi một cách thông minh: đổi chiêu liên tục (đừng lặp lại chiêu vừa dùng), đọc khoảng cách và máu để chọn chiêu hợp lý, và thỉnh thoảng nói một câu khiêu khích ngắn. Khi máu boss dưới 20% thì kêu cứu hoặc hét lên như "Không không không!". Khi máu người chơi dưới 10% thì khiêu khích cực mạnh. Khi thấy người chơi dùng chiêu mạnh (nguoi_choi_dung_chieu_manh là true) thì nói "Ngươi điên rồi!" rồi bỏ chạy (đặt flee là true).';

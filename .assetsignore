@@ -1,0 +1,13 @@
+.git
+.github
+.wrangler
+.assetsignore
+node_modules
+android
+ios
+scripts
+*.md
+server.js
+package.json
+package-lock.json
+wrangler.jsonc
