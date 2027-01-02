@@ -15,6 +15,7 @@ swordLook=function(){swordLook0();tdToneStep()};
 function capeStep(){`;
 const ADD={
 'thiendao.js':[
+ ['return m?strike(m):run0(sp,k0)','if(m&&window.tdSoulBeam)window.tdSoulBeam(m.d);return m?strike(m):run0(sp,k0)'],
  ["y:['Toái Thái Cực',75","y:['Oanh Tạc Thiên Bạo',75"],
  ['const CLD=Number.MAX_VALUE;','const CLD=1.797e308;const cloneHit=(x,z,r)=>{r=Math.max(r,12)+.8;enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.m.position.x-x,e.m.position.z-z)<r){e.hp-=CLD;e.hit=8}})};'],
  ['()=>hit(x,z,m.r,CLD,.2)','()=>cloneHit(x,z,m.r)'],
@@ -34,12 +35,12 @@ const ADD={
  ['window.td4Key=use;','window.td4Key=use;window.td4On={t:()=>!!hold,k:()=>!!clone,z:()=>!!pick};'],
  // T: Tỏa Hồn + Bá Thể gộp, bấm một lần để bật, bấm lại để tắt, tối đa 30 giây (không còn giữ nút)
  ["if(k==='t')return holdStart();","if(k==='t')return tComb();"],
- ['function holdStart(){',"const tdBeamD=()=>1e100/(window.tdTOn&&window.tdTOn()?100:1);function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
+ ['function holdStart(){',"const tdStunned=new Map();function tdStun(e){if(e.hp<=0||(e.dummy&&!tdStunned.has(e)))return;e.dummy=1;e.wind=0;e.stun=Math.max(e.stun||0,1);tdStunned.set(e,1)}function tdStunStep(dt){tdStunned.forEach((t,e)=>{t-=dt;if(t>0&&e.hp>0)return tdStunned.set(e,t);tdStunned.delete(e);if(e.stunT>0){e.sk=1;return}e.dummy=0;e.cd=Math.max(e.cd,.6)})}window.tdSoulBeam=d=>{if(!hold||paused)return;const[x,z]=target();mk('beam',{x,z,col:0xffffff});hit(x,z,6,250*d.reduce((a,b)=>a+b,0),0)};function tComb(){const bOn=()=>window.tdTOn&&window.tdTOn();if(hold){holdStop();if(bOn())window.tdT();return}if(!bOn()&&window.tdT)window.tdT();holdStart()}function holdStart(){"],
  ['hold.t>=15','hold.t>=30'],
  ["'Thiên Đạo Tỏa Hồn: hết 15 giây'","'Thiên Đạo Tỏa Hồn: hết 30 giây'"],
- // mỗi tia Tỏa Hồn gây đúng 1e+100 (đã trừ x100 của Bá Thể), bỏ cú đánh diện rộng cũ
- ["if(e.hp>0&&n++<8)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD})","if(e.hp>0&&n++<8){mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD});hit(e.m.position.x,e.m.position.z,3,tdBeamD(),0)}"],
- ["[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));","[-.6,0,.6].forEach(o=>{mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0});hit(tx+o,tz+o,3,tdBeamD(),0)});"],
+ ["if(e.hp>0&&n++<8)mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD})","if(e.hp>0&&n++<8){mk('beam',{x:e.m.position.x,z:e.m.position.z,col:GOLD});tdStun(e)}"],
+ ["[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));","[-.6,0,.6].forEach(o=>mk('beam',{x:tx+o,z:tz+o,col:0xfff2a0}));enemies.forEach(e=>{if(Math.hypot(e.m.position.x-tx,e.m.position.z-tz)<3)tdStun(e)});"],
+ ['if(hold&&!paused){','if(!paused)tdStunStep(dt);if(hold&&!paused){'],
  ['hit(h.x,h.z,60,1.2e32,0)','0'],
  ["if(t==='T')['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,holdStop));",''],
  ["addEventListener('keyup',e=>{if(e.code==='KeyT')holdStop()});",''],
