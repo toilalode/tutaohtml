@@ -18,7 +18,7 @@ if(kt){
 const API='https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS=[['gemma-4-31b-it','Gemma 4 31B'],['gemma-4-26b-a4b-it','Gemma 4 26B A4B (MoE)']];
 const EVERY=25000,HOLD_MS=600;
-const SAFE=['tutaohtml.vudanhquy1002.workers.dev','localhost','127.0.0.1'].includes(location.hostname);
+const SAFE=['tutaohtml.vudanhquy1002.workers.dev','toilalode.github.io','localhost','127.0.0.1'].includes(location.hostname);
 let key='',model=MODELS[1][0],next=0,pending=false,plan={},setter=null;
 if(SAFE)try{key=localStorage.getItem('tm_gm_key')||'';model=localStorage.getItem('tm_gm_model')||model}catch(_){}
 const save=()=>{if(SAFE)try{localStorage.setItem('tm_gm_key',key);localStorage.setItem('tm_gm_model',model)}catch(_){}};

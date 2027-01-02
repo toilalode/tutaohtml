@@ -9,6 +9,7 @@ Game chiến đấu kiếm pháp 3D chạy trên trình duyệt (three.js), tố
 | **Tải APK** | Điện thoại Android | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/latest/download/TongHopKiemPhap.apk) |
 | **Tải IPA (chưa ký)** | iPhone / iPad | [Tải bản mới nhất](https://github.com/toilalode/tutaohtml/releases/download/ios-latest/TongHopKiemPhap.ipa) |
 | **Chơi trên web** | Mọi thiết bị có trình duyệt | https://tutaohtml.vudanhquy1002.workers.dev |
+| **Chơi trên GitHub Pages** | Mọi thiết bị có trình duyệt | https://toilalode.github.io/tutaohtml |
 
 ### Cài APK trên Android
 
