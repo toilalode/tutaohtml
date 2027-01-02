@@ -65,7 +65,7 @@ const FB={
  low:['Không không không!','Cứu ta với!','Không thể nào!','Ta không muốn chết!'],
  win:['Yếu đuối! Quỳ xuống đi!','Hahaha, ngươi sắp chết rồi!','Đến cả đứng cũng không nổi sao?'],
  strong:['Ngươi điên rồi!','Sức mạnh gì thế này?!'],
- norm:['Chịu chết đi!','Ngươi chạy đâu cho thoát?','Chung Yên bất diệt!','Kiếm của ngươi chỉ đến thế thôi sao?']};
+ norm:['Chịu chết đi!','Ngươi chạy đâu cho thoát?','Kiếm của ngươi chỉ đến thế thôi sao?']};
 const rnd=a=>a[Math.random()*a.length|0];
 function quip(b){
  if(lines.length)return lines.shift();
